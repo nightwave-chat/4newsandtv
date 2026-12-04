@@ -1004,7 +1004,7 @@ function evToday(){
 }
 function evLimit(){
   var t=evToday();
-  if(evFilter==="all")return t;
+  if(evFilter==="all")return "9999-12-31";
   var n=new Date();var add=evFilter==="7"?7:30;
   n.setDate(n.getDate()+add);
   return n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2);
