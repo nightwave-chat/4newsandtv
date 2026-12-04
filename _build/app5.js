@@ -97,8 +97,8 @@ function renderStatus(list){
   var pubs={};list.forEach(function(i){pubs[i.src]=1});
   var ok=FEEDS.filter(function(f){return statusMap[f.id]==="ok"}).length;
   var ar=FEEDS.filter(function(f){return statusMap[f.id]==="ok"&&f.lang==="ar"}).length;
-  $("#statusstrip").innerHTML='<span>PUBLISHERS <b>'+Object.keys(pubs).length+'</b></span><span>FEEDS <b>'+ok+'/'+FEEDS.length+'</b> ('+ar+' AR)</span><span>STORIES <b>'+list.length+'</b></span><span>WINDOW <b>'+$("#winlabel").textContent+'</b></span>';
-  $("#fstatus").textContent=ok+"/"+FEEDS.length+" feeds OK · "+Object.keys(items).length+" headlines cached · updated "+new Date().toLocaleTimeString()+" · refresh 1 min";
+  $("#statusstrip").innerHTML='<span>PUBLISHERS <b>'+Object.keys(pubs).length+'</b></span><span>FEEDS <b>'+ok+'/'+FEEDS.length+'</b> ('+ar+' AR)</span><span>STORIES <b>'+list.length+'</b></span><span>WINDOW <b>'+$("#winlabel").textContent+'</b></span><span>LAST UPDATE <b id=lastup>–</b></span>';
+  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" feeds OK · "+Object.keys(items).length+" headlines cached · <b id=lastup>last update –</b> · refresh 1 min";
 }
 function renderAll(){
   var list=winList();

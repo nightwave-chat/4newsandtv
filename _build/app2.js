@@ -84,7 +84,7 @@ var GEO=[
  ["Canada","كندا",56.1,-106.3,"Canada","am",["canada","ottawa","كندا"]],
  ["Venezuela","فنزويلا",6.4,-66.6,"Venezuela","am",["venezuela","كاراكاس","فنزويلا"]],
  ["Argentina","الأرجنتين",-38.4,-63.6,"Argentina","am",["argentina","buenos aires","الأرجنتين"]],
- ["Australia","أستراليا",-25.3,133.8,"Australia","oc",["australia","canberra","أستراليا"]]
+ ["Australia","أستراليا",-25.3,133.8,"Australia","oc",["australia","canberra","أستراليا"]],
  ["Norway","النرويج",61.0,9.0,"Norway","eu",["norway","oslo","النرويج","أوسلو"]],
  ["Sweden","السويد",62.0,15.0,"Sweden","eu",["sweden","stockholm","السويد","ستوكهولم"]],
  ["Denmark","الدنمارك",56.0,10.0,"Denmark","eu",["denmark","copenhagen","الدنمارك"]],
