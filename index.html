@@ -159,7 +159,10 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .wxh{font-size:9.5px;letter-spacing:.18em;color:var(--dim2);display:flex;justify-content:space-between;gap:6px;align-items:baseline}
 .wxh span{color:var(--txt);letter-spacing:.04em;font-size:10.5px}
 .wxs{font-size:9px;color:var(--dim2);margin:3px 0 5px;letter-spacing:.04em}
-.wxr{display:grid;grid-template-columns:34px 1fr auto;gap:6px;font-size:9.5px;color:var(--dim);padding:2px 0;border-top:1px solid #0f1725}
+.wxr{display:grid;grid-template-columns:38px 1fr auto;gap:10px;font-size:9.5px;color:var(--dim);padding:5px 0;border-top:1px solid #0f1725;align-items:baseline}
+.wxr .d{color:var(--dim2);letter-spacing:.1em}
+.wxr .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wxr .t{color:var(--txt);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wxr span:last-child{color:var(--txt);font-variant-numeric:tabular-nums}
 .wxn{font-size:8px;color:var(--dim2);margin-top:4px;letter-spacing:.08em}
 .pv{position:fixed;z-index:60;left:50%;transform:translateX(-50%) translateY(130%);bottom:0;width:min(680px,100%);background:#0b1220;border:1px solid #26314a;border-bottom:0;box-shadow:0 -18px 40px rgba(0,0,0,.55);transition:transform .18s ease;max-height:70vh;overflow:auto}
@@ -173,6 +176,11 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .pvm{font-size:9px;letter-spacing:.12em;color:var(--dim2);margin-bottom:10px}
 .pva{display:block;text-align:center;background:#132033;border:1px solid var(--cy);color:var(--txt);text-decoration:none;font-size:10px;letter-spacing:.14em;padding:10px;border-radius:2px}
 .pvn{font-size:8.5px;color:var(--dim2);margin-top:8px;line-height:1.5}
+
+.pframe{width:100%;height:min(62vh,560px);background:#000}
+.pframe iframe{width:100%;height:100%;border:0;background:#fff}
+.pfb{font-size:9px;color:var(--dim2);padding:8px 10px;border-top:1px solid var(--line)}
+.pfb a{color:var(--cy);text-decoration:none}
 </style>
 </head>
 <body>
@@ -491,6 +499,13 @@ function geoOf(i){
   return null;
 }
 var REGIONS=[["me","MIDDLE EAST"],["eu","EUROPE"],["us","UNITED STATES"],["as","ASIA"],["af","AFRICA"],["am","AMERICAS"],["oc","OCEANIA"],["ot","OTHER"]];
+/* ---------- utility / non-story filter ---------- */
+var UTIL=[/مواقيت\s*(ال)?صلاة/,/أوقات\s*(ال)?صلاة/,/مواعيد\s*(ال)?صلاة/,/جدول\s*(مباريات|البث|الحلقات|البرامج)/,/ترددات\s*(القنوات|الفضائيات)/,/العدد\s*(اليومى|اليومي|الورقي|رقم)/,/عدد\s+اليوم\s+السابع/,/^العدد\b/,/نسخة\s*(pdf|إلكترونية|الكترونية)/i,/\bpdf\b/i,/epaper/i,/prayer\s*times?/i,/tv\s*(schedule|listings)/i,/^\s*جدول\b/];
+function isUtility(i){
+  var t=(i.title||"");
+  for(var k=0;k<UTIL.length;k++){if(UTIL[k].test(t))return true}
+  return false;
+}
 /* ---------- window / filters ---------- */
 function inWin(i,w){ if(w===Infinity)return true; if(!i.ts)return true; return (Date.now()-i.ts)<=w }
 function baseList(){
@@ -500,6 +515,7 @@ function baseList(){
     if(state.me&&!isME(i))return false;
     if(state.country&&(!i.geo||i.geo.en!==state.country))return false;
     if(state.q&&txt(i).indexOf(state.q)<0)return false;
+    if(isUtility(i))return false;
     return true;
   });
 }
@@ -606,8 +622,9 @@ function statsFor(list,w,now,offset){
   var m={};
   list.forEach(function(i){
     if(!i.geo)return;
-    var n=i.geo.en,o=m[n]||(m[n]={n:0,srcs:{},sev:0,rec:0});
+    var n=i.geo.en,o=m[n]||(m[n]={n:0,srcs:{},sev:0,rec:0,tsn:0});
     o.n++;o.srcs[i.src]=1;
+    if(i.ts)o.tsn++;
     if(i.conf||i.dis)o.sev++;
     var age=now-(i.ts||now)-offset;
     o.rec+=Math.max(0,Math.min(1,1-age/w));
@@ -619,13 +636,13 @@ function scoreList(list){
   var now=Date.now(),w=state.win;
   var cur=statsFor(list,w,now,0),prev=null;
   if(w!==Infinity){
-    var all=Object.keys(items).map(function(k){return items[k]}).filter(function(i){return activeSrc[i.src]&&i.geo&&(!i.ts||((now-i.ts)>w&&(now-i.ts)<=2*w))});
+    var all=Object.keys(items).map(function(k){return items[k]}).filter(function(i){return activeSrc[i.src]&&i.geo&&i.ts&&((now-i.ts)>w&&(now-i.ts)<=2*w)});
     prev=statsFor(all,w,now,w);
   }
   var out=[];
   Object.keys(cur).forEach(function(k){
     var c=cur[k],s=rawScore(c),tr=null;
-    if(prev)tr=Math.round((s-(prev[k]?rawScore(prev[k]):0))*100);
+    if(prev&&prev[k]&&prev[k].n>=3&&prev[k].tsn>=3)tr=Math.round((s-rawScore(prev[k]))*100);
     out.push({en:k,ar:(GBY[k]||[])[1]||k,score:Math.round(s*100),n:c.n,ns:Object.keys(c.srcs).length,sev:c.sev,tr:tr});
   });
   out.sort(function(a,b){return b.score-a.score||b.n-a.n});
@@ -744,7 +761,7 @@ function loadWeather(){
     var days=["SUN","MON","TUE","WED","THU","FRI","SAT"];
     var rows=(d.time||[]).map(function(t,k){
       var dt=new Date(t+"T12:00:00");
-      return '<div class="wxr"><span>'+days[dt.getDay()]+'</span><span>'+wname(d.weather_code[k])+'</span><span>'+Math.round(d.temperature_2m_min[k])+'° / '+Math.round(d.temperature_2m_max[k])+'°</span></div>';
+      return '<div class="wxr"><span class="d">'+days[dt.getDay()]+'</span><span class="c">'+wname(d.weather_code[k])+'</span><span class="t">'+Math.round(d.temperature_2m_min[k])+'° / '+Math.round(d.temperature_2m_max[k])+'°</span></div>';
     }).join("");
     $("#weather").innerHTML='<div class="wxh">ALEXANDRIA <span>'+esc(c.temperature_2m)+'°C · '+esc(wname(c.weather_code))+'</span></div>'+
       '<div class="wxs">feels '+esc(c.apparent_temperature)+'° · humidity '+esc(c.relative_humidity_2m)+'% · wind '+esc(c.wind_speed_10m)+' km/h</div>'+rows+
@@ -896,14 +913,14 @@ document.querySelectorAll("#tvswitch button").forEach(function(b){b.onclick=func
 /* ---------- صحف اليوم : Egyptian print editions ---------- */
 var PAPERS=[
  {n:"الأهرام",sub:"العدد اليومي",type:"page",url:"https://ahram.org.eg/daily/",note:"النسخة الإلكترونية الكاملة (PDF) تُباع في متجر الأهرام؛ الرابط هنا لصفحة عدد اليوم."},
- {n:"الجمهورية",sub:"العدد الورقي",type:"page",url:"https://algomhuria.gomhuriaonline.com/",note:"صفحة العدد الورقي على موقع الجمهورية، تتحدث كل يوم."},
+ {n:"الجمهورية",sub:"العدد الورقي",type:"page",frame:"https://algomhuria.gomhuriaonline.com/",url:"https://algomhuria.gomhuriaonline.com/",note:"صفحة العدد الورقي على موقع الجمهورية، تتحدث كل يوم."},
  {n:"الأخبار",sub:"إصدارات أخبار اليوم",type:"page",url:"https://akhbarelyom.com/Landing/index.aspx",note:"صفحة إصدارات أخبار اليوم الرسمية."},
  {n:"الوفد",sub:"العدد الورقي",type:"pdf",pat:"https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf",url:"https://www.alwafd.news/pdf/",note:"رابط PDF بتاريخ اليوم على موقع الوفد، مع صفحة العدد الورقي كبديل."},
  {n:"المصري اليوم",sub:"الأعداد المطبوعة",type:"page",url:"https://www.almasryalyoum.com/today",note:"صفحة الأعداد المطبوعة الرسمية؛ النسخة الإلكترونية PDF تحتاج اشتراك."},
- {n:"الشروق",sub:"أعداد الجريدة PDF",type:"page",url:"https://www.shorouknews.com/pdf/default.aspx",note:"أرشيف الشروق الرسمي: تختار التاريخ ثم تنزّل العدد."},
- {n:"الدستور",sub:"الدستور الورقي",type:"page",url:"https://www.dostor.org/custom/digital/",note:"العدد الورقي الرقمي على موقع الدستور."},
+ {n:"الشروق",sub:"أعداد الجريدة PDF",type:"page",frame:"https://www.shorouknews.com/pdf/default.aspx",url:"https://www.shorouknews.com/pdf/default.aspx",note:"أرشيف الشروق الرسمي: تختار التاريخ ثم تنزّل العدد."},
+ {n:"الدستور",sub:"الدستور الورقي",type:"page",frame:"https://www.dostor.org/custom/digital/",url:"https://www.dostor.org/custom/digital/",note:"العدد الورقي الرقمي على موقع الدستور."},
  {n:"الوطن",sub:"العدد الورقي",type:"pdf",pat:"https://www.elwatannews.com/data/iframe/pdf/{ymd}.pdf",url:"https://www.elwatannews.com/",note:"رابط PDF بتاريخ اليوم على موقع الوطن، مع الصفحة الرئيسية كبديل."},
- {n:"اليوم السابع",sub:"العدد اليومي PDF",type:"page",url:"https://www.youm7.com/Section/%D8%A7%D9%84%D8%B9%D8%AF%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%89-PDF/356/1",note:"قسم العدد اليومي PDF على موقع اليوم السابع."}
+ {n:"اليوم السابع",sub:"العدد اليومي PDF",type:"page",frame:"https://m2.youm7.com/%D8%A7%D9%84%D8%B9%D8%AF%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%89-PDF-356",url:"https://www.youm7.com/Section/%D8%A7%D9%84%D8%B9%D8%AF%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%89-PDF/356/1",note:"قسم العدد اليومي PDF على موقع اليوم السابع."}
 ];
 function cairoNow(){
   var s=new Date().toLocaleString("en-GB",{timeZone:"Africa/Cairo"});
@@ -925,12 +942,20 @@ function renderPapers(){
 }
 function openPaper(p){
   var u=paperURL(p);
-  $("#ppv").classList.add("on");
-  $("#ppv").innerHTML='<div class="pvh"><span>'+esc(p.n)+'</span><span style="color:var(--dim2)">'+esc(p.sub)+'</span><button id="ppx">✕</button></div>'+
-    '<div class="ppb"><div class="ppn">'+esc(p.note)+'</div>'+
+  var box=$("#ppv");
+  box.classList.add("on");
+  var head='<div class="pvh"><span>'+esc(p.n)+'</span><span style="color:var(--dim2)">'+esc(p.sub)+'</span><button id="ppx">✕</button></div>';
+  var body='<div class="ppb"><div class="ppn">'+esc(p.note)+'</div>'+
     '<a class="pva" href="'+esc(u)+'" target="_blank" rel="noopener">افتح على موقع '+esc(p.n)+' ↗</a>'+
     '<div class="ppurl">'+esc(u)+'</div></div>';
-  $("#ppx").onclick=function(){$("#ppv").classList.remove("on")};
+  if(p.frame){
+    box.innerHTML=head+'<div class="pframe"><iframe src="'+esc(p.frame)+'" referrerpolicy="no-referrer"></iframe></div>'+
+      '<div class="pfb">لو الإطار فوق فاضي، الصحيفة بتمنع العرض جوه الصفحة. '+
+      '<a href="'+esc(u)+'" target="_blank" rel="noopener">افتح العدد على موقع '+esc(p.n)+' ↗</a></div>';
+  }else{
+    box.innerHTML=head+body;
+  }
+  $("#ppx").onclick=function(){box.classList.remove("on");box.innerHTML=""};
 }
 /* ---------- boot ---------- */
 renderPapers();renderTimeChips();buildCats();buildSrcBar();renderAll();

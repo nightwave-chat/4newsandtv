@@ -28,7 +28,7 @@ function loadWeather(){
     var days=["SUN","MON","TUE","WED","THU","FRI","SAT"];
     var rows=(d.time||[]).map(function(t,k){
       var dt=new Date(t+"T12:00:00");
-      return '<div class="wxr"><span>'+days[dt.getDay()]+'</span><span>'+wname(d.weather_code[k])+'</span><span>'+Math.round(d.temperature_2m_min[k])+'° / '+Math.round(d.temperature_2m_max[k])+'°</span></div>';
+      return '<div class="wxr"><span class="d">'+days[dt.getDay()]+'</span><span class="c">'+wname(d.weather_code[k])+'</span><span class="t">'+Math.round(d.temperature_2m_min[k])+'° / '+Math.round(d.temperature_2m_max[k])+'°</span></div>';
     }).join("");
     $("#weather").innerHTML='<div class="wxh">ALEXANDRIA <span>'+esc(c.temperature_2m)+'°C · '+esc(wname(c.weather_code))+'</span></div>'+
       '<div class="wxs">feels '+esc(c.apparent_temperature)+'° · humidity '+esc(c.relative_humidity_2m)+'% · wind '+esc(c.wind_speed_10m)+' km/h</div>'+rows+

@@ -3,8 +3,9 @@ function statsFor(list,w,now,offset){
   var m={};
   list.forEach(function(i){
     if(!i.geo)return;
-    var n=i.geo.en,o=m[n]||(m[n]={n:0,srcs:{},sev:0,rec:0});
+    var n=i.geo.en,o=m[n]||(m[n]={n:0,srcs:{},sev:0,rec:0,tsn:0});
     o.n++;o.srcs[i.src]=1;
+    if(i.ts)o.tsn++;
     if(i.conf||i.dis)o.sev++;
     var age=now-(i.ts||now)-offset;
     o.rec+=Math.max(0,Math.min(1,1-age/w));
@@ -16,13 +17,13 @@ function scoreList(list){
   var now=Date.now(),w=state.win;
   var cur=statsFor(list,w,now,0),prev=null;
   if(w!==Infinity){
-    var all=Object.keys(items).map(function(k){return items[k]}).filter(function(i){return activeSrc[i.src]&&i.geo&&(!i.ts||((now-i.ts)>w&&(now-i.ts)<=2*w))});
+    var all=Object.keys(items).map(function(k){return items[k]}).filter(function(i){return activeSrc[i.src]&&i.geo&&i.ts&&((now-i.ts)>w&&(now-i.ts)<=2*w)});
     prev=statsFor(all,w,now,w);
   }
   var out=[];
   Object.keys(cur).forEach(function(k){
     var c=cur[k],s=rawScore(c),tr=null;
-    if(prev)tr=Math.round((s-(prev[k]?rawScore(prev[k]):0))*100);
+    if(prev&&prev[k]&&prev[k].n>=3&&prev[k].tsn>=3)tr=Math.round((s-rawScore(prev[k]))*100);
     out.push({en:k,ar:(GBY[k]||[])[1]||k,score:Math.round(s*100),n:c.n,ns:Object.keys(c.srcs).length,sev:c.sev,tr:tr});
   });
   out.sort(function(a,b){return b.score-a.score||b.n-a.n});

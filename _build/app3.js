@@ -1,3 +1,10 @@
+/* ---------- utility / non-story filter ---------- */
+var UTIL=[/مواقيت\s*(ال)?صلاة/,/أوقات\s*(ال)?صلاة/,/مواعيد\s*(ال)?صلاة/,/جدول\s*(مباريات|البث|الحلقات|البرامج)/,/ترددات\s*(القنوات|الفضائيات)/,/العدد\s*(اليومى|اليومي|الورقي|رقم)/,/عدد\s+اليوم\s+السابع/,/^العدد\b/,/نسخة\s*(pdf|إلكترونية|الكترونية)/i,/\bpdf\b/i,/epaper/i,/prayer\s*times?/i,/tv\s*(schedule|listings)/i,/^\s*جدول\b/];
+function isUtility(i){
+  var t=(i.title||"");
+  for(var k=0;k<UTIL.length;k++){if(UTIL[k].test(t))return true}
+  return false;
+}
 /* ---------- window / filters ---------- */
 function inWin(i,w){ if(w===Infinity)return true; if(!i.ts)return true; return (Date.now()-i.ts)<=w }
 function baseList(){
@@ -7,6 +14,7 @@ function baseList(){
     if(state.me&&!isME(i))return false;
     if(state.country&&(!i.geo||i.geo.en!==state.country))return false;
     if(state.q&&txt(i).indexOf(state.q)<0)return false;
+    if(isUtility(i))return false;
     return true;
   });
 }
