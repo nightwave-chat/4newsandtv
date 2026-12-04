@@ -21,7 +21,7 @@ function moonPath(cx, cy, r, p) {
   var k = Math.cos(2 * Math.PI * p);      /* +1 new, -1 full */
   var rx = Math.abs(k) * r;
   var outer = p < 0.5 ? 1 : 0;            /* lit limb: right while waxing */
-  var inner = k > 0 ? 1 : 0;              /* crescent hugs the limb, gibbous crosses the centre */
+  var inner = ((k > 0) === (p < 0.5)) ? 0 : 1; /* crescent hugs the lit limb, gibbous crosses the centre */
   return "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 0 " + outer + " " + cx + " " + (cy + r) +
          " A " + rx + " " + r + " 0 0 " + inner + " " + cx + " " + (cy - r);
 }
