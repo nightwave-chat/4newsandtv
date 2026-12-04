@@ -1,5 +1,5 @@
 /* ---------- boot ---------- */
-renderTimeChips();buildCats();buildSrcBar();renderAll();
+renderPapers();renderTimeChips();buildCats();buildSrcBar();renderAll();
 refresh();loadMarkets();loadWeather();loadQuakes();
 setInterval(refresh,60000);
 setInterval(loadMarkets,60000);
