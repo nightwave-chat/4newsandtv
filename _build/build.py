@@ -1,0 +1,15 @@
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+head=open('head.html',encoding='utf-8').read()
+svg=open('../_svg.txt',encoding='utf-8').read()
+t1=open('tail1.html',encoding='utf-8').read()
+tv=open('_tvmarkup.txt',encoding='utf-8').read()
+t2=open('tail2.html',encoding='utf-8').read()
+js=''.join(open('app%d.js'%i,encoding='utf-8').read() for i in range(1,8))
+players=open('_players.js',encoding='utf-8').read()
+js8=open('app8.js',encoding='utf-8').read()
+out=head+svg+t1+tv+t2+js+players+js8+'</script>\n</body>\n</html>\n'
+open('../index.html','w',encoding='utf-8').write(out)
+i=out.rindex('<script>')+8; j=out.rindex('</script>')
+open('/tmp/check.js','w',encoding='utf-8').write(out[i:j])
+print(len(out))

@@ -12,13 +12,19 @@ var KW={
 var DIS=["earthquake","quake","flood","floods","storm","hurricane","typhoon","wildfire","famine","drought","tsunami","landslide","eruption","زلزال","زلازل","فيضان","فيضانات","عاصفة","إعصار","حريق","مجاعة","جفاف","تسونامي","انهيار","بركان"];
 var ME=["gaza","israel","palestine","lebanon","syria","iran","iraq","saudi","yemen","houthi","egypt","jordan","qatar","emirates","uae","kuwait","bahrain","oman","turkey","türkiye","hezbollah","west bank","jerusalem","tehran","beirut","damascus","cairo","riyadh","sanaa","amman","doha","غزة","إسرائيل","اسرائيل","فلسطين","لبنان","سوريا","إيران","ايران","العراق","السعودية","اليمن","الحوثي","مصر","الأردن","قطر","الإمارات","الكويت","البحرين","عُمان","عمان","تركيا","حزب الله","الضفة","القدس","طهران","بيروت","دمشق","القاهرة","الرياض","صنعاء","الدوحة"];
 function txt(i){return (i.title+" "+(i.desc||"")).toLowerCase()}
+var STRONG=["war","missile","airstrike","air strike","drone","killed","shelling","offensive","troops","militant","ceasefire","bomb","hostage","massacre","gunmen","insurgent","idf","hezbollah","houthi","hamas","isis","taliban","clashes","fighting","wounded","raid","حرب","صاروخ","غارة","غارات","قصف","مقتل","قتل","اشتباكات","معارك","تفجير","مسيّرة","هدنة","رهائن","أسرى","عدوان"];
+function hits(t,list){return list.reduce(function(a,k){return a+(t.indexOf(k)>=0?1:0)},0)}
 function classify(i){
-  var t=txt(i),best=null,bestN=0;
+  var t=txt(i);
+  var cf=hits(t,KW.conflict),strong=hits(t,STRONG);
+  if(strong>=1||cf>=2)return "conflict";
+  var best="politics",bestN=0;
   CATS.forEach(function(c){
-    var n=KW[c[0]].reduce(function(a,k){return a+(t.indexOf(k)>=0?1:0)},0);
+    if(c[0]==="conflict")return;
+    var n=hits(t,KW[c[0]]);
     if(n>bestN){bestN=n;best=c[0]}
   });
-  return best||"politics";
+  return best;
 }
 function isME(i){var t=txt(i);return ME.some(function(k){return t.indexOf(k)>=0})}
 function isDisaster(i){var t=txt(i);return DIS.some(function(k){return t.indexOf(k)>=0})}
@@ -79,6 +85,44 @@ var GEO=[
  ["Venezuela","فنزويلا",6.4,-66.6,"Venezuela","am",["venezuela","كاراكاس","فنزويلا"]],
  ["Argentina","الأرجنتين",-38.4,-63.6,"Argentina","am",["argentina","buenos aires","الأرجنتين"]],
  ["Australia","أستراليا",-25.3,133.8,"Australia","oc",["australia","canberra","أستراليا"]]
+ ["Norway","النرويج",61.0,9.0,"Norway","eu",["norway","oslo","النرويج","أوسلو"]],
+ ["Sweden","السويد",62.0,15.0,"Sweden","eu",["sweden","stockholm","السويد","ستوكهولم"]],
+ ["Denmark","الدنمارك",56.0,10.0,"Denmark","eu",["denmark","copenhagen","الدنمارك"]],
+ ["Belgium","بلجيكا",50.6,4.7,"Belgium","eu",["belgium","brussels","nato","بلجيكا","بروكسل"]],
+ ["Switzerland","سويسرا",46.8,8.2,"Switzerland","eu",["switzerland","geneva","zurich","سويسرا","جنيف"]],
+ ["Austria","النمسا",47.6,14.1,"Austria","eu",["austria","vienna","النمسا","فيينا"]],
+ ["Ireland","أيرلندا",53.2,-8.0,"Ireland","eu",["ireland","dublin","أيرلندا"]],
+ ["Czechia","التشيك",49.8,15.5,"Czechia","eu",["czech","prague","التشيك"]],
+ ["Hungary","المجر",47.0,19.5,"Hungary","eu",["hungary","budapest","المجر"]],
+ ["Serbia","صربيا",44.0,20.9,"Republic of Serbia","eu",["serbia","belgrade","صربيا"]],
+ ["Bulgaria","بلغاريا",42.7,25.5,"Bulgaria","eu",["bulgaria","sofia","بلغاريا"]],
+ ["Belarus","بيلاروسيا",53.7,27.9,"Belarus","eu",["belarus","minsk","بيلاروسيا"]],
+ ["Kazakhstan","كازاخستان",48.0,66.9,"Kazakhstan","as",["kazakhstan","astana","almaty","كازاخستان"]],
+ ["Philippines","الفلبين",12.9,121.8,"Philippines","as",["philippines","manila","الفلبين"]],
+ ["Vietnam","فيتنام",14.1,108.3,"Vietnam","as",["vietnam","hanoi","فيتنام"]],
+ ["Thailand","تايلاند",15.9,101.0,"Thailand","as",["thailand","bangkok","تايلاند"]],
+ ["Myanmar","ميانمار",21.9,95.9,"Myanmar","as",["myanmar","burma","ميانمار"]],
+ ["Malaysia","ماليزيا",4.2,102.0,"Malaysia","as",["malaysia","kuala lumpur","ماليزيا"]],
+ ["Sri Lanka","سريلانكا",7.6,80.7,"Sri Lanka","as",["sri lanka","colombo","سريلانكا"]],
+ ["Nepal","نيبال",28.4,84.1,"Nepal","as",["nepal","kathmandu","نيبال"]],
+ ["Azerbaijan","أذربيجان",40.3,47.9,"Azerbaijan","as",["azerbaijan","baku","أذربيجان"]],
+ ["Armenia","أرمينيا",40.1,45.0,"Armenia","as",["armenia","yerevan","أرمينيا"]],
+ ["Georgia","جورجيا",42.3,43.4,"Georgia","as",["tbilisi","جورجيا"]],
+ ["Somalia","الصومال",5.2,46.2,"Somalia","af",["somalia","mogadishu","الصومال"]],
+ ["Chad","تشاد",15.5,18.7,"Chad","af",["chad","n'djamena","تشاد"]],
+ ["Niger","النيجر",17.6,8.1,"Niger","af",["niger","niamey","النيجر"]],
+ ["Mali","مالي",17.6,-4.0,"Mali","af",["mali","bamako","مالي"]],
+ ["Tanzania","تنزانيا",-6.4,34.9,"United Republic of Tanzania","af",["tanzania","dar es salaam","تنزانيا"]],
+ ["Uganda","أوغندا",1.4,32.3,"Uganda","af",["uganda","kampala","أوغندا"]],
+ ["Colombia","كولومبيا",4.6,-74.3,"Colombia","am",["colombia","bogota","كولومبيا"]],
+ ["Peru","بيرو",-9.2,-75.0,"Peru","am",["peru","lima","بيرو"]],
+ ["Chile","تشيلي",-35.7,-71.5,"Chile","am",["chile","santiago","تشيلي"]],
+ ["Bolivia","بوليفيا",-16.3,-63.6,"Bolivia","am",["bolivia","la paz","بوليفيا"]],
+ ["Ecuador","الإكوادور",-1.8,-78.2,"Ecuador","am",["ecuador","quito","الإكوادور"]],
+ ["Cuba","كوبا",21.5,-77.8,"Cuba","am",["cuba","havana","كوبا"]],
+ ["Haiti","هايتي",19.0,-72.3,"Haiti","am",["haiti","port-au-prince","هايتي"]],
+ ["Guatemala","غواتيمالا",15.8,-90.2,"Guatemala","am",["guatemala","غواتيمالا"]],
+ ["New Zealand","نيوزيلندا",-41.8,172.8,"New Zealand","oc",["new zealand","wellington","auckland","نيوزيلندا"]]
 ];
 var GBY={};GEO.forEach(function(g){GBY[g[0]]=g});
 function geoOf(i){
