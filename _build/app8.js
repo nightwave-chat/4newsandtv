@@ -1,5 +1,5 @@
 /* ---------- boot ---------- */
-renderPapers();renderEvents();renderSec();renderMoon();renderPagan();renderHalt();renderSports();loadSports();setInterval(loadSports,60000);
+renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderSports();loadSports();setInterval(loadSports,60000);
 window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;renderTimeChips();buildCats();buildSrcBar();renderAll();
 refresh();loadMarkets();loadWeather();loadQuakes();
 setInterval(refresh,60000);
