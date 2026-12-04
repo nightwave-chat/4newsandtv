@@ -8,8 +8,9 @@ t2=open('tail2.html',encoding='utf-8').read()
 js=''.join(open('app%d.js'%i,encoding='utf-8').read() for i in range(1,8))
 players=open('_players.js',encoding='utf-8').read()
 app9=open('app9.js',encoding='utf-8').read()
+app10=open('app10.js',encoding='utf-8').read()
 js8=open('app8.js',encoding='utf-8').read()
-out=head+svg+t1+tv+t2+js+players+app9+js8+'</script>\n</body>\n</html>\n'
+out=head+svg+t1+tv+t2+js+players+app9+app10+js8+'</script>\n</body>\n</html>\n'
 open('../index.html','w',encoding='utf-8').write(out)
 i=out.rindex('<script>')+8; j=out.rindex('</script>')
 open('/tmp/check.js','w',encoding='utf-8').write(out[i:j])
