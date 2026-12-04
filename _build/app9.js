@@ -1,14 +1,14 @@
 /* ---------- صحف اليوم : Egyptian print editions ---------- */
 var PAPERS=[
- {n:"الأهرام",sub:"العدد اليومي",type:"page",url:"https://ahram.org.eg/daily/",note:"النسخة الإلكترونية الكاملة (PDF) تُباع في متجر الأهرام؛ الرابط هنا لصفحة عدد اليوم."},
- {n:"الجمهورية",sub:"العدد الورقي",type:"page",frame:"https://algomhuria.gomhuriaonline.com/",url:"https://algomhuria.gomhuriaonline.com/",note:"صفحة العدد الورقي على موقع الجمهورية، تتحدث كل يوم."},
- {n:"الأخبار",sub:"إصدارات أخبار اليوم",type:"page",url:"https://akhbarelyom.com/Landing/index.aspx",note:"صفحة إصدارات أخبار اليوم الرسمية."},
- {n:"الوفد",sub:"العدد الورقي",type:"pdf",pat:"https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf",url:"https://www.alwafd.news/pdf/",note:"رابط PDF بتاريخ اليوم على موقع الوفد، مع صفحة العدد الورقي كبديل."},
- {n:"المصري اليوم",sub:"الأعداد المطبوعة",type:"page",url:"https://www.almasryalyoum.com/today",note:"صفحة الأعداد المطبوعة الرسمية؛ النسخة الإلكترونية PDF تحتاج اشتراك."},
- {n:"الشروق",sub:"أعداد الجريدة PDF",type:"page",frame:"https://www.shorouknews.com/pdf/default.aspx",url:"https://www.shorouknews.com/pdf/default.aspx",note:"أرشيف الشروق الرسمي: تختار التاريخ ثم تنزّل العدد."},
- {n:"الدستور",sub:"الدستور الورقي",type:"page",frame:"https://www.dostor.org/custom/digital/",url:"https://www.dostor.org/custom/digital/",note:"العدد الورقي الرقمي على موقع الدستور."},
- {n:"الوطن",sub:"العدد الورقي",type:"pdf",pat:"https://www.elwatannews.com/data/iframe/pdf/{ymd}.pdf",url:"https://www.elwatannews.com/",note:"رابط PDF بتاريخ اليوم على موقع الوطن، مع الصفحة الرئيسية كبديل."},
- {n:"اليوم السابع",sub:"العدد اليومي PDF",type:"page",frame:"https://m2.youm7.com/%D8%A7%D9%84%D8%B9%D8%AF%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%89-PDF-356",url:"https://www.youm7.com/Section/%D8%A7%D9%84%D8%B9%D8%AF%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%89-PDF/356/1",note:"قسم العدد اليومي PDF على موقع اليوم السابع."}
+ {n:"الوفد",sub:"العدد الورقي",pdf:"https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوفد نفسه. الموقع محمي بـ Cloudflare، فقد يطلب تحققًا قبل التنزيل."},
+ {n:"الوطن",sub:"العدد الورقي",pdf:"https://www.elwatannews.com/data/iframe/pdf/{ymd}.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوطن نفسه. قد يطلب الموقع تحققًا قبل التنزيل."},
+ {n:"الأهرام",sub:"العدد اليومي",note:"مفيش PDF مباشر عام: النسخة الإلكترونية الكاملة بتتباع في متجر الأهرام."},
+ {n:"الجمهورية",sub:"العدد الورقي",note:"مفيش PDF مباشر عام: العدد بيتعرض على موقع الجمهورية بس."},
+ {n:"الأخبار",sub:"إصدارات أخبار اليوم",note:"مفيش PDF مباشر عام: الإصدارات بتتعرض على موقع أخبار اليوم."},
+ {n:"المصري اليوم",sub:"الأعداد المطبوعة",note:"مفيش PDF مباشر عام: النسخة الإلكترونية PDF للمشتركين."},
+ {n:"الشروق",sub:"أعداد الجريدة",note:"مفيش PDF مباشر عام: العدد بيتنزّل من أرشيف الشروق بعد اختيار التاريخ."},
+ {n:"الدستور",sub:"الدستور الورقي",note:"مفيش PDF مباشر عام: العدد الورقي بيتعرض على موقع الدستور."},
+ {n:"اليوم السابع",sub:"العدد اليومي",note:"مفيش PDF مباشر عام: العدد بيتعرض في قارئ اليوم السابع."}
 ];
 function cairoNow(){
   var s=new Date().toLocaleString("en-GB",{timeZone:"Africa/Cairo"});
@@ -18,30 +18,28 @@ function cairoNow(){
 function paperURL(p){var c=cairoNow();return p.pat?p.pat.replace("{dmy}",c.dmy).replace("{ymd}",c.ymd):p.url}
 function renderPapers(){
   var c=cairoNow();
-  $("#papers").innerHTML='<div class="pph">صحف اليوم · عدد '+c.d+"/"+c.m+"/"+c.y+' <span>روابط الناشرين فقط، لا نستضيف أي PDF</span></div>'+
+  $("#papers").innerHTML='<div class="pph">صحف اليوم · عدد '+c.d+"/"+c.m+"/"+c.y+' <span>ملفات الناشرين فقط، مفيش أي PDF مستضاف هنا</span></div>'+
    '<div class="pgrid">'+PAPERS.map(function(p,i){
-     return '<div class="ptile" data-i="'+i+'"><div class="pn">'+esc(p.n)+'</div><div class="ps">'+esc(p.sub)+'</div>'+
-       '<div class="pt">'+(p.type==="pdf"?"PDF بتاريخ اليوم":"صفحة العدد")+'</div></div>';
+     var u=p.pdf?paperURL(p):"";
+     return '<div class="ptile'+(p.pdf?"":" off")+'" data-i="'+i+'"><div class="pn">'+esc(p.n)+'</div><div class="ps">'+esc(p.sub)+'</div>'+
+       '<div class="pt">'+(p.pdf?"تحميل PDF اليوم":"مفيش PDF مباشر")+'</div>'+
+       (p.pdf?'<a class="pdl" href="'+esc(u)+'" download target="_blank" rel="noopener">تنزيل العدد ⤓</a>':'')+
+       '</div>';
    }).join("")+'</div>'+
-   '<div class="pnote">كل رابط يفتح على موقع الصحيفة نفسها. الصور والملفات ملك أصحابها؛ الصفحة تبني رابط تاريخ اليوم فقط. الصفحات المحمية بـ Cloudflare قد تطلب تحققًا قبل أن تفتح.</div>';
+   '<div class="pnote">الأهرام والجمهورية والأخبار والمصري اليوم والشروق والدستور واليوم السابع ماعندهاش ملف PDF مباشر عام، فمفيش عندهم زرار تنزيل. اللي عنده رابط مباشر هو الوفد والوطن، والرابط بيتبني بتاريخ اليوم من ساعة القاهرة، والموقع ممكن يطلب تحقق Cloudflare قبل التنزيل.</div>';
   $$("#papers .ptile").forEach(function(t){
-    t.onclick=function(){openPaper(PAPERS[+t.dataset.i])};
+    t.onclick=function(e){
+      if(e.target.classList.contains("pdl"))return;
+      openPaper(PAPERS[+t.dataset.i]);
+    };
   });
 }
 function openPaper(p){
-  var u=paperURL(p);
-  var box=$("#ppv");
+  var box=$("#ppv"),u=p.pdf?paperURL(p):"";
   box.classList.add("on");
-  var head='<div class="pvh"><span>'+esc(p.n)+'</span><span style="color:var(--dim2)">'+esc(p.sub)+'</span><button id="ppx">✕</button></div>';
-  var body='<div class="ppb"><div class="ppn">'+esc(p.note)+'</div>'+
-    '<a class="pva" href="'+esc(u)+'" target="_blank" rel="noopener">افتح على موقع '+esc(p.n)+' ↗</a>'+
-    '<div class="ppurl">'+esc(u)+'</div></div>';
-  if(p.frame){
-    box.innerHTML=head+'<div class="pframe"><iframe src="'+esc(p.frame)+'" referrerpolicy="no-referrer"></iframe></div>'+
-      '<div class="pfb">لو الإطار فوق فاضي، الصحيفة بتمنع العرض جوه الصفحة. '+
-      '<a href="'+esc(u)+'" target="_blank" rel="noopener">افتح العدد على موقع '+esc(p.n)+' ↗</a></div>';
-  }else{
-    box.innerHTML=head+body;
-  }
+  box.innerHTML='<div class="pvh"><span>'+esc(p.n)+'</span><span style="color:var(--dim2)">'+esc(p.sub)+'</span><button id="ppx">✕</button></div>'+
+    '<div class="ppb"><div class="ppn">'+esc(p.note)+'</div>'+
+    (p.pdf?'<a class="pva" href="'+esc(u)+'" download target="_blank" rel="noopener">تنزيل PDF عدد اليوم ⤓</a><div class="ppurl">'+esc(u)+'</div>':'<div class="ppn" style="color:var(--dim2)">مفيش ملف PDF مباشر عام للعدد ده، ومش هنحط نسخة منقولة.</div>')+
+    '</div>';
   $("#ppx").onclick=function(){box.classList.remove("on");box.innerHTML=""};
 }

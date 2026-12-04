@@ -20,7 +20,9 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closePreview
 
 /* ---------- weather (Alexandria) ---------- */
 var WX={80:"rain showers",81:"rain showers",82:"heavy showers",61:"light rain",63:"rain",65:"heavy rain",51:"drizzle",53:"drizzle",55:"drizzle",95:"thunderstorm",96:"thunderstorm",99:"thunderstorm",0:"clear",1:"mostly clear",2:"partly cloudy",3:"overcast",45:"fog",48:"fog",71:"light snow",73:"snow",75:"heavy snow"};
+var WXIC={0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",48:"🌫️",51:"🌦️",53:"🌦️",55:"🌦️",61:"🌧️",63:"🌧️",65:"🌧️",71:"❄️",73:"❄️",75:"❄️",80:"🌦️",81:"🌧️",82:"⛈️",95:"⛈️",96:"⛈️",99:"⛈️"};
 function wname(c){return WX[c]||"code "+c}
+function wic(c){return WXIC[c]||"🌡️"}
 function loadWeather(){
   var u="https://api.open-meteo.com/v1/forecast?latitude=31.2001&longitude=29.9187&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=3";
   fetch(u,{signal:timeout(12000)}).then(function(r){return r.json()}).then(function(j){
@@ -30,7 +32,7 @@ function loadWeather(){
       var dt=new Date(t+"T12:00:00");
       return '<div class="wxr"><span class="d">'+days[dt.getDay()]+'</span><span class="c">'+wname(d.weather_code[k])+'</span><span class="t">'+Math.round(d.temperature_2m_min[k])+'° / '+Math.round(d.temperature_2m_max[k])+'°</span></div>';
     }).join("");
-    $("#weather").innerHTML='<div class="wxh">ALEXANDRIA <span>'+esc(c.temperature_2m)+'°C · '+esc(wname(c.weather_code))+'</span></div>'+
+    $("#weather").innerHTML='<div class="wxh">ALEXANDRIA <span>'+esc(c.temperature_2m)+'°C '+wic(c.weather_code)+' '+esc(wname(c.weather_code))+'</span></div>'+
       '<div class="wxs">feels '+esc(c.apparent_temperature)+'° · humidity '+esc(c.relative_humidity_2m)+'% · wind '+esc(c.wind_speed_10m)+' km/h</div>'+rows+
       '<div class="wxn">Open-Meteo, live</div>';
   }).catch(function(){$("#weather").innerHTML='<div class="wxh">ALEXANDRIA</div><div class="wxs">weather unavailable right now</div>'});
