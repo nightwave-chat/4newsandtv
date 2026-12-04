@@ -272,6 +272,41 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .sect,.secd,.ht,.hd,.pvt,.pvd{overflow-wrap:anywhere}
 #t-moon,#t-halt,#t-sec,#t-ev,#pagan,#moon,#halt,#seclist,#events{max-width:100%}
 .seclist,.hlist,.evlist{grid-template-columns:minmax(0,1fr)}
+
+/* downloader */
+#dl{display:block;padding:0 0 12px;font-family:"Noto Naskh Arabic","Segoe UI Arabic",Tahoma,sans-serif}
+.dlh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9.5px;letter-spacing:.2em;color:var(--cy);padding:9px 10px;border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+.dlh span:first-child{font-size:11px;letter-spacing:.14em}
+.dlh span:last-child{color:var(--dim2);letter-spacing:.04em;font-size:9px}
+.dlw{padding:12px 10px;border-bottom:1px solid var(--line);background:var(--pan)}
+.dlrow{display:flex;gap:6px;margin-bottom:8px}
+.dlrow:last-child{margin-bottom:0}
+#dlurl{flex:1;min-width:0;background:#0b1220;border:1px solid var(--line);border-radius:3px;height:38px;padding:0 10px;color:var(--txt);font:12px/1 ui-monospace,Menlo,monospace;text-align:left}
+#dlurl::placeholder{color:#46536a;font-family:"Noto Naskh Arabic",Tahoma,sans-serif;font-size:12px}
+#dlurl:focus{outline:0;border-color:var(--cy)}
+.dlsegs{display:flex;gap:6px}
+.dlseg{flex:1;background:#0b1220;border:1px solid var(--line);color:var(--dim);font:600 12px/1 "Noto Naskh Arabic",Tahoma,sans-serif;padding:10px 0;border-radius:3px;cursor:pointer}
+.dlseg.on{background:#132033;border-color:var(--cy);color:var(--txt)}
+#dlqual{display:flex;gap:6px;flex-wrap:wrap}
+.dlq{flex:1;min-width:64px;background:#0b1220;border:1px solid var(--line);color:var(--dim);font:600 10.5px/1 ui-monospace,Menlo,monospace;padding:7px 0;border-radius:3px;cursor:pointer;letter-spacing:.04em}
+.dlq.on{background:#132033;border-color:var(--gold);color:var(--txt)}
+.dlacts{gap:8px;margin-top:10px}
+.dlgo{flex:1;background:#132033;border:1px solid var(--cy);color:var(--txt);font:700 13px/1 "Noto Naskh Arabic",Tahoma,sans-serif;padding:12px 0;border-radius:3px;cursor:pointer;letter-spacing:.04em}
+.dlgo:disabled{opacity:.6;cursor:default}
+.dlclr{background:none;border:1px solid var(--line);color:var(--dim2);font:600 11px/1 "Noto Naskh Arabic",Tahoma,sans-serif;padding:0 14px;border-radius:3px;cursor:pointer}
+.dlmsg{font-size:11px;line-height:1.5;color:var(--dim);min-height:16px;margin-top:10px}
+.dlmsg.err{color:var(--red)}
+.dlmsg.ok{color:var(--grn)}
+.dlcard{margin:12px 10px 0;border:1px solid #1d4a50;background:#08131a;border-radius:3px;padding:12px}
+.dlf{font-size:11.5px;line-height:1.4;color:var(--txt);word-break:break-all;margin-bottom:4px;font-family:ui-monospace,Menlo,monospace}
+.dlmeta{font-size:10px;color:var(--dim2);margin-bottom:10px;letter-spacing:.04em}
+.dlbtns{display:flex;gap:8px;flex-wrap:wrap}
+.dlbtn{flex:1;min-width:130px;text-align:center;text-decoration:none;background:#0b1220;border:1px solid var(--line);color:var(--txt);font:600 12px/1 "Noto Naskh Arabic",Tahoma,sans-serif;padding:11px 8px;border-radius:3px}
+.dlbtn.go{background:#0d2a24;border-color:var(--grn);color:#d8ffe9}
+.dlbtn:active{opacity:.8}
+.dlsrc{font-size:9.5px;color:var(--dim2);margin-top:9px;line-height:1.45}
+.dlnote{padding:12px 10px 0;font-size:10.5px;line-height:1.6;color:var(--dim2)}
+@media(max-width:999px){.dlnote{font-size:11px}}
 </style>
 </head>
 <body>
@@ -293,6 +328,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <button data-t="sp">مباريات</button>
   <button data-t="tr">تريند</button>
   <button data-t="adab">أخبار الأدب</button>
+  <button data-t="dl">تحميل</button>
   <button data-t="jer">JERUSALEM</button>
 </nav>
 <main>
@@ -385,15 +421,18 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <section id="t-adab">
     <div id="adab"></div>
   </section>
+  <section id="t-dl">
+    <div id="dl"></div>
+  </section>
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612040757"></script>
-<script src="secnews.js?v=202612040757"></script>
-<script src="pagannews.js?v=202612040757"></script>
-<script src="haltaalam.js?v=202612040757"></script>
-<script src="trends.js?v=202612040757"></script>
-<script src="adab.js?v=202612040757"></script>
+<script src="events.js?v=202612041440"></script>
+<script src="secnews.js?v=202612041440"></script>
+<script src="pagannews.js?v=202612041440"></script>
+<script src="haltaalam.js?v=202612041440"></script>
+<script src="trends.js?v=202612041440"></script>
+<script src="adab.js?v=202612041440"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1790,6 +1829,170 @@ function refreshAdab() {
     .then(function (t) { (0, eval)(t); renderAdab(); })
     .catch(function () { if (btn) btn.textContent = "التحديث فشل ↻"; });
 }
+/* ---------- تحميل من يوتيوب (صوت MP3 / فيديو MP4) ---------- */
+var DL_INSTANCES = ["https://cobaltapi.cjs.nz/", "https://rue-cobalt.xenon.zone/"];
+var dlFmt = "mp3", dlQual = "128", dlBusy = false, dlLast = null;
+
+function dlNorm(u) {
+  u = String(u || "").trim();
+  if (!u) return "";
+  var m = u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/|\/v\/)([A-Za-z0-9_-]{11})/);
+  if (m) return "https://www.youtube.com/watch?v=" + m[1];
+  if (/^[A-Za-z0-9_-]{11}$/.test(u)) return "https://www.youtube.com/watch?v=" + u;
+  if (/^https?:\/\//i.test(u)) return u;
+  return "";
+}
+function dlQualList() {
+  return dlFmt === "mp3"
+    ? [["320", "320 kbps"], ["128", "128 kbps"], ["64", "64 kbps"]]
+    : [["1080", "1080p"], ["720", "720p"], ["480", "480p"], ["360", "360p"]];
+}
+function dlMsg(t, cls) {
+  var m = $("#dlmsg");
+  if (!m) return;
+  m.className = "dlmsg" + (cls ? " " + cls : "");
+  m.textContent = t || "";
+}
+function dlPickFmt(f) {
+  if (dlBusy) return;
+  dlFmt = f;
+  dlQual = f === "mp3" ? "128" : "720";
+  renderDlQuals();
+  $$("#dl .dlseg").forEach(function (b) { b.classList.toggle("on", b.dataset.f === f); });
+  dlMsg("");
+}
+function renderDlQuals() {
+  var box = $("#dlqual");
+  if (!box) return;
+  box.innerHTML = dlQualList().map(function (q) {
+    return '<button class="dlq' + (q[0] === dlQual ? " on" : "") + '" data-q="' + q[0] + '" onclick="dlPickQual(\'' + q[0] + '\')">' + q[1] + '</button>';
+  }).join("");
+}
+function dlPickQual(q) {
+  if (dlBusy) return;
+  dlQual = q;
+  renderDlQuals();
+}
+function dlBusyState(on, label) {
+  dlBusy = on;
+  var go = $("#dlgo");
+  if (!go) return;
+  go.disabled = !!on;
+  go.textContent = on ? (label || "بيتحوّل…") : "تحويل";
+}
+function dlConvert() {
+  if (dlBusy) return;
+  var url = dlNorm($("#dlurl").value);
+  if (!url) {
+    dlMsg("اللينك مش مفهوم. الصق لينك فيديو من يوتيوب، زي https://youtu.be/xxxxxxxxxxx", "err");
+    return;
+  }
+  var body = {
+    url: url,
+    downloadMode: dlFmt === "mp3" ? "audio" : "auto",
+    filenameStyle: "basic"
+  };
+  if (dlFmt === "mp3") { body.audioFormat = "mp3"; body.audioBitrate = dlQual; }
+  else { body.videoQuality = dlQual; }
+  $("#dlres").innerHTML = "";
+  dlLast = null;
+  dlBusyState(true);
+  dlMsg("بنجهّز الملف… الخدمة بتاخد من ثواني لحد نص دقيقة حسب طول الفيديو.", "");
+  dlTry(0, body, url);
+}
+function dlTry(i, body, url) {
+  if (i >= DL_INSTANCES.length) {
+    dlBusyState(false);
+    dlMsg("مقدرتش أوصل لسيرفر التحويل دلوقتي. الخدمة اللي بنستخدمها مجانية وممكن تبقى مشغولة. جرب تاني بعد دقيقة، ولو فضلت واقفة قولي وأنا أظبطها.", "err");
+    return;
+  }
+  var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var to = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+  fetch(DL_INSTANCES[i], {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify(body),
+    signal: ctl ? ctl.signal : undefined
+  }).then(function (r) {
+    return r.json().catch(function () { return null; });
+  }).then(function (j) {
+    clearTimeout(to);
+    if (j && (j.status === "tunnel" || j.status === "redirect" || j.status === "picker") && j.url) {
+      dlShow(url, j);
+      return;
+    }
+    var code = (j && j.error && j.error.code) || "";
+    if (code === "error.api.content.video.unavailable" || code === "error.api.content.post.unavailable" || code === "error.api.link.unsupported" || code === "error.api.link.invalid") {
+      dlBusyState(false);
+      dlMsg(dlErrText(code), "err");
+      return;
+    }
+    dlTry(i + 1, body, url);
+  }).catch(function () {
+    clearTimeout(to);
+    dlTry(i + 1, body, url);
+  });
+}
+function dlErrText(code) {
+  if (code === "error.api.content.video.unavailable") return "الفيديو مش متاح: ممكن يكون خاص أو محذوف أو مقفول في بلدك.";
+  if (code === "error.api.content.post.unavailable") return "المحتوى ده مش متاح للتحميل.";
+  if (code === "error.api.link.unsupported") return "اللينك ده مش مدعوم. اللينكات المدعومة: يوتيوب، تيك توك، إنستجرام، إكس، ساوند كلاود وغيرهم.";
+  if (code === "error.api.link.invalid") return "اللينك مش صح. اتأكد إنه لينك فيديو كامل.";
+  if (code === "error.api.rate_exceeded") return "الخدمة مشغولة دلوقتي (عدد كبير من الطلبات). استنى دقيقة وجرب تاني.";
+  return "التحويل فشل. جرب لينك تاني أو جرب بعد شوية.";
+}
+function dlSize(n) {
+  n = parseInt(n, 10);
+  if (!n || n <= 0) return "";
+  if (n > 1048576) return (n / 1048576).toFixed(1) + " ميجا";
+  return Math.round(n / 1024) + " كيلو";
+}
+function dlShow(url, j) {
+  dlBusyState(false);
+  dlMsg("الملف جاهز.", "ok");
+  var name = j.filename || ("nightwave-" + dlFmt);
+  var size = dlSize(j.filesize || j.estimatedContentLength);
+  dlLast = { url: j.url, name: name };
+  var kind = dlFmt === "mp3" ? "صوت MP3" : "فيديو MP4";
+  $("#dlres").innerHTML =
+    '<div class="dlcard">' +
+      '<div class="dlf" dir="ltr">' + esc(name) + '</div>' +
+      '<div class="dlmeta">' + kind + (dlFmt === "mp4" ? " · " + dlQual + "p" : " · " + dlQual + " kbps") + (size ? " · " + size : "") + '</div>' +
+      '<div class="dlbtns">' +
+        '<a class="dlbtn go" href="' + esc(j.url) + '" target="_blank" rel="noopener">تنزيل الملف ⤓</a>' +
+        '<a class="dlbtn" href="' + esc(j.url) + '" target="_blank" rel="noopener">شغّله في تاب جديدة ▶</a>' +
+      '</div>' +
+      '<div class="dlsrc">لينك الملف جاهز لمدة محدودة على سيرفر التحويل. لو وقف، اضغط تحويل تاني.</div>' +
+    '</div>';
+}
+function dlReset() {
+  if (dlBusy) return;
+  $("#dlurl").value = "";
+  $("#dlres").innerHTML = "";
+  dlMsg("");
+}
+function renderDl() {
+  var box = $("#dl");
+  if (!box) return;
+  box.setAttribute("dir", "rtl");
+  box.innerHTML =
+    '<div class="dlh"><span>تحميل من يوتيوب</span><span>صوت MP3 أو فيديو MP4</span></div>' +
+    '<div class="dlw">' +
+      '<div class="dlrow"><input id="dlurl" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…  الصق لينك الفيديو هنا"></div>' +
+      '<div class="dlrow dlsegs">' +
+        '<button class="dlseg on" data-f="mp3" onclick="dlPickFmt(\'mp3\')">صوت MP3</button>' +
+        '<button class="dlseg" data-f="mp4" onclick="dlPickFmt(\'mp4\')">فيديو MP4</button>' +
+      '</div>' +
+      '<div class="dlrow" id="dlqual"></div>' +
+      '<div class="dlrow dlacts"><button id="dlgo" class="dlgo" onclick="dlConvert()">تحويل</button><button class="dlclr" onclick="dlReset()">مسح</button></div>' +
+      '<div id="dlmsg" class="dlmsg"></div>' +
+    '</div>' +
+    '<div id="dlres"></div>' +
+    '<div class="dlnote">الصق لينك الفيديو، اختار صوت أو فيديو، دوس تحويل. بعد كده تقدر تنزّل الملف أو تشغّله في تاب جديدة على طول. التحميل بيحصل عن طريق خدمة تحويل مجانية (كوبالت)، مش عن طريق يوتيوب نفسه، فممكن تفشل لو الخدمة مضغوطة أو الفيديو مقفول. اللي بتعمله إنك بتنزّل محتوى ليك حق فيه، والمسؤولية عليك.</div>';
+  renderDlQuals();
+}
+renderDl();
+window.dlConvert=dlConvert;window.dlPickFmt=dlPickFmt;window.dlPickQual=dlPickQual;window.dlReset=dlReset;
 /* ---------- boot ---------- */
 renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderTrends();renderAdab();renderSports();loadSports();setInterval(loadSports,60000);
 window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;window.refreshTrends=refreshTrends;window.openAdab=openAdab;window.refreshAdab=refreshAdab;renderTimeChips();buildCats();buildSrcBar();renderAll();
