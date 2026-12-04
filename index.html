@@ -229,6 +229,16 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .mcell.today{background:#0f1a29;box-shadow:inset 0 0 0 1px #1d4a50}
 .mcell.today .mdn{color:var(--cy)}
 .mdn{font-size:9px;color:var(--dim2)}
+.hlist{display:grid;gap:1px;background:var(--line)}
+.halt{display:flex;gap:10px;background:var(--pan);padding:10px;cursor:pointer}
+.halt:hover{background:#0f1a29}
+.himg{width:84px;height:64px;object-fit:cover;border-radius:2px;flex:0 0 auto;background:#101827}
+.himg.ph{background:#0e1626}
+.hbody{flex:1;min-width:0}
+.ht{font-size:13.5px;line-height:1.45}
+.hd{font-size:11px;color:#b9c4d6;margin-top:4px;line-height:1.5}
+.hm{font-size:9px;color:var(--dim2);margin-top:5px;letter-spacing:.04em}
+.pvi{width:100%;max-height:200px;object-fit:cover;border-radius:2px;margin-bottom:10px;display:block}
 </style>
 </head>
 <body>
@@ -246,6 +256,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <button data-t="ev">فعاليات</button>
   <button data-t="sec">أمن سيبراني</button>
   <button data-t="moon">القمر</button>
+  <button data-t="halt">هل تعلم</button>
   <button data-t="jer">JERUSALEM</button>
 </nav>
 <main>
@@ -325,12 +336,16 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
     <div id="moon"></div>
     <div id="pagan"></div>
   </section>
+  <section id="t-halt">
+    <div id="halt"></div>
+  </section>
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
 <script src="events.js?v=202612040741"></script>
 <script src="secnews.js?v=202612040741"></script>
 <script src="pagannews.js?v=202612040741"></script>
+<script src="haltaalam.js?v=202612040741"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1349,9 +1364,40 @@ function renderPagan() {
   }).join("");
   box.innerHTML = head + note + '<div class="seclist">' + (body || '<div class="status">مفيش أخبار.</div>') + '</div>';
 }
+/* ---------- هل تعلم : haltaalam.info ---------- */
+function openHalt(idx) {
+  var i = (window.HALTAALAM || [])[idx];
+  if (!i) return;
+  $("#pv").classList.add("on");
+  $("#pv").innerHTML = '<div class="pvh"><span>HALTAALAM.INFO</span>' +
+    '<span style="color:var(--dim2)">هل تعلم · ' + esc(secFull(i.ts)) + '</span>' +
+    '<button id="pvx" aria-label="close">✕</button></div>' +
+    '<div class="pvb">' +
+    (i.i ? '<img class="pvi" src="' + esc(i.i) + '" alt="">' : '') +
+    '<div class="pvt" dir="rtl" style="text-align:right">' + esc(i.t) + '</div>' +
+    (i.d ? '<div class="pvd" dir="rtl" style="text-align:right">' + esc(i.d) + '</div>' : '') +
+    '<a class="pva" href="' + esc(i.u) + '" target="_blank" rel="noopener">OPEN ORIGINAL AT HALTAALAM.INFO ↗</a>' +
+    '<div class="pvn">العنوان والمقتطف والصورة من موقع هل تعلم نفسه. المقال الكامل على موقعه.</div></div>';
+  $("#pvx").onclick = closePreview;
+}
+function renderHalt() {
+  var box = $("#halt");
+  if (!box) return;
+  var list = (window.HALTAALAM || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
+  var head = '<div class="evh">هل تعلم <span>' + (list.length ? list.length + " موضوع · haltaalam.info" : "مفيش مواضيع") + '</span></div>';
+  var note = '<div class="secn">فيد الموقع مش بيتقرا من المتصفح (مفيش CORS)، فالليستة متجمّعة وقت النشر · آخر تحديث ' + esc(window.HALTSTAMP || "") + '</div>';
+  var body = list.map(function (i, idx) {
+    return '<div class="halt" onclick="openHalt(' + idx + ')" role="button" tabindex="0">' +
+      (i.i ? '<img class="himg" src="' + esc(i.i) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +
+      '<div class="hbody"><div class="ht">' + esc(i.t) + '</div>' +
+      (i.d ? '<div class="hd">' + esc(i.d) + '</div>' : '') +
+      '<div class="hm">' + esc(secAgo(i.ts)) + ' · ' + esc(secFull(i.ts)) + '</div></div></div>';
+  }).join("");
+  box.innerHTML = head + note + '<div class="hlist">' + (body || '<div class="status">مفيش مواضيع.</div>') + '</div>';
+}
 /* ---------- boot ---------- */
-renderPapers();renderEvents();renderSec();renderMoon();renderPagan();
-window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;renderTimeChips();buildCats();buildSrcBar();renderAll();
+renderPapers();renderEvents();renderSec();renderMoon();renderPagan();renderHalt();
+window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;renderTimeChips();buildCats();buildSrcBar();renderAll();
 refresh();loadMarkets();loadWeather();loadQuakes();
 setInterval(refresh,60000);
 setInterval(loadMarkets,60000);
