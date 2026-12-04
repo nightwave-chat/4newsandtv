@@ -14,9 +14,7 @@ function moonName(p) {
 function moonInfo(ts) {
   var p = moonAge(ts) / SYN;
   var illum = Math.round((1 - Math.cos(2 * Math.PI * p)) / 2 * 100);
-  var toNew = SYN - moonAge(ts);
-  var toFull = p < 0.5 ? SYN / 2 - moonAge(ts) : SYN * 1.5 - moonAge(ts);
-  return { p: p, illum: illum, name: moonName(p), newAt: ts + toNew * 86400000, fullAt: ts + toFull * 86400000 };
+  return { p: p, illum: illum, name: moonName(p), newAt: nextPhase(ts, false), fullAt: nextPhase(ts, true) };
 }
 /* lit limb path: waxing lit on the right (northern hemisphere) */
 function moonPath(cx, cy, r, p) {

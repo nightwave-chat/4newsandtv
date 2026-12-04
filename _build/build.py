@@ -11,7 +11,7 @@ players = open('_players.js', encoding='utf-8').read()
 app9 = open('app9.js', encoding='utf-8').read()
 app10 = open('app10.js', encoding='utf-8').read()
 app11 = open('app11.js', encoding='utf-8').read()
-app12 = open('app12.js', encoding='utf-8').read()
+app12 = open('mooncalc.js', encoding='utf-8').read() + open('app12.js', encoding='utf-8').read()
 js8 = open('app8.js', encoding='utf-8').read()
 out = head + svg + t1 + tv + t2 + js + players + app9 + app10 + app11 + app12 + js8 + '</script>\n</body>\n</html>\n'
 open('../index.html', 'w', encoding='utf-8').write(out)
