@@ -933,7 +933,7 @@ function cairoNow(){
   var p=s.split(",")[0].split("/"); // dd/mm/yyyy
   return {d:p[0],m:p[1],y:p[2],ymd:p[2]+p[1]+p[0],dmy:p[0]+"-"+p[1]+"-"+p[2]};
 }
-function paperURL(p){var c=cairoNow();return p.pat?p.pat.replace("{dmy}",c.dmy).replace("{ymd}",c.ymd):p.url}
+function paperURL(p){var c=cairoNow();return p.pdf?p.pdf.replace("{dmy}",c.dmy).replace("{ymd}",c.ymd):p.url}
 function renderPapers(){
   var c=cairoNow();
   $("#papers").innerHTML='<div class="pph">صحف اليوم · عدد '+c.d+"/"+c.m+"/"+c.y+' <span>ملفات الناشرين فقط، مفيش أي PDF مستضاف هنا</span></div>'+
