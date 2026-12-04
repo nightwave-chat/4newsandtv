@@ -194,9 +194,7 @@ var FEEDS=[
  {id:"bbcar",name:"BBC عربي",lang:"ar",url:"https://feeds.bbci.co.uk/arabic/rss.xml"},
  {id:"dwar",name:"DW عربية",lang:"ar",url:"https://rss.dw.com/rdf/rss-ar-all"},
  {id:"f24ar",name:"فرانس 24",lang:"ar",url:"https://www.france24.com/ar/rss"},
- {id:"arabiya",name:"العربية",lang:"ar",url:"https://www.alarabiya.net/.mrss/ar.xml"},
- {id:"hadath",name:"الحدث",lang:"ar",url:"https://www.alarabiya.net/.mrss/ar/alhadath.xml"},
- {id:"skyar",name:"سكاي نيوز عربية",lang:"ar",url:"https://www.skynewsarabia.com/web/rss/95.xml"}
+ {id:"skyar",name:"سكاي نيوز عربية",lang:"ar",url:"https://www.skynewsarabia.com/rss"}
 ];
 var items={},seen=null,statusMap={},activeSrc={},langOf={};
 FEEDS.forEach(function(f){activeSrc[f.id]=true;langOf[f.id]=f.lang});
