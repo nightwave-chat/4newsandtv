@@ -247,7 +247,7 @@ function mkBar(sel,list,fn){
     e.onclick=function(){fn(i)};b.appendChild(e);
   });
 }
-var tvMode="direct";
+var tvMode="direct",tvPref=null;
 function hlsPlay(box,url){
   if(window.__hls){try{window.__hls.destroy()}catch(e){}window.__hls=null}
   box.innerHTML='<video id="vw" muted playsinline autoplay controls></video>';
@@ -266,8 +266,10 @@ function ytPlay(box,src){
   box.innerHTML='<iframe src="'+esc(src)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 }
 function playTV(i,mode){
-  var c=TV[i];if(mode)tvMode=mode;curTV=i;
-  if(!c.direct)tvMode="yt";
+  var c=TV[i];curTV=i;
+  if(mode)tvPref=mode;
+  /* a channel with its own stream opens on it; YouTube is only the fallback */
+  tvMode=(tvPref==="yt"&&c.direct)?"yt":(c.direct?"direct":"yt");
   var box=$("#tvframe");
   if(tvMode==="yt")ytPlay(box,c.yt);else hlsPlay(box,c.direct);
   $("#tvname").innerHTML="<b>"+esc(c.n)+"</b>";
