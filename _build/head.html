@@ -49,7 +49,7 @@ section.on{display:block}
   #subnav{display:none}
 }
 @media(max-width:999px){
-  nav button{padding:9px 7px;font-size:9px;letter-spacing:.06em}
+  nav button{padding:9px 5px;font-size:8.5px;letter-spacing:.02em}
   #grid3{grid-template-columns:1fr}
   .col{display:none}
   #grid3[data-sub="map"] .col-map,#grid3[data-sub="news"] .col-news,#grid3[data-sub="ins"] .col-ins{display:block}
@@ -239,6 +239,10 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .hd{font-size:11px;color:#b9c4d6;margin-top:4px;line-height:1.5}
 .hm{font-size:9px;color:var(--dim2);margin-top:5px;letter-spacing:.04em}
 .pvi{width:100%;max-height:200px;object-fit:cover;border-radius:2px;margin-bottom:10px;display:block}
+.sec,.halt,.hbody,.sech,.sect,.secd,.ht,.hd{min-width:0}
+.sect,.secd,.ht,.hd,.pvt,.pvd{overflow-wrap:anywhere}
+#t-moon,#t-halt,#t-sec,#t-ev,#pagan,#moon,#halt,#seclist,#events{max-width:100%}
+.seclist,.hlist,.evlist{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
