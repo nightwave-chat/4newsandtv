@@ -16,10 +16,12 @@ var TV=[
  {n:"DW Arabic",direct:"https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8",yt:ytLive("UC30ditU5JI16o5NbFsHde_Q"),page:"https://www.dw.com/ar/live-tv/channel-arabic"}
 ];
 var JER=[
- {n:"Old City & Dome of the Rock",yt:ytVid("3CGGTwSf9Q4"),page:"https://www.youtube.com/watch?v=3CGGTwSf9Q4",tag:"YT"},
- {n:"Western Wall: prayer hall",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfc",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
- {n:"Western Wall: the Wall",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfd",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
- {n:"Western Wall: plaza",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmgg",page:"https://thekotel.org/en/western-wall/western-wall-cameras"}
+ {n:"Western Wall: prayer hall",direct:"https://cdn1.cast-tv.com/23595/Live_Kotel1_ABR/playlist.m3u8",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfc",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
+ {n:"Western Wall: the Wall",direct:"https://cdn2.cast-tv.com/23595/Live_Kotel2_ABR/playlist.m3u8",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfd",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
+ {n:"Western Wall: plaza",direct:"https://cdn2.cast-tv.com/23595/Live_Kotel3_ABR/playlist.m3u8",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmgg",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
+ {n:"Western Wall & Dome of the Rock",yt:ytVid("AKGqd20ik_A"),page:"https://www.youtube.com/watch?v=AKGqd20ik_A",tag:"YT"},
+ {n:"Western Wall: EarthCam",yt:ytVid("LAo1ww3zkkQ"),page:"https://www.youtube.com/watch?v=LAo1ww3zkkQ",tag:"YT"},
+ {n:"Old City (Daystar)",yt:ytVid("3CGGTwSf9Q4"),page:"https://www.youtube.com/watch?v=3CGGTwSf9Q4",tag:"YT"}
 ];
 function mkBar(sel,list,fn){
   var b=$(sel);b.innerHTML="";
@@ -29,7 +31,7 @@ function mkBar(sel,list,fn){
   });
 }
 var tvMode="direct",tvPref=null,curTV=0;
-function hlsPlay(box,url){
+function hlsPlay(box,url,onFail){
   if(window.__hls){try{window.__hls.destroy()}catch(e){}window.__hls=null}
   box.innerHTML='<video id="vw" muted playsinline autoplay controls></video>';
   var v=box.querySelector("#vw");
@@ -37,9 +39,10 @@ function hlsPlay(box,url){
   if(window.Hls&&window.Hls.isSupported()){
     var h=new window.Hls({enableWorker:true,lowLatencyMode:false});window.__hls=h;
     h.on(window.Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})});
-    h.on(window.Hls.Events.ERROR,function(_e,d){if(d&&d.fatal){box.innerHTML='<div class="errbox">This direct stream is not reachable right now. Switch to YouTube above.</div>'}});
+    h.on(window.Hls.Events.ERROR,function(_e,d){if(d&&d.fatal){if(onFail){onFail();return}box.innerHTML='<div class="errbox">This direct stream is not reachable right now. Switch to YouTube above.</div>'}});
     h.loadSource(url);h.attachMedia(v);return;
   }
+  if(onFail){onFail();return}
   box.innerHTML='<div class="errbox">This browser cannot play the direct stream. Switch to YouTube above.</div>';
 }
 function ytPlay(box,src){
@@ -61,7 +64,8 @@ function playTV(i,mode){
 function playJer(i){
   var c=JER[i],box=$("#jerframe");
   var src=c.src||c.yt;
-  box.innerHTML='<iframe src="'+esc(src)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  var frame=function(){if(window.__hls){try{window.__hls.destroy()}catch(e){}window.__hls=null}box.innerHTML='<iframe src="'+esc(src)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'};
+  if(c.direct)hlsPlay(box,c.direct,frame);else frame();
   $("#jername").innerHTML="<b>"+esc(c.n)+"</b>"+(c.tag?" <span style='color:var(--mg);font-size:11px'>"+c.tag+"</span>":"");
   $("#jerlink").href=c.page;
   $("#jerbar").querySelectorAll(".chip").forEach(function(x,k){x.classList.toggle("on",k===i)});
