@@ -18,18 +18,12 @@ function moonInfo(ts) {
 }
 /* lit limb path: waxing lit on the right (northern hemisphere) */
 function moonPath(cx, cy, r, p) {
-  var k = Math.cos(2 * Math.PI * p);
+  var k = Math.cos(2 * Math.PI * p);      /* +1 new, -1 full */
   var rx = Math.abs(k) * r;
-  var gibbous = k < 0 ? 1 : 0;
-  var d;
-  if (p < 0.5) {
-    d = "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 0 1 " + cx + " " + (cy + r) +
-        " A " + rx + " " + r + " 0 0 " + (gibbous ? 0 : 1) + " " + cx + " " + (cy - r);
-  } else {
-    d = "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 0 0 " + cx + " " + (cy + r) +
-        " A " + rx + " " + r + " 0 0 " + (gibbous ? 1 : 0) + " " + cx + " " + (cy - r);
-  }
-  return d;
+  var outer = p < 0.5 ? 1 : 0;            /* lit limb: right while waxing */
+  var inner = k > 0 ? 1 : 0;              /* crescent hugs the limb, gibbous crosses the centre */
+  return "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 0 " + outer + " " + cx + " " + (cy + r) +
+         " A " + rx + " " + r + " 0 0 " + inner + " " + cx + " " + (cy - r);
 }
 function moonDisc(size, p, ts) {
   var r = size / 2 - 1, c = size / 2;
