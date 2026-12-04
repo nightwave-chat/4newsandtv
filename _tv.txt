@@ -1,0 +1,13 @@
+var TV=[
+ {n:"Al Jazeera English",direct:"https://live-hls-apps-aje-v3-fa.getaj.net/AJE/index.m3u8",yt:ytLive("UCNye-wNBqNL5ZzHSJj3l8Bg"),page:"https://www.aljazeera.com/live"},
+ {n:"Al Jazeera Arabic",direct:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8",yt:ytVid("bNyUyrR0PHo"),page:"https://www.aljazeera.net/live"},
+ {n:"Al Hadath",direct:"https://live.alarabiya.net/alarabiapublish/alhadath.smil/playlist.m3u8",yt:ytLive("UCrj5BGAhtWxDfqbza9T9hqA"),page:"https://www.alarabiya.net/live"},
+ {n:"Al Arabiya",direct:"https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8",yt:ytLive("UCahpxixMCwoANAftn6IxkTg"),page:"https://www.alarabiya.net/live"},
+ {n:"Sky News Arabia",direct:"https://stream.skynewsarabia.com/hls/sna.m3u8",yt:ytLive("UCIJXOvggjKtCagMfxvcCzAA"),page:"https://www.skynewsarabia.com/live"},
+ {n:"France 24 English",yt:ytLive("UCQfwfsi5VrQ8yKZ-UWmAEFg"),page:"https://www.france24.com/en/live"},
+ {n:"France 24 Arabic",yt:ytLive("UCdTyuXgmJkG_O8_75eqej-w"),page:"https://www.france24.com/ar/live"},
+ {n:"DW News",direct:"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8",yt:ytLive("UCknLrEdhRCp1aegoMqRaCZg"),page:"https://www.dw.com/en/live-tv/channel-english"},
+ {n:"Euronews",direct:"https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8",yt:ytLive("UCSrZ3UV4jOidv8ppoVuvW9Q"),page:"https://www.euronews.com/live"},
+ {n:"TRT World",direct:"https://tv-trtworld.medya.trt.com.tr/master.m3u8",yt:ytLive("UC7fWeaHhqgM4Ry-RMpM2YYw"),page:"https://www.trtworld.com/live"},
+ {n:"DW Arabic",direct:"https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8",yt:ytLive("UC30ditU5JI16o5NbFsHde_Q"),page:"https://www.dw.com/ar/live-tv/channel-arabic"}
+];
