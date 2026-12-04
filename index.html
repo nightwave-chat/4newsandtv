@@ -292,6 +292,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <button data-t="halt">هل تعلم</button>
   <button data-t="sp">مباريات</button>
   <button data-t="tr">تريند</button>
+  <button data-t="adab">أخبار الأدب</button>
   <button data-t="jer">JERUSALEM</button>
 </nav>
 <main>
@@ -381,14 +382,18 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <section id="t-tr">
     <div id="trends"></div>
   </section>
+  <section id="t-adab">
+    <div id="adab"></div>
+  </section>
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612040752"></script>
-<script src="secnews.js?v=202612040752"></script>
-<script src="pagannews.js?v=202612040752"></script>
-<script src="haltaalam.js?v=202612040752"></script>
-<script src="trends.js?v=202612040752"></script>
+<script src="events.js?v=202612040757"></script>
+<script src="secnews.js?v=202612040757"></script>
+<script src="pagannews.js?v=202612040757"></script>
+<script src="haltaalam.js?v=202612040757"></script>
+<script src="trends.js?v=202612040757"></script>
+<script src="adab.js?v=202612040757"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1740,9 +1745,54 @@ function refreshTrends() {
     .then(function (t) { (0, eval)(t); renderTrends(); })
     .catch(function () { if (btn) btn.textContent = "التحديث فشل ↻"; });
 }
+/* ---------- أخبار الأدب : akhbarelyom.com/adab ---------- */
+function adabDate(i) {
+  if (!i.d) return "";
+  var p = i.d.split("-");
+  var mo = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  return parseInt(p[2], 10) + " " + mo[parseInt(p[1], 10) - 1] + " " + p[0] + (i.hm ? " · " + i.hm : "");
+}
+function openAdab(idx) {
+  var i = (window.ADAB || [])[idx];
+  if (!i) return;
+  $("#pv").classList.add("on");
+  $("#pv").innerHTML = '<div class="pvh"><span>أخبار الأدب</span>' +
+    '<span style="color:var(--dim2)">' + esc(adabDate(i)) + '</span>' +
+    '<button id="pvx" aria-label="close">✕</button></div>' +
+    '<div class="pvb">' +
+    (i.img ? '<img class="pvi" src="' + esc(i.img) + '" alt="">' : '') +
+    '<div class="pvt" dir="rtl" style="text-align:right">' + esc(i.t) + '</div>' +
+    (i.ex ? '<div class="pvd" dir="rtl" style="text-align:right">' + esc(i.ex) + '</div>' : '') +
+    '<div class="pvn">ده نص مقدمة المقال زي ما اتنشر على موقع أخبار اليوم، محفوظ عندنا وقت التحديث. باقي المقال على موقع الجريدة.</div></div>';
+  $("#pvx").onclick = closePreview;
+}
+function renderAdab() {
+  var box = $("#adab");
+  if (!box) return;
+  var list = (window.ADAB || []).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
+  var head = '<div class="evh">أخبار الأدب <span>' + (list.length ? list.length + " مقال · akhbarelyom.com" : "مفيش مقالات") + '</span></div>';
+  var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">تحديث ↻</button></div>';
+  var note = '<div class="secn">لقطة محفوظة وقت النشر · آخر تحديث ' + esc(window.ADABSTAMP || "") + ' · الموقع مش بيقبل القراءة من المتصفح، والتحديث الحقيقي بيحصل مع المهمة اليومية</div>';
+  var body = list.map(function (i, idx) {
+    return '<div class="halt" onclick="openAdab(' + idx + ')" role="button" tabindex="0">' +
+      (i.img ? '<img class="himg" src="' + esc(i.img) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +
+      '<div class="hbody"><div class="ht">' + esc(i.t) + '</div>' +
+      '<div class="hm">' + esc(adabDate(i)) + '</div>' +
+      (i.ex ? '<div class="hd">' + esc(i.ex.slice(0, 150)) + '…</div>' : '') +
+      '</div></div>';
+  }).join("");
+  box.innerHTML = head + bar + note + '<div class="hlist">' + (body || '<div class="status">مفيش مقالات.</div>') + '</div>';
+}
+function refreshAdab() {
+  var btn = document.querySelector("#adab .evchip");
+  if (btn) btn.textContent = "بيتم التحديث…";
+  fetch("adab.js?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); })
+    .then(function (t) { (0, eval)(t); renderAdab(); })
+    .catch(function () { if (btn) btn.textContent = "التحديث فشل ↻"; });
+}
 /* ---------- boot ---------- */
-renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderTrends();renderSports();loadSports();setInterval(loadSports,60000);
-window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;window.refreshTrends=refreshTrends;renderTimeChips();buildCats();buildSrcBar();renderAll();
+renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderTrends();renderAdab();renderSports();loadSports();setInterval(loadSports,60000);
+window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;window.refreshTrends=refreshTrends;window.openAdab=openAdab;window.refreshAdab=refreshAdab;renderTimeChips();buildCats();buildSrcBar();renderAll();
 refresh();loadMarkets();loadWeather();loadQuakes();
 setInterval(refresh,60000);
 setInterval(loadMarkets,60000);
