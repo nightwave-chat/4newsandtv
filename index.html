@@ -202,6 +202,15 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .evg{background:#0b1220;display:flex;justify-content:space-between;align-items:baseline;padding:7px 10px;border-top:1px solid var(--line)}
 .evg b{font-size:10px;letter-spacing:.1em;color:var(--gold);font-weight:600}
 .evg i{font-size:9px;color:var(--dim2);font-style:normal}
+.secn{font-size:9px;color:var(--dim2);padding:0 10px 9px;line-height:1.5}
+.seclist{display:grid;gap:1px;background:var(--line)}
+.sec{background:var(--pan);padding:10px;cursor:pointer}
+.sec:hover{background:#0f1a29}
+.sech{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.sect{font-size:13.5px;line-height:1.4;direction:ltr;text-align:left;flex:1}
+.seca{font-size:9px;color:var(--gold);letter-spacing:.08em;white-space:nowrap}
+.secd{font-size:11px;color:#b9c4d6;margin-top:5px;line-height:1.5;direction:ltr;text-align:left}
+.secm{font-size:9px;color:var(--dim2);margin-top:6px;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -217,6 +226,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <button data-t="tv">TV</button>
   <button data-t="pap">صحف اليوم</button>
   <button data-t="ev">فعاليات</button>
+  <button data-t="sec">أمن سيبراني</button>
   <button data-t="jer">JERUSALEM</button>
 </nav>
 <main>
@@ -289,10 +299,14 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <section id="t-ev">
     <div id="events"></div>
   </section>
+  <section id="t-sec">
+    <div id="seclist"></div>
+  </section>
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
 <script src="events.js"></script>
+<script src="secnews.js"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -538,7 +552,7 @@ var UTIL=[/مواقيت\s*(ال)?صلاة/,/أوقات\s*(ال)?صلاة/,/مو�
  /(ال)?جريدة\s*(ال)?يوم/,/(ال)?صحف\s*(ال)?يوم/,/ملحق\s*(ال)?(ال)?جريدة/,
  /دعاء\s*(ال)?(صباح|مساء|يوم|فجر|استخارة)/,/(ال)?أدعية\s*(ال)?(يوم|صباح|مساء)/,/(ال)?أذكار\s*(ال)?(صباح|مساء|يوم)/,/^\s*(دعاء|أدعية|أذكار)\b/,
  /حظ(ك|كم)?\s*(اليوم|برج|الأبراج)/,/(ال)?أبراج\s*(اليوم|غدًا|غدا)/,/أسعار\s*(ال)?(ذهب|دولار|عملات|الدولار)\s*(اليوم|الآن)/,
- /مواعيد\s*(ال)?(قطارات|مترو|القطارات)/,/(ال)?طقس\s*(اليوم|غدا|غدًا)\s*(في|بـ)?\s*(مصر|المحافظات)/];
+ /مواعيد\s*(ال)?(قطارات|مترو|القطارات)/,/(حالة\s*)?(ال)?طقس\s*(اليوم|غدا|غدًا)/];
 var PAPERW=/(الجريدة|جريدة|الصحف|صحف|الصحيفة|صحيفة|العدد|النسخة)/;
 var ISSUEW=/(العدد|النسخة|ورقي|ورقية|إلكتروني|إلكترونية|الكتروني|الكترونية|pdf|epaper)/i;
 function isUtility(i){
@@ -1054,8 +1068,49 @@ function renderEvents(){
   var foot='<div class="evf">المصادر: '+srcs.map(function(s){return esc(s.n)+(s.state==="ok"?"":" (لسه متقراش)")}).join(" · ")+'</div>';
   box.innerHTML=head+bar+'<div class="evlist">'+(html||'<div class="status">مفيش فعاليات في الفترة دي.</div>')+'</div>'+foot;
 }
+/* ---------- أمن سيبراني : The Hacker News ---------- */
+function secAgo(ts){
+  if(!ts)return "";
+  var t=Date.parse(ts);if(isNaN(t))return "";
+  var m=Math.max(0,Math.round((Date.now()-t)/60000));
+  if(m<60)return m+" د";
+  var h=Math.round(m/60);if(h<24)return h+" س";
+  var d=Math.round(h/24);return d+" ي";
+}
+function secFull(ts){
+  if(!ts)return "";
+  var t=Date.parse(ts);if(isNaN(t))return "";
+  var d=new Date(t);
+  return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+}
+function openSec(idx){
+  var i=(window.SECNEWS||[])[idx];if(!i)return;
+  $("#pv").classList.add("on");
+  $("#pv").innerHTML='<div class="pvh"><span>THE HACKER NEWS</span>'+
+    '<span style="color:var(--dim2)">أمن سيبراني · '+esc(secFull(i.ts))+(i.c?' · '+esc(i.c):'')+'</span>'+
+    '<button id="pvx" aria-label="close">✕</button></div>'+
+    '<div class="pvb"><div class="pvt" dir="ltr" style="text-align:left">'+esc(i.t)+'</div>'+
+    (i.d?'<div class="pvd" dir="ltr" style="text-align:left">'+esc(i.d)+'</div>':'')+
+    '<a class="pva" href="'+esc(i.u)+'" target="_blank" rel="noopener">OPEN ORIGINAL AT THEHACKERNEWS.COM ↗</a>'+
+    '<div class="pvn">العنوان والملخص من فيد الناشر. المقال الكامل على موقع The Hacker News.</div></div>';
+  $("#pvx").onclick=closePreview;
+}
+function renderSec(){
+  var box=$("#seclist");if(!box)return;
+  var list=(window.SECNEWS||[]).slice().sort(function(a,b){return (b.ts||"").localeCompare(a.ts||"")});
+  var head='<div class="evh">أمن سيبراني <span>'+(list.length?list.length+" خبر · The Hacker News":"مفيش أخبار")+'</span></div>';
+  var note='<div class="secn">الفيد مش بيقرا من المتصفح (مفيش CORS)، فالليستة دي متجمّعة وقت النشر · آخر تحديث '+esc(window.SECSTAMP||"")+'</div>';
+  var body=list.map(function(i,idx){
+    return '<div class="sec" onclick="openSec('+idx+')" role="button" tabindex="0">'+
+      '<div class="sech"><span class="sect">'+esc(i.t)+'</span><span class="seca">'+esc(secAgo(i.ts))+'</span></div>'+
+      (i.d?'<div class="secd">'+esc(i.d)+'</div>':'')+
+      '<div class="secm">'+esc(secFull(i.ts))+(i.c?' · '+esc(i.c):'')+'</div>'+
+      '</div>';
+  }).join("");
+  box.innerHTML=head+note+'<div class="seclist">'+(body||'<div class="status">مفيش أخبار.</div>')+'</div>';
+}
 /* ---------- boot ---------- */
-renderPapers();renderEvents();renderTimeChips();buildCats();buildSrcBar();renderAll();
+renderPapers();renderEvents();renderSec();renderTimeChips();buildCats();buildSrcBar();renderAll();
 refresh();loadMarkets();loadWeather();loadQuakes();
 setInterval(refresh,60000);
 setInterval(loadMarkets,60000);
