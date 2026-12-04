@@ -43,6 +43,11 @@ section.on{display:flex}
 .stage{flex:1;overflow-y:auto;padding:0 10px 14px}
 .frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 0 24px rgba(139,92,255,.25)}
 .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.switch{display:flex;gap:6px;padding:8px 2px 6px}
+.switch button{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--dim);font:600 12px inherit;cursor:pointer}
+.switch button.on{color:#07061a;background:linear-gradient(90deg,var(--cy),var(--vi));border-color:transparent}
+.errbox{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--dim);font-size:13px}
 .cap{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 2px;font-size:13px;color:var(--dim)}
 .cap b{color:var(--txt)}
 .cap a{color:var(--cy);text-decoration:none;font-weight:600;white-space:nowrap}
@@ -79,9 +84,13 @@ footer{padding:6px 12px;font-size:10.5px;color:var(--dim);border-top:1px solid v
   <section id="t-tv">
     <div class="bar" id="tvbar"></div>
     <div class="stage">
+      <div class="switch" id="tvswitch">
+        <button data-m="direct" class="on">Direct stream</button>
+        <button data-m="yt">YouTube</button>
+      </div>
       <div class="frame" id="tvframe"></div>
-      <div class="cap"><span id="tvname"></span><a id="tvlink" target="_blank" rel="noopener">Open on YouTube</a></div>
-      <div class="note">Tap a channel to switch. Video starts muted (browser rule): tap the speaker icon in the player. If a channel shows "unavailable", the broadcaster has stopped or restricted it. Use the Open link.</div>
+      <div class="cap"><span id="tvname"></span><a id="tvlink" target="_blank" rel="noopener">Broadcaster page</a></div>
+      <div class="note" id="tvnote">Direct stream comes from the broadcaster's own live video server, so it works where YouTube does not. YouTube is there as a backup. Video starts muted (browser rule): tap the speaker icon in the player.</div>
     </div>
   </section>
   <section id="t-jer">
@@ -89,12 +98,13 @@ footer{padding:6px 12px;font-size:10.5px;color:var(--dim);border-top:1px solid v
     <div class="stage">
       <div class="frame" id="jerframe"></div>
       <div class="cap"><span id="jername"></span><a id="jerlink" target="_blank" rel="noopener">Open source</a></div>
-      <div class="note">Only official public cameras: the Western Wall Heritage Foundation's own player, plus one public YouTube live view of the Old City skyline. No private or unlicensed cameras.</div>
+      <div class="note" id="jernote">Official public cameras only: the Western Wall Heritage Foundation's own player, plus public live views of the Old City. Cameras marked YT need YouTube to be reachable. No private or unlicensed cameras.</div>
     </div>
   </section>
 </main>
-<footer>Headlines refresh every 2 min from publisher RSS (the publishers update every few minutes, so this is near-live, not instant). Streams are embedded from the broadcasters and are true live video.</footer>
+<footer>Headlines refresh every minute from publisher RSS (the publishers update every few minutes, so this is near-live, not instant). Streams are embedded from the broadcasters and are true live video.</footer>
 
+<script src="hls.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -106,7 +116,7 @@ function tick(){var d=new Date();$("#clock").textContent=d.toISOString().slice(1
 tick();setInterval(tick,1000);
 
 /* ---------- tabs ---------- */
-var tabs={};
+var tabs={},curTV=0;
 document.querySelectorAll("#nav button").forEach(function(b){
   b.onclick=function(){
     document.querySelectorAll("#nav button").forEach(function(x){x.classList.toggle("on",x===b)});
@@ -198,35 +208,37 @@ function refresh(){
     seen={};keys.forEach(function(k){seen[k]=1});
     buildBar();render();
     var ok=FEEDS.filter(function(f){return statusMap[f.id]==="ok"}).length;
-    $("#fstatus").textContent=ok+"/"+FEEDS.length+" sources OK · updated "+new Date().toLocaleTimeString()+" · auto-refresh 2 min";
+    $("#fstatus").textContent=ok+"/"+FEEDS.length+" sources OK · updated "+new Date().toLocaleTimeString()+" · auto-refresh 1 min";
   });
 }
 $("#q").oninput=render;
-buildBar();refresh();setInterval(refresh,120000);
+buildBar();refresh();setInterval(refresh,60000);
 setInterval(render,60000);
 
 /* ---------- players ---------- */
 var YT="https://www.youtube.com/embed/";
 function ytLive(ch){return YT+"live_stream?channel="+ch+"&autoplay=1&mute=1&playsinline=1"}
 function ytVid(id){return YT+id+"?autoplay=1&mute=1&playsinline=1"}
+/* direct = the broadcaster's own live HLS endpoint (no YouTube involved) */
 var TV=[
- {n:"Al Jazeera English",src:ytLive("UCNye-wNBqNL5ZzHSJj3l8Bg"),link:"https://www.youtube.com/channel/UCNye-wNBqNL5ZzHSJj3l8Bg/live"},
- {n:"Al Jazeera Arabic",src:ytVid("bNyUyrR0PHo"),link:"https://www.youtube.com/watch?v=bNyUyrR0PHo"},
- {n:"Al Hadath",src:ytLive("UCrj5BGAhtWxDfqbza9T9hqA"),link:"https://www.youtube.com/channel/UCrj5BGAhtWxDfqbza9T9hqA/live"},
- {n:"Al Arabiya",src:ytLive("UCahpxixMCwoANAftn6IxkTg"),link:"https://www.youtube.com/channel/UCahpxixMCwoANAftn6IxkTg/live"},
- {n:"Sky News Arabia",src:ytLive("UCIJXOvggjKtCagMfxvcCzAA"),link:"https://www.youtube.com/channel/UCIJXOvggjKtCagMfxvcCzAA/live"},
- {n:"France 24 English",src:ytLive("UCQfwfsi5VrQ8yKZ-UWmAEFg"),link:"https://www.youtube.com/channel/UCQfwfsi5VrQ8yKZ-UWmAEFg/live"},
- {n:"France 24 Arabic",src:ytLive("UCdTyuXgmJkG_O8_75eqej-w"),link:"https://www.youtube.com/channel/UCdTyuXgmJkG_O8_75eqej-w/live"},
- {n:"DW News",src:ytLive("UCknLrEdhRCp1aegoMqRaCZg"),link:"https://www.youtube.com/channel/UCknLrEdhRCp1aegoMqRaCZg/live"},
- {n:"DW Arabic",src:ytLive("UC30ditU5JI16o5NbFsHde_Q"),link:"https://www.youtube.com/channel/UC30ditU5JI16o5NbFsHde_Q/live"},
- {n:"Euronews",src:ytLive("UCSrZ3UV4jOidv8ppoVuvW9Q"),link:"https://www.youtube.com/channel/UCSrZ3UV4jOidv8ppoVuvW9Q/live"},
- {n:"TRT World",src:ytLive("UC7fWeaHhqgM4Ry-RMpM2YYw"),link:"https://www.youtube.com/channel/UC7fWeaHhqgM4Ry-RMpM2YYw/live"}
+ {n:"Al Jazeera English",direct:"https://live-hls-apps-aje-v3-fa.getaj.net/AJE/index.m3u8",yt:ytLive("UCNye-wNBqNL5ZzHSJj3l8Bg"),page:"https://www.aljazeera.com/live"},
+ {n:"Al Jazeera Arabic",direct:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8",yt:ytVid("bNyUyrR0PHo"),page:"https://www.aljazeera.net/live"},
+ {n:"Al Hadath",direct:"https://live.alarabiya.net/alarabiapublish/alhadath.smil/playlist.m3u8",yt:ytLive("UCrj5BGAhtWxDfqbza9T9hqA"),page:"https://www.alarabiya.net/live"},
+ {n:"Al Arabiya",direct:"https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8",yt:ytLive("UCahpxixMCwoANAftn6IxkTg"),page:"https://www.alarabiya.net/live"},
+ {n:"Sky News Arabia",direct:"https://stream.skynewsarabia.com/hls/sna.m3u8",yt:ytLive("UCIJXOvggjKtCagMfxvcCzAA"),page:"https://www.skynewsarabia.com/live"},
+ {n:"France 24 English",yt:ytLive("UCQfwfsi5VrQ8yKZ-UWmAEFg"),page:"https://www.france24.com/en/live"},
+ {n:"France 24 Arabic",yt:ytLive("UCdTyuXgmJkG_O8_75eqej-w"),page:"https://www.france24.com/ar/live"},
+ {n:"DW News",direct:"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8",yt:ytLive("UCknLrEdhRCp1aegoMqRaCZg"),page:"https://www.dw.com/en/live-tv/channel-english"},
+ {n:"Euronews",direct:"https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8",yt:ytLive("UCSrZ3UV4jOidv8ppoVuvW9Q"),page:"https://www.euronews.com/live"},
+ {n:"TRT World",direct:"https://tv-trtworld.medya.trt.com.tr/master.m3u8",yt:ytLive("UC7fWeaHhqgM4Ry-RMpM2YYw"),page:"https://www.trtworld.com/live"},
+ {n:"DW Arabic",direct:"https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8",yt:ytLive("UC30ditU5JI16o5NbFsHde_Q"),page:"https://www.dw.com/ar/live-tv/channel-arabic"}
 ];
 var JER=[
- {n:"Western Wall: prayer hall",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfc",link:"https://thekotel.org/en/western-wall/western-wall-cameras"},
- {n:"Western Wall: the Wall",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfd",link:"https://thekotel.org/en/western-wall/western-wall-cameras"},
- {n:"Western Wall: plaza",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmgg",link:"https://thekotel.org/en/western-wall/western-wall-cameras"},
- {n:"Old City & Dome of the Rock",src:ytVid("3CGGTwSf9Q4"),link:"https://www.youtube.com/watch?v=3CGGTwSf9Q4"}
+ {n:"Old City & Dome of the Rock",yt:ytVid("3CGGTwSf9Q4"),page:"https://www.youtube.com/watch?v=3CGGTwSf9Q4",tag:"YT"},
+
+ {n:"Western Wall: prayer hall",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfc",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
+ {n:"Western Wall: the Wall",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfd",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
+ {n:"Western Wall: plaza",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmgg",page:"https://thekotel.org/en/western-wall/western-wall-cameras"}
 ];
 function mkBar(sel,list,fn){
   var b=$(sel);b.innerHTML="";
@@ -235,15 +247,45 @@ function mkBar(sel,list,fn){
     e.onclick=function(){fn(i)};b.appendChild(e);
   });
 }
-function show(frame,bar,list,i,nameEl,linkEl){
-  var c=list[i];
-  $(frame).innerHTML='<iframe src="'+esc(c.src)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="'+esc(c.n)+'"></iframe>';
-  $(nameEl).innerHTML="<b>"+esc(c.n)+"</b>";$(linkEl).href=c.link;
-  $(bar).querySelectorAll(".chip").forEach(function(x,k){x.classList.toggle("on",k===i)});
+var tvMode="direct";
+function hlsPlay(box,url){
+  if(window.__hls){try{window.__hls.destroy()}catch(e){}window.__hls=null}
+  box.innerHTML='<video id="vw" muted playsinline autoplay controls></video>';
+  var v=box.querySelector("#vw");
+  if(v.canPlayType("application/vnd.apple.mpegurl")){v.src=url;v.play().catch(function(){});return}
+  if(window.Hls&&window.Hls.isSupported()){
+    var h=new window.Hls({enableWorker:true,lowLatencyMode:false});window.__hls=h;
+    h.on(window.Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})});
+    h.on(window.Hls.Events.ERROR,function(_e,d){if(d&&d.fatal){box.innerHTML='<div class="errbox">This direct stream is not reachable right now. Switch to YouTube above.</div>'}});
+    h.loadSource(url);h.attachMedia(v);return;
+  }
+  box.innerHTML='<div class="errbox">This browser cannot play the direct stream. Switch to YouTube above.</div>';
 }
-function playTV(i){show("#tvframe","#tvbar",TV,i,"#tvname","#tvlink")}
-function playJer(i){show("#jerframe","#jerbar",JER,i,"#jername","#jerlink")}
+function ytPlay(box,src){
+  if(window.__hls){try{window.__hls.destroy()}catch(e){}window.__hls=null}
+  box.innerHTML='<iframe src="'+esc(src)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+}
+function playTV(i,mode){
+  var c=TV[i];if(mode)tvMode=mode;curTV=i;
+  if(!c.direct)tvMode="yt";
+  var box=$("#tvframe");
+  if(tvMode==="yt")ytPlay(box,c.yt);else hlsPlay(box,c.direct);
+  $("#tvname").innerHTML="<b>"+esc(c.n)+"</b>";
+  $("#tvlink").href=c.page;
+  $("#tvbar").querySelectorAll(".chip").forEach(function(x,k){x.classList.toggle("on",k===i)});
+  document.querySelectorAll("#tvswitch button").forEach(function(b){b.classList.toggle("on",b.dataset.m===tvMode)});
+  document.querySelector("#tvswitch button[data-m=direct]").style.display=c.direct?"":"none";
+}
+function playJer(i){
+  var c=JER[i],box=$("#jerframe");
+  var src=c.src||c.yt;
+  box.innerHTML='<iframe src="'+esc(src)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  $("#jername").innerHTML="<b>"+esc(c.n)+"</b>"+(c.tag?" <span style='color:var(--mg);font-size:11px'>"+c.tag+"</span>":"");
+  $("#jerlink").href=c.page;
+  $("#jerbar").querySelectorAll(".chip").forEach(function(x,k){x.classList.toggle("on",k===i)});
+}
 mkBar("#tvbar",TV,playTV);mkBar("#jerbar",JER,playJer);
+document.querySelectorAll("#tvswitch button").forEach(function(b){b.onclick=function(){playTV(curTV,b.dataset.m)}});
 })();
 </script>
 </body>
