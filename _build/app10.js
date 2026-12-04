@@ -34,7 +34,7 @@ function renderEvents(){
   var chips=[["all","كل الفعاليات"],["7","الأسبوع الجاي"],["30","الشهر ده"]];
   var bar='<div class="evch">'+chips.map(function(c){
     return '<button class="evchip'+(evFilter===c[0]?" on":"")+'" onclick="evSetFilter(\''+c[0]+'\')">'+esc(c[1])+'</button>';
-  }).join("")+'</div>';
+  }).join("")+'<button class="evchip" onclick="refreshEvents()">تحديث ↻</button></div>';
   var html="",lastDate="";
   list.forEach(function(e){
     if(e.date!==lastDate){
@@ -51,4 +51,21 @@ function renderEvents(){
   });
   var foot='<div class="evf">المصادر: '+srcs.map(function(s){return esc(s.n)+(s.state==="ok"?"":" (لسه متقراش)")}).join(" · ")+'</div>';
   box.innerHTML=head+bar+'<div class="evlist">'+(html||'<div class="status">مفيش فعاليات في الفترة دي.</div>')+'</div>'+foot;
+}
+
+/* force a fresh copy of events.js, bypassing any cached copy */
+function refreshEvents(){
+  var box=$("#events");
+  var btn=box?box.querySelector(".evchip:last-child"):null;
+  if(btn)btn.textContent="بيتم التحديث…";
+  fetch("events.js?v="+Date.now(),{cache:"no-store"}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.text();
+  }).then(function(txt){
+    (0,eval)(txt);
+    renderEvents();
+  }).catch(function(e){
+    if(btn)btn.textContent="التحديث فشل ↻";
+    setTimeout(function(){if(btn)btn.textContent="تحديث ↻"},2500);
+  });
 }
