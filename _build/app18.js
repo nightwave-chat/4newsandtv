@@ -11,6 +11,10 @@ function dlNorm(u) {
   if (/^https?:\/\//i.test(u)) return u;
   return "";
 }
+function dlId(u) {
+  var m = String(u || "").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/|\/v\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : "";
+}
 function dlQualList() {
   return dlFmt === "mp3"
     ? [["320", "320 كيلوبت"], ["128", "128 كيلوبت"], ["64", "64 كيلوبت"]]
@@ -123,6 +127,9 @@ function dlShow(url, j) {
   var size = dlSize(j.filesize || j.estimatedContentLength);
   dlLast = { url: j.url, name: name };
   var kind = dlFmt === "mp3" ? "صوت MP3" : "فيديو MP4";
+  var vid = dlId(url);
+  var playHref = vid ? "https://www.youtube.com/embed/" + vid + "?autoplay=1&rel=0" : j.url;
+  var playLabel = vid ? "شغّل الفيديو في تاب جديدة ▶" : "شغّل الملف في تاب جديدة ▶";
   var qtxt = dlFmt === "mp3" ? dlQual + " كيلوبت" : '<bdi dir="ltr">' + dlQual + 'p</bdi>';
   $("#dlres").innerHTML =
     '<div class="dlcard">' +
@@ -130,7 +137,7 @@ function dlShow(url, j) {
       '<div class="dlmeta">' + kind + ' · ' + qtxt + (size ? ' · ' + size : "") + '</div>' +
       '<div class="dlbtns">' +
         '<a class="dlbtn go" href="' + esc(j.url) + '" target="_blank" rel="noopener">تنزيل الملف ⤓</a>' +
-        '<a class="dlbtn" href="' + esc(j.url) + '" target="_blank" rel="noopener">شغّله في تاب جديدة ▶</a>' +
+        '<a class="dlbtn" href="' + esc(playHref) + '" target="_blank" rel="noopener">' + playLabel + '</a>' +
       '</div>' +
       '<div class="dlsrc">لينك الملف جاهز لمدة محدودة على سيرفر التحويل. لو وقف، اضغط تحويل تاني.</div>' +
     '</div>';
