@@ -212,6 +212,23 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .seca{font-size:9px;color:var(--gold);letter-spacing:.08em;white-space:nowrap}
 .secd{font-size:11px;color:#b9c4d6;margin-top:5px;line-height:1.5;direction:ltr;text-align:left}
 .secm{font-size:9px;color:var(--dim2);margin-top:6px;letter-spacing:.04em}
+.mcard{display:flex;gap:16px;padding:14px 12px;background:var(--pan);align-items:center;flex-wrap:wrap}
+.mdisc{flex:0 0 auto}
+.moonsvg{display:block}
+.mmeta{flex:1;min-width:190px}
+.mpn{font-size:11px;letter-spacing:.12em;color:var(--gold)}
+.mbig{font-size:34px;line-height:1.1;color:var(--txt);margin:2px 0 6px}
+.mbig span{font-size:15px;color:var(--dim)}
+.mrow{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--dim);padding:3px 0;border-top:1px solid #141d2c}
+.mrow b{color:var(--dim2);font-weight:600}
+.mcalh{font-size:10px;letter-spacing:.16em;color:var(--cy);padding:12px 10px 8px}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line)}
+.mwd{background:#0b1220;text-align:center;font-size:9px;color:var(--dim2);padding:5px 0;letter-spacing:.06em}
+.mcell{background:var(--pan);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+.mcell.pad{background:#080d17}
+.mcell.today{background:#0f1a29;box-shadow:inset 0 0 0 1px #1d4a50}
+.mcell.today .mdn{color:var(--cy)}
+.mdn{font-size:9px;color:var(--dim2)}
 </style>
 </head>
 <body>
@@ -228,6 +245,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <button data-t="pap">صحف اليوم</button>
   <button data-t="ev">فعاليات</button>
   <button data-t="sec">أمن سيبراني</button>
+  <button data-t="moon">القمر</button>
   <button data-t="jer">JERUSALEM</button>
 </nav>
 <main>
@@ -303,11 +321,16 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <section id="t-sec">
     <div id="seclist"></div>
   </section>
+  <section id="t-moon">
+    <div id="moon"></div>
+    <div id="pagan"></div>
+  </section>
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612040733"></script>
-<script src="secnews.js?v=202612040733"></script>
+<script src="events.js?v=202612040738"></script>
+<script src="secnews.js?v=202612040738"></script>
+<script src="pagannews.js?v=202612040738"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -974,13 +997,13 @@ document.querySelectorAll("#tvswitch button").forEach(function(b){b.onclick=func
 var PAPERS=[
  {n:"الوفد",sub:"العدد الورقي",pdf:"https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوفد نفسه. الموقع محمي بـ Cloudflare، فقد يطلب تحققًا قبل التنزيل."},
  {n:"الوطن",sub:"العدد الورقي",pdf:"https://www.elwatannews.com/data/iframe/pdf/{ymd}.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوطن نفسه. قد يطلب الموقع تحققًا قبل التنزيل."},
- {n:"الأهرام",sub:"العدد اليومي",note:"مفيش PDF مباشر عام: النسخة الإلكترونية الكاملة بتتباع في متجر الأهرام."},
- {n:"الجمهورية",sub:"العدد الورقي",note:"مفيش PDF مباشر عام: العدد بيتعرض على موقع الجمهورية بس."},
- {n:"الأخبار",sub:"إصدارات أخبار اليوم",note:"مفيش PDF مباشر عام: الإصدارات بتتعرض على موقع أخبار اليوم."},
- {n:"المصري اليوم",sub:"الأعداد المطبوعة",note:"مفيش PDF مباشر عام: النسخة الإلكترونية PDF للمشتركين."},
- {n:"الشروق",sub:"أعداد الجريدة",note:"مفيش PDF مباشر عام: العدد بيتنزّل من أرشيف الشروق بعد اختيار التاريخ."},
- {n:"الدستور",sub:"الدستور الورقي",note:"مفيش PDF مباشر عام: العدد الورقي بيتعرض على موقع الدستور."},
- {n:"اليوم السابع",sub:"العدد اليومي",note:"مفيش PDF مباشر عام: العدد بيتعرض في قارئ اليوم السابع."}
+ {n:"الأهرام",sub:"العدد اليومي",note:"صفحة العدد على موقع الأهرام واقعى دلوقتي (خطأ سيرفر عند الناشر)، فمفيش زرار لحد ما ترجع."},
+ {n:"الجمهورية",sub:"العدد الورقي",note:"صفحة العدد الورقي على موقع الجمهورية بترجع 404، فمفيش زرار."},
+ {n:"الأخبار",sub:"إصدارات أخبار اليوم",ed:"https://akhbarelyom.com/Landing/index.aspx",note:"صفحة إصدارات أخبار اليوم على موقع المؤسسة نفسها."},
+ {n:"المصري اليوم",sub:"الأعداد المطبوعة",ed:"https://pdf.almasryalyoum.com/al-masry-al-youm",note:"قارئ الأعداد على سيرفر المصري اليوم نفسه."},
+ {n:"الشروق",sub:"أعداد الجريدة",ed:"https://www.shorouknews.com/pdf/default.aspx",note:"أرشيف أعداد الشروق PDF على موقع الشروق نفسه."},
+ {n:"الدستور",sub:"الدستور الورقي",ed:"https://www.dostor.org/custom/digital/",note:"صفحة الدستور الورقي: اختار تاريخ العدد من تقويم الشهر."},
+ {n:"اليوم السابع",sub:"العدد اليومي",ed:"https://www.youm7.com/Section/%D8%A7%D9%84%D8%B9%D8%AF%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%89-PDF/356/1",note:"قسم العدد اليومي PDF على موقع اليوم السابع نفسه."}
 ];
 function cairoNow(){
   var s=new Date().toLocaleString("en-GB",{timeZone:"Africa/Cairo"});
@@ -994,11 +1017,12 @@ function renderPapers(){
    '<div class="pgrid">'+PAPERS.map(function(p,i){
      var u=p.pdf?paperURL(p):"";
      return '<div class="ptile'+(p.pdf?"":" off")+'" data-i="'+i+'"><div class="pn">'+esc(p.n)+'</div><div class="ps">'+esc(p.sub)+'</div>'+
-       '<div class="pt">'+(p.pdf?"تحميل PDF اليوم":"مفيش PDF مباشر")+'</div>'+
+       '<div class="pt">'+(p.pdf?"تحميل PDF اليوم":(p.ed?"صفحة العدد على موقع الجريدة":"مفيش رابط متاح"))+'</div>'+
        (p.pdf?'<a class="pdl" href="'+esc(u)+'" download target="_blank" rel="noopener">تنزيل العدد ⤓</a>':'')+
+       (p.ed?'<a class="pdl" href="'+esc(p.ed)+'" target="_blank" rel="noopener">افتح صفحة العدد على '+esc(p.n)+' ↗</a>':'')+
        '</div>';
    }).join("")+'</div>'+
-   '<div class="pnote">الأهرام والجمهورية والأخبار والمصري اليوم والشروق والدستور واليوم السابع ماعندهاش ملف PDF مباشر عام، فمفيش عندهم زرار تنزيل. اللي عنده رابط مباشر هو الوفد والوطن، والرابط بيتبني بتاريخ اليوم من ساعة القاهرة، والموقع ممكن يطلب تحقق Cloudflare قبل التنزيل.</div>';
+   '<div class="pnote">الوفد والوطن عندهم ملف PDF مباشر بيتبني بتاريخ اليوم من ساعة القاهرة (والموقع ممكن يطلب تحقق Cloudflare قبل التنزيل). الأخبار والمصري اليوم والشروق والدستور واليوم السابع عندهم زرار بيفتح صفحة العدد على موقع الجريدة نفسها. الأهرام صفحة عدده واقعى دلوقتي، والجمهورية صفحة عددها بترجع 404، فمفيش زرار ليهم. مفيش أي PDF مستضاف هنا ولا أي نسخة من مواقع إعادة النشر.</div>';
   $$("#papers .ptile").forEach(function(t){
     t.onclick=function(e){
       if(e.target.classList.contains("pdl"))return;
@@ -1127,9 +1151,119 @@ function renderSec(){
   }).join("");
   box.innerHTML=head+note+'<div class="seclist">'+(body||'<div class="status">مفيش أخبار.</div>')+'</div>';
 }
+/* ---------- القمر : computed moon phase + moon calendar + pagan news ---------- */
+var SYN = 29.530588853;
+var MOON_REF = Date.UTC(2000, 0, 6, 18, 14);
+function moonAge(ts) {
+  var d = (ts - MOON_REF) / 86400000;
+  var a = d % SYN;
+  if (a < 0) a += SYN;
+  return a;
+}
+function moonName(p) {
+  var i = Math.floor(p * 8 + 0.5) % 8;
+  return ["محاق", "هلال متزايد", "تربيع أول", "أحدب متزايد", "بدر", "أحدب متناقص", "تربيع أخير", "هلال متناقص"][i];
+}
+function moonInfo(ts) {
+  var p = moonAge(ts) / SYN;
+  var illum = Math.round((1 - Math.cos(2 * Math.PI * p)) / 2 * 100);
+  var toNew = SYN - moonAge(ts);
+  var toFull = p < 0.5 ? SYN / 2 - moonAge(ts) : SYN * 1.5 - moonAge(ts);
+  return { p: p, illum: illum, name: moonName(p), newAt: ts + toNew * 86400000, fullAt: ts + toFull * 86400000 };
+}
+/* lit limb path: waxing lit on the right (northern hemisphere) */
+function moonPath(cx, cy, r, p) {
+  var k = Math.cos(2 * Math.PI * p);
+  var rx = Math.abs(k) * r;
+  var gibbous = k < 0 ? 1 : 0;
+  var d;
+  if (p < 0.5) {
+    d = "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 0 1 " + cx + " " + (cy + r) +
+        " A " + rx + " " + r + " 0 0 " + (gibbous ? 0 : 1) + " " + cx + " " + (cy - r);
+  } else {
+    d = "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 0 0 " + cx + " " + (cy + r) +
+        " A " + rx + " " + r + " 0 0 " + (gibbous ? 1 : 0) + " " + cx + " " + (cy - r);
+  }
+  return d;
+}
+function moonDisc(size, p, ts) {
+  var r = size / 2 - 1, c = size / 2;
+  return '<svg class="moonsvg" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
+    '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="#141c2b" stroke="#22314a"/>' +
+    '<path d="' + moonPath(c, c, r, p) + '" fill="#dfe7f3"/>' + '</svg>';
+}
+function moonWhen(ts) {
+  var d = new Date(ts);
+  var days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  var mo = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  return days[d.getDay()] + " " + d.getDate() + " " + mo[d.getMonth()] + " · " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+}
+function renderMoon() {
+  var box = $("#moon");
+  if (!box) return;
+  var now = Date.now(), m = moonInfo(now);
+  var head = '<div class="evh">القمر <span>' + esc(m.name) + ' · ' + m.illum + '% مضيء</span></div>';
+  var card = '<div class="mcard">' +
+    '<div class="mdisc">' + moonDisc(132, m.p, now) + '</div>' +
+    '<div class="mmeta">' +
+      '<div class="mpn">' + esc(m.name) + '</div>' +
+      '<div class="mbig">' + m.illum + '<span>%</span></div>' +
+      '<div class="mrow"><b>القمر الجديد الجاي</b><span>' + esc(moonWhen(m.newAt)) + '</span></div>' +
+      '<div class="mrow"><b>البدر الجاي</b><span>' + esc(moonWhen(m.fullAt)) + '</span></div>' +
+      '<div class="mrow"><b>عمر القمر</b><span>' + m.p.toFixed(2) + ' من الدورة</span></div>' +
+    '</div></div>';
+
+  var d = new Date();
+  var y = d.getFullYear(), mo = d.getMonth();
+  var first = new Date(y, mo, 1);
+  var startDow = first.getDay();
+  var dim = new Date(y, mo + 1, 0).getDate();
+  var todayNum = d.getDate();
+  var wd = ["أحد", "اثن", "ثلا", "أرب", "خمي", "جمع", "سبت"];
+  var cells = "";
+  for (var i = 0; i < startDow; i++) cells += '<div class="mcell pad"></div>';
+  for (var day = 1; day <= dim; day++) {
+    var ts = new Date(y, mo, day, 12, 0, 0).getTime();
+    var p = moonAge(ts) / SYN;
+    var isToday = day === todayNum;
+    cells += '<div class="mcell' + (isToday ? " today" : "") + '">' +
+      '<div class="mdn">' + day + '</div>' + moonDisc(30, p, ts) + '</div>';
+  }
+  var cal = '<div class="mcalh">تقويم القمر · ' + ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][mo] + ' ' + y + '</div>' +
+    '<div class="mcal">' + wd.map(function (w) { return '<div class="mwd">' + w + '</div>'; }).join("") + cells + '</div>';
+
+  box.innerHTML = head + card + cal;
+}
+function openPagan(idx) {
+  var i = (window.PAGANNEWS || [])[idx];
+  if (!i) return;
+  $("#pv").classList.add("on");
+  $("#pv").innerHTML = '<div class="pvh"><span>' + esc(i.sn || "") + '</span>' +
+    '<span style="color:var(--dim2)">بيجن وويتش كرافت · ' + esc(secFull(i.ts)) + '</span>' +
+    '<button id="pvx" aria-label="close">✕</button></div>' +
+    '<div class="pvb"><div class="pvt" dir="ltr" style="text-align:left">' + esc(i.t) + '</div>' +
+    (i.d ? '<div class="pvd" dir="ltr" style="text-align:left">' + esc(i.d) + '</div>' : '') +
+    '<a class="pva" href="' + esc(i.u) + '" target="_blank" rel="noopener">OPEN ORIGINAL AT ' + esc((i.sn || "").toUpperCase()) + ' ↗</a>' +
+    '<div class="pvn">العنوان والملخص من فيد الناشر. المقال الكامل على موقع الناشر.</div></div>';
+  $("#pvx").onclick = closePreview;
+}
+function renderPagan() {
+  var box = $("#pagan");
+  if (!box) return;
+  var list = (window.PAGANNEWS || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
+  var head = '<div class="evh">بيجن وويتش كرافت <span>' + (list.length ? list.length + " خبر" : "مفيش أخبار") + '</span></div>';
+  var note = '<div class="secn">فيدات الناشرين مش بتقرا من المتصفح (مفيش CORS)، فالليستة متجمّعة وقت النشر · آخر تحديث ' + esc(window.PAGANSTAMP || "") + '</div>';
+  var body = list.map(function (i, idx) {
+    return '<div class="sec" onclick="openPagan(' + idx + ')" role="button" tabindex="0">' +
+      '<div class="sech"><span class="sect">' + esc(i.t) + '</span><span class="seca">' + esc(secAgo(i.ts)) + '</span></div>' +
+      (i.d ? '<div class="secd">' + esc(i.d) + '</div>' : '') +
+      '<div class="secm">' + esc(i.sn || "") + ' · ' + esc(secFull(i.ts)) + '</div></div>';
+  }).join("");
+  box.innerHTML = head + note + '<div class="seclist">' + (body || '<div class="status">مفيش أخبار.</div>') + '</div>';
+}
 /* ---------- boot ---------- */
-renderPapers();renderEvents();renderSec();
-window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;renderTimeChips();buildCats();buildSrcBar();renderAll();
+renderPapers();renderEvents();renderSec();renderMoon();renderPagan();
+window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;renderTimeChips();buildCats();buildSrcBar();renderAll();
 refresh();loadMarkets();loadWeather();loadQuakes();
 setInterval(refresh,60000);
 setInterval(loadMarkets,60000);

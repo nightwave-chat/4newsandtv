@@ -1,6 +1,6 @@
 /* ---------- boot ---------- */
-renderPapers();renderEvents();renderSec();
-window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;renderTimeChips();buildCats();buildSrcBar();renderAll();
+renderPapers();renderEvents();renderSec();renderMoon();renderPagan();
+window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;renderTimeChips();buildCats();buildSrcBar();renderAll();
 refresh();loadMarkets();loadWeather();loadQuakes();
 setInterval(refresh,60000);
 setInterval(loadMarkets,60000);
