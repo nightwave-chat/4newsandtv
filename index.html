@@ -248,6 +248,12 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .sklg{font-size:10px;letter-spacing:.14em;color:var(--cy);padding:10px 10px 6px;background:#0b1220;border-top:1px solid var(--line)}
 .sksum{font-size:11px;color:#cfe0f0;padding:9px 10px;background:#0b1220;border-top:1px solid var(--line);line-height:1.5}
 .sknote{font-size:9px;color:var(--dim2);padding:9px 10px;line-height:1.6}
+.trh{font-size:10px;letter-spacing:.14em;color:var(--cy);padding:11px 10px 7px;background:#0b1220;border-top:1px solid var(--line)}
+.trrow{display:flex;gap:10px;align-items:baseline;background:var(--pan);padding:8px 10px;border-top:1px solid var(--line)}
+.trrow i{font-size:9px;color:var(--dim2);font-style:normal;width:16px;flex:0 0 auto}
+.trrow b{font-size:12.5px;font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+.trrow span{font-size:9px;color:var(--gold);flex:0 0 auto;letter-spacing:.04em}
+.trnone{font-size:10.5px;color:var(--gold);padding:9px 10px;background:var(--pan);border-top:1px solid var(--line);line-height:1.6}
 .lgrow{display:flex;justify-content:space-between;align-items:baseline;background:#0b1220;padding:8px 10px;border-top:1px solid var(--line)}
 .lgrow b{font-size:10.5px;letter-spacing:.08em;color:var(--cy)}
 .lgrow span{font-size:9px;color:var(--dim2)}
@@ -285,6 +291,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <button data-t="moon">القمر</button>
   <button data-t="halt">هل تعلم</button>
   <button data-t="sp">مباريات</button>
+  <button data-t="tr">تريند</button>
   <button data-t="jer">JERUSALEM</button>
 </nav>
 <main>
@@ -371,13 +378,17 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <section id="t-sp">
     <div id="sports"></div>
   </section>
+  <section id="t-tr">
+    <div id="trends"></div>
+  </section>
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612040746"></script>
-<script src="secnews.js?v=202612040746"></script>
-<script src="pagannews.js?v=202612040746"></script>
-<script src="haltaalam.js?v=202612040746"></script>
+<script src="events.js?v=202612040752"></script>
+<script src="secnews.js?v=202612040752"></script>
+<script src="pagannews.js?v=202612040752"></script>
+<script src="haltaalam.js?v=202612040752"></script>
+<script src="trends.js?v=202612040752"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1687,15 +1698,51 @@ function renderSky() {
     return '<div class="skrow"><b>' + esc(p.ar) + '</b><span>يشرق ' + skyHM(p.rise) + ' · يغرب ' + skyHM(p.set) +
       '</span><i class="' + (vis ? "on" : "off") + '">' + (vis ? "ظاهر ٨ م" : "تحت الأفق ٨ م") + '</i></div>';
   }).join("");
-  var note = '<div class="sknote">الحسابات بخطوط الطول والعرض ديال إسكندرية (31.20 شمال، 29.92 شرق) بمعادلات فلكية معروفة، ومطابقة لموقع timeanddate في شروق وغروب القمر النهاردة (٢:٢٢ ص / ١:٤٨ م) ونسبة الإضاءة (٢٠.٦٪ مقابل ٢٠.٧٪). خريطة سماء تفاعلية مش موجودة هنا: skymaponline.net بيشتغل جوه متصفحه هو بس، ماعندوش API ولا طريقة تضمين، فمابنقلدوش. </div>';
+  var note = '<div class="sknote">الحسابات بخطوط الطول والعرض بتاعة إسكندرية (31.20 شمال، 29.92 شرق) بمعادلات فلكية معروفة، ومطابقة لموقع timeanddate في شروق وغروب القمر النهاردة (٢:٢٢ ص / ١:٤٨ م) ونسبة الإضاءة (٢٠.٦٪ مقابل ٢٠.٧٪).</div>';
   var summary = '<div class="sksum">' + (upTonight.length
     ? "ظاهر فوق الأفق الساعة ٨ بالليل: " + upTonight.map(function (p) { return p.ar; }).join(" · ")
     : "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.") + '</div>';
   box.innerHTML = head + sunRow + moonRow + '<div class="sklg">الكواكب</div>' + rows + summary + note;
 }
+/* ---------- تريند مصر : X trends + Google searches (baked snapshots) ---------- */
+function trNum(v) {
+  var m = String(v || "").replace(/[,+]/g, "").match(/(\d+)/);
+  return m ? parseInt(m[1], 10) : -1;
+}
+function renderTrends() {
+  var box = $("#trends");
+  if (!box) return;
+  var xs = (window.XTRENDS || []).slice();
+  var gs = (window.GTRENDS || []).slice().sort(function (a, b) { return trNum(b.v) - trNum(a.v); });
+  var stamp = window.TRENDSTAMP || "";
+  var head = '<div class="evh">تريند مصر <span>لقطة محفوظة · ' + esc(stamp) + '</span></div>';
+  var bar = '<div class="evch"><button class="evchip" onclick="refreshTrends()">تحديث ↻</button></div>';
+
+  var xBlock = '<div class="trh">الأكثر تداولًا على X في مصر</div>' +
+    (xs.length ? xs.map(function (i, n) {
+      return '<div class="trrow"><i>' + (n + 1) + '</i><b>' + esc(i.t) + '</b>' +
+        (i.v ? '<span>' + esc(i.v) + '</span>' : '') + '</div>';
+    }).join("") : '<div class="trnone">مقدرتش أجيب تريندات X في آخر تحديث. آخر لقطة ناجحة: ' + esc(stamp) + '</div>');
+
+  var gBlock = '<div class="trh">الأكثر بحثًا في مصر على جوجل</div>' +
+    (gs.length ? gs.map(function (i, n) {
+      return '<div class="trrow"><i>' + (n + 1) + '</i><b>' + esc(i.t) + '</b>' +
+        (i.v ? '<span>' + esc(i.v) + ' بحث</span>' : '') + '</div>';
+    }).join("") : '<div class="trnone">مقدرتش أجيب بحث جوجل في آخر تحديث. آخر لقطة ناجحة: ' + esc(stamp) + '</div>');
+
+  var note = '<div class="secn">الاتنين لقطات محفوظة وقت النشر، والموقعين مش بيقبلوا القراءة من المتصفح. زرار تحديث بيعيد تحميل اللقطة الحالية، والتحديث الحقيقي بيحصل مع المهمة اليومية.</div>';
+  box.innerHTML = head + bar + xBlock + gBlock + note;
+}
+function refreshTrends() {
+  var btn = document.querySelector("#trends .evchip");
+  if (btn) btn.textContent = "بيتم التحديث…";
+  fetch("trends.js?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); })
+    .then(function (t) { (0, eval)(t); renderTrends(); })
+    .catch(function () { if (btn) btn.textContent = "التحديث فشل ↻"; });
+}
 /* ---------- boot ---------- */
-renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderSports();loadSports();setInterval(loadSports,60000);
-window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;renderTimeChips();buildCats();buildSrcBar();renderAll();
+renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderTrends();renderSports();loadSports();setInterval(loadSports,60000);
+window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;window.refreshTrends=refreshTrends;renderTimeChips();buildCats();buildSrcBar();renderAll();
 refresh();loadMarkets();loadWeather();loadQuakes();
 setInterval(refresh,60000);
 setInterval(loadMarkets,60000);
