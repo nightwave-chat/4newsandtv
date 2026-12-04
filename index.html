@@ -288,7 +288,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .dlseg{flex:1;background:#0b1220;border:1px solid var(--line);color:var(--dim);font:600 12px/1 "Noto Naskh Arabic",Tahoma,sans-serif;padding:10px 0;border-radius:3px;cursor:pointer}
 .dlseg.on{background:#132033;border-color:var(--cy);color:var(--txt)}
 #dlqual{display:flex;gap:6px;flex-wrap:wrap}
-.dlq{flex:1;min-width:64px;background:#0b1220;border:1px solid var(--line);color:var(--dim);font:600 10.5px/1 ui-monospace,Menlo,monospace;padding:7px 0;border-radius:3px;cursor:pointer;letter-spacing:.04em}
+.dlq{flex:1;min-width:64px;direction:rtl;background:#0b1220;border:1px solid var(--line);color:var(--dim);font:600 10.5px/1 ui-monospace,Menlo,monospace;padding:7px 0;border-radius:3px;cursor:pointer;letter-spacing:.04em}
 .dlq.on{background:#132033;border-color:var(--gold);color:var(--txt)}
 .dlacts{gap:8px;margin-top:10px}
 .dlgo{flex:1;background:#132033;border:1px solid var(--cy);color:var(--txt);font:700 13px/1 "Noto Naskh Arabic",Tahoma,sans-serif;padding:12px 0;border-radius:3px;cursor:pointer;letter-spacing:.04em}
@@ -299,7 +299,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .dlmsg.ok{color:var(--grn)}
 .dlcard{margin:12px 10px 0;border:1px solid #1d4a50;background:#08131a;border-radius:3px;padding:12px}
 .dlf{font-size:11.5px;line-height:1.4;color:var(--txt);word-break:break-all;margin-bottom:4px;font-family:ui-monospace,Menlo,monospace}
-.dlmeta{font-size:10px;color:var(--dim2);margin-bottom:10px;letter-spacing:.04em}
+.dlmeta{font-size:10px;color:var(--dim2);margin-bottom:10px;letter-spacing:.04em;font-family:"Noto Naskh Arabic",Tahoma,sans-serif}
 .dlbtns{display:flex;gap:8px;flex-wrap:wrap}
 .dlbtn{flex:1;min-width:130px;text-align:center;text-decoration:none;background:#0b1220;border:1px solid var(--line);color:var(--txt);font:600 12px/1 "Noto Naskh Arabic",Tahoma,sans-serif;padding:11px 8px;border-radius:3px}
 .dlbtn.go{background:#0d2a24;border-color:var(--grn);color:#d8ffe9}
@@ -427,12 +427,12 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612041440"></script>
-<script src="secnews.js?v=202612041440"></script>
-<script src="pagannews.js?v=202612041440"></script>
-<script src="haltaalam.js?v=202612041440"></script>
-<script src="trends.js?v=202612041440"></script>
-<script src="adab.js?v=202612041440"></script>
+<script src="events.js?v=202612041442"></script>
+<script src="secnews.js?v=202612041442"></script>
+<script src="pagannews.js?v=202612041442"></script>
+<script src="haltaalam.js?v=202612041442"></script>
+<script src="trends.js?v=202612041442"></script>
+<script src="adab.js?v=202612041442"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1844,8 +1844,8 @@ function dlNorm(u) {
 }
 function dlQualList() {
   return dlFmt === "mp3"
-    ? [["320", "320 kbps"], ["128", "128 kbps"], ["64", "64 kbps"]]
-    : [["1080", "1080p"], ["720", "720p"], ["480", "480p"], ["360", "360p"]];
+    ? [["320", "320 كيلوبت"], ["128", "128 كيلوبت"], ["64", "64 كيلوبت"]]
+    : [["1080", '<bdi dir="ltr">1080p</bdi>'], ["720", '<bdi dir="ltr">720p</bdi>'], ["480", '<bdi dir="ltr">480p</bdi>'], ["360", '<bdi dir="ltr">360p</bdi>']];
 }
 function dlMsg(t, cls) {
   var m = $("#dlmsg");
@@ -1954,10 +1954,11 @@ function dlShow(url, j) {
   var size = dlSize(j.filesize || j.estimatedContentLength);
   dlLast = { url: j.url, name: name };
   var kind = dlFmt === "mp3" ? "صوت MP3" : "فيديو MP4";
+  var qtxt = dlFmt === "mp3" ? dlQual + " كيلوبت" : '<bdi dir="ltr">' + dlQual + 'p</bdi>';
   $("#dlres").innerHTML =
     '<div class="dlcard">' +
       '<div class="dlf" dir="ltr">' + esc(name) + '</div>' +
-      '<div class="dlmeta">' + kind + (dlFmt === "mp4" ? " · " + dlQual + "p" : " · " + dlQual + " kbps") + (size ? " · " + size : "") + '</div>' +
+      '<div class="dlmeta">' + kind + ' · ' + qtxt + (size ? ' · ' + size : "") + '</div>' +
       '<div class="dlbtns">' +
         '<a class="dlbtn go" href="' + esc(j.url) + '" target="_blank" rel="noopener">تنزيل الملف ⤓</a>' +
         '<a class="dlbtn" href="' + esc(j.url) + '" target="_blank" rel="noopener">شغّله في تاب جديدة ▶</a>' +
@@ -1976,12 +1977,12 @@ function renderDl() {
   if (!box) return;
   box.setAttribute("dir", "rtl");
   box.innerHTML =
-    '<div class="dlh"><span>تحميل من يوتيوب</span><span>صوت MP3 أو فيديو MP4</span></div>' +
+    '<div class="dlh"><span>تحميل من يوتيوب</span><span>صوت <bdi dir="ltr">MP3</bdi> أو فيديو <bdi dir="ltr">MP4</bdi></span></div>' +
     '<div class="dlw">' +
-      '<div class="dlrow"><input id="dlurl" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…  الصق لينك الفيديو هنا"></div>' +
+      '<div class="dlrow"><input id="dlurl" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="الصق لينك الفيديو هنا"></div>' +
       '<div class="dlrow dlsegs">' +
-        '<button class="dlseg on" data-f="mp3" onclick="dlPickFmt(\'mp3\')">صوت MP3</button>' +
-        '<button class="dlseg" data-f="mp4" onclick="dlPickFmt(\'mp4\')">فيديو MP4</button>' +
+        '<button class="dlseg on" data-f="mp3" onclick="dlPickFmt(\'mp3\')">صوت <bdi dir="ltr">MP3</bdi></button>' +
+        '<button class="dlseg" data-f="mp4" onclick="dlPickFmt(\'mp4\')">فيديو <bdi dir="ltr">MP4</bdi></button>' +
       '</div>' +
       '<div class="dlrow" id="dlqual"></div>' +
       '<div class="dlrow dlacts"><button id="dlgo" class="dlgo" onclick="dlConvert()">تحويل</button><button class="dlclr" onclick="dlReset()">مسح</button></div>' +

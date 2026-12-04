@@ -13,8 +13,8 @@ function dlNorm(u) {
 }
 function dlQualList() {
   return dlFmt === "mp3"
-    ? [["320", "320 kbps"], ["128", "128 kbps"], ["64", "64 kbps"]]
-    : [["1080", "1080p"], ["720", "720p"], ["480", "480p"], ["360", "360p"]];
+    ? [["320", "320 كيلوبت"], ["128", "128 كيلوبت"], ["64", "64 كيلوبت"]]
+    : [["1080", '<bdi dir="ltr">1080p</bdi>'], ["720", '<bdi dir="ltr">720p</bdi>'], ["480", '<bdi dir="ltr">480p</bdi>'], ["360", '<bdi dir="ltr">360p</bdi>']];
 }
 function dlMsg(t, cls) {
   var m = $("#dlmsg");
@@ -123,10 +123,11 @@ function dlShow(url, j) {
   var size = dlSize(j.filesize || j.estimatedContentLength);
   dlLast = { url: j.url, name: name };
   var kind = dlFmt === "mp3" ? "صوت MP3" : "فيديو MP4";
+  var qtxt = dlFmt === "mp3" ? dlQual + " كيلوبت" : '<bdi dir="ltr">' + dlQual + 'p</bdi>';
   $("#dlres").innerHTML =
     '<div class="dlcard">' +
       '<div class="dlf" dir="ltr">' + esc(name) + '</div>' +
-      '<div class="dlmeta">' + kind + (dlFmt === "mp4" ? " · " + dlQual + "p" : " · " + dlQual + " kbps") + (size ? " · " + size : "") + '</div>' +
+      '<div class="dlmeta">' + kind + ' · ' + qtxt + (size ? ' · ' + size : "") + '</div>' +
       '<div class="dlbtns">' +
         '<a class="dlbtn go" href="' + esc(j.url) + '" target="_blank" rel="noopener">تنزيل الملف ⤓</a>' +
         '<a class="dlbtn" href="' + esc(j.url) + '" target="_blank" rel="noopener">شغّله في تاب جديدة ▶</a>' +
@@ -145,12 +146,12 @@ function renderDl() {
   if (!box) return;
   box.setAttribute("dir", "rtl");
   box.innerHTML =
-    '<div class="dlh"><span>تحميل من يوتيوب</span><span>صوت MP3 أو فيديو MP4</span></div>' +
+    '<div class="dlh"><span>تحميل من يوتيوب</span><span>صوت <bdi dir="ltr">MP3</bdi> أو فيديو <bdi dir="ltr">MP4</bdi></span></div>' +
     '<div class="dlw">' +
-      '<div class="dlrow"><input id="dlurl" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…  الصق لينك الفيديو هنا"></div>' +
+      '<div class="dlrow"><input id="dlurl" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="الصق لينك الفيديو هنا"></div>' +
       '<div class="dlrow dlsegs">' +
-        '<button class="dlseg on" data-f="mp3" onclick="dlPickFmt(\'mp3\')">صوت MP3</button>' +
-        '<button class="dlseg" data-f="mp4" onclick="dlPickFmt(\'mp4\')">فيديو MP4</button>' +
+        '<button class="dlseg on" data-f="mp3" onclick="dlPickFmt(\'mp3\')">صوت <bdi dir="ltr">MP3</bdi></button>' +
+        '<button class="dlseg" data-f="mp4" onclick="dlPickFmt(\'mp4\')">فيديو <bdi dir="ltr">MP4</bdi></button>' +
       '</div>' +
       '<div class="dlrow" id="dlqual"></div>' +
       '<div class="dlrow dlacts"><button id="dlgo" class="dlgo" onclick="dlConvert()">تحويل</button><button class="dlclr" onclick="dlReset()">مسح</button></div>' +
