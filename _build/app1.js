@@ -7,14 +7,19 @@ function tick(){var d=new Date();$("#clock").textContent=d.toISOString().slice(1
 tick();setInterval(tick,1000);
 
 /* ---------- nav ---------- */
-$$("#nav button").forEach(function(b){
-  b.onclick=function(){
-    $$("#nav button").forEach(function(x){x.classList.remove("on")});
-    b.classList.add("on");
-    $$("main section").forEach(function(s){s.classList.remove("on")});
-    $("#t-"+b.dataset.t).classList.add("on");
-  };
-});
+function goTab(t){
+  $$("#nav button").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});
+  $$("main section").forEach(function(s){s.classList.remove("on")});
+  if(t==="feed"){
+    $("#t-mon").classList.add("on");
+    if(typeof setSub==="function")setSub("news");
+  }else{
+    $("#t-"+t).classList.add("on");
+  }
+}
+$$("#nav button").forEach(function(b){b.onclick=function(){goTab(b.dataset.t)}});
+/* phones land on the news feed; desktop keeps the three-column map view */
+if(window.matchMedia&&window.matchMedia("(max-width:999px)").matches){goTab("feed")}
 function setSub(s){
   var g=$("#grid3");if(!g)return;
   g.setAttribute("data-sub",s);

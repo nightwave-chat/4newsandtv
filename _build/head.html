@@ -196,6 +196,12 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .evs{font-size:11px;color:#b9c4d6;margin-top:5px;line-height:1.5}
 .evl{display:inline-block;margin-top:7px;font-size:10px;color:var(--cy);text-decoration:none;border:1px solid #1d4a50;padding:4px 8px;border-radius:2px}
 .evf{font-size:9px;color:var(--dim2);padding:10px;line-height:1.5}
+.evch{display:flex;gap:6px;padding:0 10px 9px;flex-wrap:wrap}
+.evchip{background:#0d1626;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:9.5px;letter-spacing:.06em;padding:4px 9px;border-radius:2px;cursor:pointer}
+.evchip.on{border-color:#1d4a50;color:var(--cy);background:#0f1a29}
+.evg{background:#0b1220;display:flex;justify-content:space-between;align-items:baseline;padding:7px 10px;border-top:1px solid var(--line)}
+.evg b{font-size:10px;letter-spacing:.1em;color:var(--gold);font-weight:600}
+.evg i{font-size:9px;color:var(--dim2);font-style:normal}
 </style>
 </head>
 <body>
@@ -207,6 +213,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </header>
 <nav id="nav">
   <button data-t="mon" class="on">MONITOR</button>
+  <button data-t="feed">NEWS</button>
   <button data-t="tv">TV</button>
   <button data-t="pap">صحف اليوم</button>
   <button data-t="ev">فعاليات</button>

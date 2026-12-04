@@ -196,6 +196,12 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .evs{font-size:11px;color:#b9c4d6;margin-top:5px;line-height:1.5}
 .evl{display:inline-block;margin-top:7px;font-size:10px;color:var(--cy);text-decoration:none;border:1px solid #1d4a50;padding:4px 8px;border-radius:2px}
 .evf{font-size:9px;color:var(--dim2);padding:10px;line-height:1.5}
+.evch{display:flex;gap:6px;padding:0 10px 9px;flex-wrap:wrap}
+.evchip{background:#0d1626;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:9.5px;letter-spacing:.06em;padding:4px 9px;border-radius:2px;cursor:pointer}
+.evchip.on{border-color:#1d4a50;color:var(--cy);background:#0f1a29}
+.evg{background:#0b1220;display:flex;justify-content:space-between;align-items:baseline;padding:7px 10px;border-top:1px solid var(--line)}
+.evg b{font-size:10px;letter-spacing:.1em;color:var(--gold);font-weight:600}
+.evg i{font-size:9px;color:var(--dim2);font-style:normal}
 </style>
 </head>
 <body>
@@ -207,6 +213,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </header>
 <nav id="nav">
   <button data-t="mon" class="on">MONITOR</button>
+  <button data-t="feed">NEWS</button>
   <button data-t="tv">TV</button>
   <button data-t="pap">صحف اليوم</button>
   <button data-t="ev">فعاليات</button>
@@ -297,14 +304,19 @@ function tick(){var d=new Date();$("#clock").textContent=d.toISOString().slice(1
 tick();setInterval(tick,1000);
 
 /* ---------- nav ---------- */
-$$("#nav button").forEach(function(b){
-  b.onclick=function(){
-    $$("#nav button").forEach(function(x){x.classList.remove("on")});
-    b.classList.add("on");
-    $$("main section").forEach(function(s){s.classList.remove("on")});
-    $("#t-"+b.dataset.t).classList.add("on");
-  };
-});
+function goTab(t){
+  $$("#nav button").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});
+  $$("main section").forEach(function(s){s.classList.remove("on")});
+  if(t==="feed"){
+    $("#t-mon").classList.add("on");
+    if(typeof setSub==="function")setSub("news");
+  }else{
+    $("#t-"+t).classList.add("on");
+  }
+}
+$$("#nav button").forEach(function(b){b.onclick=function(){goTab(b.dataset.t)}});
+/* phones land on the news feed; desktop keeps the three-column map view */
+if(window.matchMedia&&window.matchMedia("(max-width:999px)").matches){goTab("feed")}
 function setSub(s){
   var g=$("#grid3");if(!g)return;
   g.setAttribute("data-sub",s);
@@ -978,6 +990,7 @@ function openPaper(p){
   $("#ppx").onclick=function(){box.classList.remove("on");box.innerHTML=""};
 }
 /* ---------- فعاليات إسكندرية ---------- */
+var evFilter="all";
 function evDate(d){
   if(!d)return "";
   var p=d.split("-");
@@ -985,23 +998,50 @@ function evDate(d){
   var dt=new Date(+p[0],+p[1]-1,+p[2]);
   return days[dt.getDay()]+" "+p[2]+"/"+p[1];
 }
+function evToday(){
+  var n=new Date();
+  return n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2);
+}
+function evLimit(){
+  var t=evToday();
+  if(evFilter==="all")return t;
+  var n=new Date();var add=evFilter==="7"?7:30;
+  n.setDate(n.getDate()+add);
+  return n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2);
+}
+function evSetFilter(f){evFilter=f;renderEvents();}
 function renderEvents(){
   var box=$("#events");
   if(!box)return;
-  var list=(window.EVENTS||[]).slice().sort(function(a,b){return (a.date||"").localeCompare(b.date||"")});
+  var all=(window.EVENTS||[]).slice().sort(function(a,b){
+    var x=(a.date||"")+(a.time||""),y=(b.date||"")+(b.time||"");
+    return x.localeCompare(y);
+  });
+  var t0=evToday(),t1=evLimit();
+  var list=all.filter(function(e){return e.date>=t0 && e.date<=t1;});
   var srcs=(window.EVENT_SOURCES||[]);
   var names={};srcs.forEach(function(s){names[s.id]=s.n});
   var head='<div class="evh">فعاليات إسكندرية <span>'+(list.length?list.length+" فعالية":"مفيش فعاليات متسجلة")+'</span></div>';
-  var body=list.map(function(e){
-    return '<div class="ev"><div class="evd">'+esc(evDate(e.date))+(e.time?' · '+esc(e.time):'')+'</div>'+
+  var chips=[["all","كل الفعاليات"],["7","الأسبوع الجاي"],["30","الشهر ده"]];
+  var bar='<div class="evch">'+chips.map(function(c){
+    return '<button class="evchip'+(evFilter===c[0]?" on":"")+'" onclick="evSetFilter(\''+c[0]+'\')">'+esc(c[1])+'</button>';
+  }).join("")+'</div>';
+  var html="",lastDate="";
+  list.forEach(function(e){
+    if(e.date!==lastDate){
+      var n=list.filter(function(x){return x.date===e.date}).length;
+      html+='<div class="evg"><b>'+esc(evDate(e.date))+'</b><i>'+n+(n===1?" فعالية":" فعاليات")+'</i></div>';
+      lastDate=e.date;
+    }
+    html+='<div class="ev"><div class="evd">'+(e.time?esc(e.time):"الوقت مش معلن")+'</div>'+
       '<div class="evt">'+esc(e.ar||e.t)+'</div>'+
-      '<div class="evm">'+esc(names[e.src]||e.venue||"")+(e.ticket?' · '+esc(e.ticket):'')+'</div>'+
+      '<div class="evm">'+esc(e.venue||names[e.src]||"")+(e.price?' · '+esc(e.price):"")+'</div>'+
       (e.desc?'<div class="evs" dir="auto">'+esc(e.desc)+'</div>':'')+
       (e.link?'<a class="evl" href="'+esc(e.link)+'" target="_blank" rel="noopener">صفحة الفعالية ↗</a>':'')+
       '</div>';
-  }).join("");
+  });
   var foot='<div class="evf">المصادر: '+srcs.map(function(s){return esc(s.n)+(s.state==="ok"?"":" (لسه متقراش)")}).join(" · ")+'</div>';
-  box.innerHTML=head+'<div class="evlist">'+(body||'<div class="status">مفيش فعاليات متسجلة لحد دلوقتي.</div>')+'</div>'+foot;
+  box.innerHTML=head+bar+'<div class="evlist">'+(html||'<div class="status">مفيش فعاليات في الفترة دي.</div>')+'</div>'+foot;
 }
 /* ---------- boot ---------- */
 renderPapers();renderEvents();renderTimeChips();buildCats();buildSrcBar();renderAll();
