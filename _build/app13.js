@@ -19,7 +19,7 @@ function renderHalt() {
   if (!box) return;
   var list = (window.HALTAALAM || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
   var head = '<div class="evh">هل تعلم <span>' + (list.length ? list.length + " موضوع · haltaalam.info" : "مفيش مواضيع") + '</span></div>';
-  var note = '<div class="secn">فيد الموقع مش بيتقرا من المتصفح (مفيش CORS)، فالليستة متجمّعة وقت النشر · آخر تحديث ' + esc(window.HALTSTAMP || "") + '</div>';
+  var note = '<div class="secn">فيد الموقع مش بيتقرا من المتصفح (مفيش CORS)، فالليستة متجمّعة وقت النشر · آخر تحديث ' + stampHtml(window.HALTSTAMP,3) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openHalt(' + idx + ')" role="button" tabindex="0">' +
       (i.i ? '<img class="himg" src="' + esc(i.i) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +
