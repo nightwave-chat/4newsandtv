@@ -3,6 +3,7 @@
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toAr(n){var d=String(Math.round(Number(n)||0));return d.replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c]})}
 function tick(){var d=new Date();$("#clock").textContent=d.toISOString().slice(11,19)+" UTC"}
 tick();setInterval(tick,1000);
 

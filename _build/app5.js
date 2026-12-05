@@ -91,15 +91,15 @@ function renderMap(list){
     });
   }
   $("#lyd").textContent=nd;$("#lyq").textContent=nq;$("#lyc").textContent=nc;
-  $("#legend").innerHTML='<span><u style="background:#1d3350"></u>1-'+t2+'</span><span><u style="background:#2a5680"></u>'+t2+'-'+t3+'</span><span><u style="background:#3f86b8"></u>'+t3+'+</span><span><u style="background:#ffb020;border-radius:50%"></u>quake M2.5+</span><span><u style="background:#ff5a5a"></u>conflict</span>';
+  $("#legend").innerHTML='<span><u style="background:#1d3350"></u>1-'+t2+'</span><span><u style="background:#2a5680"></u>'+t2+'-'+t3+'</span><span><u style="background:#3f86b8"></u>'+t3+'+</span><span><u style="background:#ffb020;border-radius:50%"></u>زلزال M2.5+</span><span><u style="background:#ff5a5a"></u>صراع</span>';
 }
 /* ---------- status + all ---------- */
 function renderStatus(list){
   var pubs={};list.forEach(function(i){pubs[i.src]=1});
   var ok=FEEDS.filter(function(f){return statusMap[f.id]==="ok"}).length;
   var ar=FEEDS.filter(function(f){return statusMap[f.id]==="ok"&&f.lang==="ar"}).length;
-  $("#statusstrip").innerHTML='<span>PUBLISHERS <b>'+Object.keys(pubs).length+'</b></span><span>FEEDS <b>'+ok+'/'+FEEDS.length+'</b> ('+ar+' AR)</span><span>STORIES <b>'+list.length+'</b></span><span>WINDOW <b>'+$("#winlabel").textContent+'</b></span><span>LAST UPDATE <b id=lastup>–</b></span>';
-  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" feeds OK · "+Object.keys(items).length+" headlines cached · <b id=lastup>last update –</b> · refresh 1 min";
+  $("#statusstrip").innerHTML='<span>المصادر <b>'+toAr(Object.keys(pubs).length)+'</b></span><span>الفيدات <b>'+ok+'/'+FEEDS.length+'</b> ('+toAr(ar)+' عربي)</span><span>الأخبار <b>'+toAr(list.length)+'</b></span><span>المدى <b>'+$("#winlabel").textContent+'</b></span><span>آخر تحديث <b id=lastup>–</b></span>';
+  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" فيد شغال · "+toAr(Object.keys(items).length)+" خبر محفوظ · <b id=lastup>آخر تحديث –</b> · بيتجدد كل دقيقة";
 }
 function renderAll(){
   var list=winList();

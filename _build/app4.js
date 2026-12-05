@@ -1,9 +1,9 @@
 /* ---------- news ---------- */
-function tierTag(t){var m={wire:["WIRE","wire"],broadcaster:["BCAST","broadcaster"],specialist:["SPEC","specialist"]};var v=m[t];return v?'<span class="tier '+v[1]+'">'+v[0]+'</span>':''}
+function tierTag(t){var m={wire:["وكالة","wire"],broadcaster:["بث","broadcaster"],specialist:["متخصص","specialist"]};var v=m[t];return v?'<span class="tier '+v[1]+'">'+v[0]+'</span>':''}
 function itemHTML(i,ns){
   return '<a class="it" href="'+esc(i.link)+'" data-open="'+esc(i.key)+'">'+
    '<div class="m"><span class="src">'+esc(names()[i.src]||i.src)+'</span>'+tierTag(i.tier)+'<span>'+ago(i.ts)+'</span>'+
-   (ns>1?'<span class="badge">'+ns+' sources</span>':'')+'<span>'+esc(i.cat)+'</span></div>'+
+   (ns>1?'<span class="badge">'+toAr(ns)+' مصادر</span>':'')+'<span>'+esc(i.cat)+'</span></div>'+
    '<div class="t" dir="auto">'+esc(i.title)+'</div></a>';
 }
 function renderNews(list,cmap){
@@ -14,11 +14,12 @@ function renderNews(list,cmap){
     var arr=buckets[r[0]];if(!arr.length)return;
     html+='<div class="reg"><div class="rhead"><span>'+r[1]+'</span><em>'+arr.length+'</em></div>';
     html+=arr.slice(0,14).map(function(i){return itemHTML(i,cmap[i.key]||1)}).join("");
-    if(arr.length>14)html+='<div class="status">+'+(arr.length-14)+' more</div>';
+    if(arr.length>14)html+='<div class="status">+'+toAr(arr.length-14)+' كمان</div>';
     html+='</div>';
   });
-  $("#regions").innerHTML=html||'<div class="status">مفيش حاجة في الفترة دي. جرّب مدى زمني أطول.</div>';
-  $("#newscount").textContent=list.length+" stories";
+  var cached=(typeof items!=="undefined"&&items)?Object.keys(items).length:0;
+  $("#regions").innerHTML=html||('<div class="status">'+(cached===0?"بنجيب الأخبار…":"مفيش حاجة في الفترة دي. جرّب مدى زمني أطول.")+'</div>');
+  $("#newscount").textContent=toAr(list.length)+" خبر";
   var cf=$("#cfilter");
   if(state.country){
     var g=GBY[state.country];
@@ -30,12 +31,12 @@ function renderNews(list,cmap){
 /* ---------- brief ---------- */
 function renderBrief(groups){
   var top=groups.slice(0,5),N=names();
-  if(!top.length){$("#brief").innerHTML='<div class="bh">BRIEF</div><div class="status">Reading feeds…</div>';return}
-  $("#brief").innerHTML='<div class="bh">BRIEF · TOP CLUSTERS IN WINDOW</div><ol>'+top.map(function(g){
+  if(!top.length){$("#brief").innerHTML='<div class="bh">ملخص</div><div class="status">بيقرا الفيدات…</div>';return}
+  $("#brief").innerHTML='<div class="bh">ملخص · أهم الموضوعات في الفترة</div><ol>'+top.map(function(g){
     var lead=g.items.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)})[0];
     var srcs=Object.keys(g.srcs).map(function(s){return N[s]||s}).slice(0,5).join(" · ");
     return '<li><a href="'+esc(lead.link)+'" data-open="'+esc(lead.key)+'" dir="auto">'+esc(lead.title)+'</a>'+
-      '<span class="srcs">'+esc(srcs)+' · '+g.ns+' source'+(g.ns>1?'s':'')+' · '+g.n+' item'+(g.n>1?'s':'')+'</span></li>';
+      '<span class="srcs">'+esc(srcs)+' · '+toAr(g.ns)+' مصدر · '+toAr(g.n)+' خبر</span></li>';
   }).join("")+'</ol>';
   $$("#brief a").forEach(function(a){a.onclick=function(e){e.preventDefault();openPreview(a.dataset.open)}});
 }
