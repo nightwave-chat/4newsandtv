@@ -191,15 +191,39 @@ def update_status():
     if {k: v['state'] for k, v in new.items()} != {k: v.get('state') for k, v in old.items()}:
         json.dump(new, open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 
+def valid(name, js):
+    return bool(js) and js.lstrip().startswith('/*') and re.search(r'var \w*STAMP="\d{4}-\d\d-\d\d \d\d:\d\d UTC"', js) and js.count('var ') >= 2 and js.rstrip().endswith(';')
+
 if __name__ == '__main__':
+    FILES = {'cyber': 'secnews.js', 'trends': 'trends.js', 'halt': 'haltaalam.js', 'pagan': 'pagannews.js'}
+    prev = {}
+    try: prev = json.load(open(os.environ.get('LIVE_PREV', '/tmp/last_live.json'), encoding='utf-8'))
+    except Exception: pass
+    pfiles, phealth = prev.get('files', {}), prev.get('health', {}).get('consec', {})
+    failed, consec = [], {}
     for name, fn in (('cyber', job_sec), ('trends', job_trends), ('halt', job_halt), ('pagan', job_pagan)):
-        try: print(name, 'ok', fn())
-        except Exception as e: print(name, 'FAILED, old file kept:', e)
+        f = FILES[name]
+        try:
+            print(name, 'ok', fn())
+            if not valid(f, LIVE.get(f)):
+                raise Exception('built file failed validation')
+            consec[name] = 0
+        except Exception as e:
+            print(name, 'FAILED, last good data kept:', e)
+            LIVE.pop(f, None); failed.append(name); consec[name] = phealth.get(name, 0) + 1
     for u, st in SRC.items(): print('source', u, st)
     update_status()
     try: st = json.load(open(os.path.join(ROOT, 'status.json'), encoding='utf-8'))
     except Exception: st = {}
+    # a section that failed this run keeps its previous good text, so live.json is never partial
+    files = dict(pfiles); files.update(LIVE)
+    for f in FILES.values():
+        if f not in files:
+            p = os.path.join(ROOT, f)
+            if os.path.exists(p): files[f] = open(p, encoding='utf-8').read()
+    gen = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
+    health = {'failed': failed, 'consec': consec, 'sources': {u: s for u, s in SRC.items()}}
     out = os.environ.get('LIVE_OUT', '/tmp/live.json')
-    json.dump({'gen': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC'), 'files': LIVE, 'status': st},
-              open(out, 'w', encoding='utf-8'), ensure_ascii=False)
-    print('wrote', out, len(LIVE), 'files')
+    json.dump({'gen': gen, 'files': files, 'status': st, 'health': health}, open(out, 'w', encoding='utf-8'), ensure_ascii=False)
+    print('wrote', out, len(files), 'files; failed sections:', failed)
+    if len(failed) == len(FILES): sys.exit(3)   # nothing refreshed at all: mark the run as failed so it shows red
