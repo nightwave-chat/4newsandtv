@@ -95,14 +95,14 @@ function liveGet(url, headers){
   }, function(e){ clearTimeout(tm); throw e; });
 }
 function liveApply(d){
-  var map = { "secnews.js": ["SECSTAMP", "renderSec"], "trends.js": ["TRENDSTAMP", "renderTrends"],
-              "haltaalam.js": ["HALTSTAMP", "renderHalt"], "pagannews.js": ["PAGANSTAMP", "renderPagan"] };
+  var map = { "secnews.js": ["SECSTAMP", renderSec], "trends.js": ["TRENDSTAMP", renderTrends],
+              "haltaalam.js": ["HALTSTAMP", renderHalt], "pagannews.js": ["PAGANSTAMP", renderPagan] };
   var n = 0;
   Object.keys(d.files || {}).forEach(function(f){
     var m = map[f]; if(!m) return;
     var txt = d.files[f], sm = /var \w*STAMP="([^"]+)"/.exec(txt);
     if(sm && sm[1] > (window[m[0]] || "")){
-      try{ (0, eval)(txt); window[m[1]](); n++; }catch(e){ liveInfo.err = "apply " + f; }
+      try{ (0, eval)(txt); m[1](); n++; }catch(e){ liveInfo.err = "apply " + f; }
     }
   });
   return n;
@@ -121,6 +121,7 @@ function loadLive(){
     .then(function(d){ liveInfo.gen = d.gen || ""; liveInfo.err = ""; liveApply(d); liveFoot(); })
     .catch(function(e){ liveInfo.err = String(e && e.message || e); liveInfo.gen = ""; liveInfo.src = "baked"; liveFoot(); });
 }
+window.liveInfo = liveInfo; window.loadLive = loadLive;
 setTimeout(loadLive, 1500);
 setInterval(loadLive, 4 * 60 * 1000);
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") loadLive(); });

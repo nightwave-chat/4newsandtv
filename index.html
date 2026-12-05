@@ -414,12 +414,12 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612051936"></script>
-<script src="secnews.js?v=202612051936"></script>
-<script src="pagannews.js?v=202612051936"></script>
-<script src="haltaalam.js?v=202612051936"></script>
-<script src="trends.js?v=202612051936"></script>
-<script src="adab.js?v=202612051936"></script>
+<script src="events.js?v=202612051937"></script>
+<script src="secnews.js?v=202612051937"></script>
+<script src="pagannews.js?v=202612051937"></script>
+<script src="haltaalam.js?v=202612051937"></script>
+<script src="trends.js?v=202612051937"></script>
+<script src="adab.js?v=202612051937"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -2030,14 +2030,14 @@ function liveGet(url, headers){
   }, function(e){ clearTimeout(tm); throw e; });
 }
 function liveApply(d){
-  var map = { "secnews.js": ["SECSTAMP", "renderSec"], "trends.js": ["TRENDSTAMP", "renderTrends"],
-              "haltaalam.js": ["HALTSTAMP", "renderHalt"], "pagannews.js": ["PAGANSTAMP", "renderPagan"] };
+  var map = { "secnews.js": ["SECSTAMP", renderSec], "trends.js": ["TRENDSTAMP", renderTrends],
+              "haltaalam.js": ["HALTSTAMP", renderHalt], "pagannews.js": ["PAGANSTAMP", renderPagan] };
   var n = 0;
   Object.keys(d.files || {}).forEach(function(f){
     var m = map[f]; if(!m) return;
     var txt = d.files[f], sm = /var \w*STAMP="([^"]+)"/.exec(txt);
     if(sm && sm[1] > (window[m[0]] || "")){
-      try{ (0, eval)(txt); window[m[1]](); n++; }catch(e){ liveInfo.err = "apply " + f; }
+      try{ (0, eval)(txt); m[1](); n++; }catch(e){ liveInfo.err = "apply " + f; }
     }
   });
   return n;
@@ -2056,6 +2056,7 @@ function loadLive(){
     .then(function(d){ liveInfo.gen = d.gen || ""; liveInfo.err = ""; liveApply(d); liveFoot(); })
     .catch(function(e){ liveInfo.err = String(e && e.message || e); liveInfo.gen = ""; liveInfo.src = "baked"; liveFoot(); });
 }
+window.liveInfo = liveInfo; window.loadLive = loadLive;
 setTimeout(loadLive, 1500);
 setInterval(loadLive, 4 * 60 * 1000);
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") loadLive(); });
