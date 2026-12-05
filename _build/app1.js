@@ -58,7 +58,7 @@ var FEEDS=[
 var items={},seen=null,statusMap={},activeSrc={},langOf={},tierOf={},grpOf={};
 FEEDS.forEach(function(f){activeSrc[f.id]=true;langOf[f.id]=f.lang;tierOf[f.id]=f.tier;grpOf[f.id]=f.grp});
 var state={cat:"all",me:false,country:null,q:"",win:24*3600*1000,layers:{density:true,quake:true,conflict:true},allChips:false};
-var WINS=[["1h",3600e3],["6h",6*3600e3],["24h",24*3600e3],["48h",48*3600e3],["7d",7*86400e3],["ALL",Infinity]];
+var WINS=[["1h",3600e3],["6h",6*3600e3],["24h",24*3600e3],["48h",48*3600e3],["7d",7*86400e3],["الكل",Infinity]];
 
 function timeout(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal}
 function strip(h){var d=document.createElement("div");d.innerHTML=h||"";return (d.textContent||"").replace(/\s+/g," ").trim()}

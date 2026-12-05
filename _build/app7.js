@@ -1,7 +1,7 @@
 /* ---------- category + source bars ---------- */
 function buildCats(){
   var b=$("#cats");b.innerHTML="";
-  var all=[["all","ALL"]].concat(CATS.map(function(c){return[c[0],c[1]]}));
+  var all=[["all","الكل"]].concat(CATS.map(function(c){return[c[0],c[1]]}));
   all.forEach(function(c){
     var e=document.createElement("button");e.className="chip"+(state.cat===c[0]?" on":"");e.textContent=c[1];
     e.onclick=function(){state.cat=c[0];buildCats();renderAll()};b.appendChild(e);

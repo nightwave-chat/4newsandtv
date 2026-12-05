@@ -49,6 +49,16 @@ section.on{display:block}
 .up{color:var(--grn)}.down{color:var(--red)}.flat{color:var(--dim2)}
 .mktnote{font-size:9px;color:var(--dim2);padding:3px 10px 5px;line-height:1.35}
 /* sub nav (phone) */
+#tabs{display:flex;background:#0a0f1a;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim2);font:600 10px/1 inherit;letter-spacing:.02em;padding:9px 13px;cursor:pointer;white-space:nowrap}
+#tabs button.on{color:var(--cy);border-bottom-color:var(--cy)}
+@media(max-width:760px){
+ #nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:40;border-top:1px solid var(--line);border-bottom:0;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom);background:#080d17}
+ #nav button{flex:1;padding:11px 2px;font-size:10.5px;letter-spacing:0;text-align:center}
+ body{padding-bottom:58px}
+ #tabs{position:sticky;top:38px;z-index:28}
+}
 #subnav{display:flex;background:#0a0f1a;border-bottom:1px solid var(--line);position:sticky;top:73px;z-index:28}
 #subnav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim2);font:600 10px/1 inherit;letter-spacing:.14em;padding:8px 4px;cursor:pointer}
 #subnav button.on{color:var(--cy);border-bottom-color:var(--cy)}
@@ -426,28 +436,12 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 <body>
 <header id="top">
   <div class="brand">NIGHTWAVE<span>MONITOR</span></div>
-  <div class="live"><i></i>LIVE</div>
-  <input id="q" type="search" placeholder="search stories" autocomplete="off">
+  <div class="live"><i></i>مباشر</div>
+  <input id="q" type="search" placeholder="دوّر في الأخبار" autocomplete="off">
   <div id="clock">--:--:-- UTC</div>
 </header>
-<nav id="nav">
-  <button data-t="mon" class="on">MONITOR</button>
-  <button data-t="feed">NEWS</button>
-  <button data-t="tv">TV</button>
-  <button data-t="pap">صحف اليوم</button>
-  <button data-t="ev">فعاليات</button>
-  <button data-t="sec">أمن سيبراني</button>
-  <button data-t="moon">القمر</button>
-  <button data-t="halt">هل تعلم</button>
-  <button data-t="sp">مباريات</button>
-  <button data-t="tr">تريند</button>
-  <button data-t="adab">أخبار الأدب</button>
-  <button data-t="jer">JERUSALEM</button>
-  <button data-t="sit">SITUATION</button>
-  <button data-t="top">بالبلد</button>
-  <button data-t="ia">أرشيف</button>
-  <button data-t="music">موسيقى</button>
-</nav>
+<nav id="nav"></nav>
+<div id="tabs"></div>
 <main>
   <section id="t-mon" class="on">
     <div class="mktrow">
@@ -455,12 +449,12 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
       <div class="mktnote" id="mktnote"></div>
     </div>
     <div id="subnav">
-      <button data-s="map" class="on">MAP</button>
-      <button data-s="news">NEWS</button>
-      <button data-s="ins">INSIGHTS</button>
+      <button data-s="map" class="on">خريطة</button>
+      <button data-s="news">أخبار</button>
+      <button data-s="ins">تحليلات</button>
     </div>
     <div id="grid3" data-sub="map">
       <div class="col col-map">
-        <div class="phead">GLOBAL SITUATION <span id="winlabel">24H</span></div>
+        <div class="phead">الوضع العالمي <span id="winlabel">24H</span></div>
         <div class="timechips" id="timechips"></div>
         <div class="mapbox" id="mapbox">

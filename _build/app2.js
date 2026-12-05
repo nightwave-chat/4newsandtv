@@ -1,5 +1,5 @@
 /* ---------- classification ---------- */
-var CATS=[["conflict","CONFLICT"],["politics","POLITICS"],["economy","ECONOMY"],["energy","ENERGY"],["technology","TECH"],["sports","SPORT"],["culture","CULTURE"]];
+var CATS=[["conflict","صراعات"],["politics","سياسة"],["economy","اقتصاد"],["energy","طاقة"],["technology","تكنولوجيا"],["sports","رياضة"],["culture","ثقافة"]];
 var KW={
  conflict:["war","strike","strikes","attack","attacks","killed","kill","missile","drone","ceasefire","troops","military","offensive","bomb","hostage","militant","clash","clashes","shelling","airstrike","gunmen","insurgent","massacre","fighting","wounded","raid","idf","hezbollah","houthi","hamas","isis","taliban","حرب","هجوم","هجمات","قتل","مقتل","غارة","غارات","صاروخ","صواريخ","مسيرة","مسيّرة","هدنة","جيش","قوات","تفجير","اشتباك","اشتباكات","معارك","جرحى","أسرى","رهائن","عدوان","قصف"],
  politics:["election","elections","parliament","president","prime minister","minister","government","party","vote","votes","summit","diplomat","diplomacy","sanctions","cabinet","coup","talks","resign","treaty","referendum","coalition","انتخابات","البرلمان","الرئيس","رئيس الوزراء","وزير","الحكومة","حزب","تصويت","قمة","دبلوماسي","عقوبات","استقالة","محادثات","تحالف","مجلس النواب"],

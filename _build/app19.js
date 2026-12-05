@@ -47,7 +47,7 @@ function renderSit(){
   var box=$("#sit");if(!box)return;
   sitCards=sitBuild();
   var cats=["all","conflict","politics","energy","technology","sports","economy","disaster","quake"];
-  var chips='<div class="sitc">'+cats.map(function(k){return '<button data-k="'+k+'" class="'+(sitCat===k?"on":"")+'">'+esc(k==="all"?"ALL":(SIT_C[k]||k))+'</button>'}).join("")+'</div>';
+  var chips='<div class="sitc">'+cats.map(function(k){return '<button data-k="'+k+'" class="'+(sitCat===k?"on":"")+'">'+esc(k==="all"?"الكل":(SIT_C[k]||k))+'</button>'}).join("")+'</div>';
   var body=sitCards.map(function(c,idx){
     if(sitCat!=="all"&&c.cat!==sitCat)return "";
     var T=SIT_T[c.tier];

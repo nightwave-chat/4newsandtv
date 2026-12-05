@@ -17,7 +17,7 @@ function renderNews(list,cmap){
     if(arr.length>14)html+='<div class="status">+'+(arr.length-14)+' more</div>';
     html+='</div>';
   });
-  $("#regions").innerHTML=html||'<div class="status">Nothing in this window yet. Try a longer time range.</div>';
+  $("#regions").innerHTML=html||'<div class="status">مفيش حاجة في الفترة دي. جرّب مدى زمني أطول.</div>';
   $("#newscount").textContent=list.length+" stories";
   var cf=$("#cfilter");
   if(state.country){
