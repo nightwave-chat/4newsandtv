@@ -317,6 +317,33 @@ async function proxyReddit(url) {
   return new Response(body, { status: 200, headers: h });
 }
 
+
+/* ---------- music news feed proxy ----------
+ * GET /feed?f=<key>  Fixed allowlist, no arbitrary URLs, so this is not an open proxy.
+ */
+const FEEDS = {
+  pitchfork: 'https://pitchfork.com/feed/feed-news/rss',
+  consequence: 'https://consequence.net/feed/',
+  nme: 'https://www.nme.com/news/music/feed',
+  billboard: 'https://www.billboard.com/feed/',
+  rollingstone: 'https://www.rollingstone.com/music/feed/',
+  djmag: 'https://djmag.com/rss.xml',
+};
+
+async function proxyFeed(url) {
+  const target = FEEDS[url.searchParams.get('f') || ''];
+  if (!target) return new Response('unknown feed', { status: 400, headers: CORS });
+  let r;
+  try {
+    r = await fetch(target, { headers: { 'User-Agent': UA, Accept: 'application/rss+xml, application/xml, text/xml, */*' } });
+  } catch (e) { return new Response('upstream failed', { status: 502, headers: CORS }); }
+  const h = new Headers(CORS);
+  h.set('Content-Type', 'application/xml; charset=utf-8');
+  h.set('Cache-Control', 'public, max-age=300');
+  if (!r.ok) return new Response('<error>upstream ' + r.status + '</error>', { status: 502, headers: h });
+  return new Response(await r.text(), { status: 200, headers: h });
+}
+
 export default {
   async scheduled(event, env, ctx) {
     console.log('cron-fire ' + (event && event.cron ? event.cron : '?'));
@@ -344,6 +371,23 @@ export default {
       return proxyDownload(u);
     }
     if (url.pathname === '/reddit') return proxyReddit(url);
+    if (url.pathname === '/feed') return proxyFeed(url);
+    if (url.pathname === '/rtest') {
+      const out = {};
+      try {
+        const t = await fetch('https://www.reddit.com/api/v1/access_token', {
+          method: 'POST',
+          headers: { 'Authorization': 'Basic ' + btoa('dummyid:'), 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'nightwave-monitor/1.0' },
+          body: 'grant_type=authorization_code&code=x&redirect_uri=https://example.com/cb'
+        });
+        out.token_endpoint = t.status;
+      } catch (e) { out.token_endpoint = 'ERR ' + String(e && e.message || e); }
+      try {
+        const m = await fetch('https://oauth.reddit.com/api/v1/me', { headers: { 'Authorization': 'bearer dummy', 'User-Agent': 'nightwave-monitor/1.0' } });
+        out.oauth_me = m.status;
+      } catch (e) { out.oauth_me = 'ERR ' + String(e && e.message || e); }
+      return new Response(JSON.stringify(out), { headers: { ...CORS, 'Content-Type': 'application/json' } });
+    }
     if (url.pathname === '/refresh') {
       const r = await refresh(env, 'http');
       return new Response(JSON.stringify(r), { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
