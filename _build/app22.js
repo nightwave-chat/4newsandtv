@@ -48,15 +48,19 @@ function renderMusic() {
     return '<button data-m="' + c[0] + '" class="' + (muState.src === c[0] ? "on" : "") + '">' + muEsc(c[1]) + '</button>';
   }).join("");
   var h = '<div class="iahead">🎧 أخبار الموسيقى <span>من فيدات المجلات نفسها</span></div>'
-    + '<div class="iasort">المصدر: ' + chips + '</div>';
+    + '<div class="muf">' + chips + '</div>';
   if (muState.busy) h += '<div class="status">بيجيب آخر الأخبار…</div>';
   else if (!muState.items.length) h += '<div class="status">' + (muState.err ? 'مقدرتش أجيب الفيدات (' + muEsc(muState.err) + '). جرّب تاني بعد شوية.' : 'لسه مفيش أخبار محمّلة.') + '</div>';
   else {
     var list = muState.items.filter(function (i) { return muState.src === "all" || i.k === muState.src; }).slice(0, 60);
     h += '<div class="iacount">' + list.length + ' خبر · آخر تحديث ' + (muState.at ? stampHtml(muState.at, 1) : "?") + '</div>';
     h += '<div class="muli">' + list.map(function (i) {
-      return '<div class="mui"><div class="mut" dir="auto">' + muEsc(i.t) + '</div>'
-        + '<div class="mum">' + muEsc(i.s) + (i.ts ? ' · ' + muAgo(i.ts) : '') + (i.cat ? ' · ' + muEsc(String(i.cat).slice(0, 30)) : '') + '</div></div>';
+      return '<div class="mui">'
+        + '<div class="muh" dir="auto">' + muEsc(i.t) + '</div>'
+        + '<div class="mum"><span class="src">' + muEsc(i.s) + '</span>'
+        + (i.ts ? '<span class="dot"></span><span>' + muAgo(i.ts) + '</span>' : '')
+        + (i.cat ? '<span class="cat">' + muEsc(String(i.cat).slice(0, 30)) + '</span>' : '')
+        + '</div></div>';
     }).join("") + '</div>';
     if (muState.fails) h += '<div class="status">' + muState.fails + ' مصدر مش راضي يرد دلوقتي، والباقي معروض.</div>';
   }

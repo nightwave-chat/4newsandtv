@@ -341,6 +341,26 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 #t-ia .iatypes button,#t-ia .iasort button{flex:0 0 auto;background:#0b1220;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:10.5px;padding:4px 9px;border-radius:2px;cursor:pointer}
 #t-ia .iatypes button.on,#t-ia .iasort button.on{border-color:var(--cy);color:var(--cy);background:#132033}
 #t-ia .iacount{font-size:9px;color:var(--dim2);padding:2px 10px 6px}
+#mu{direction:rtl;text-align:right}
+#mu .muf{display:flex;gap:16px;overflow-x:auto;padding:9px 14px 10px;border-bottom:1px solid var(--line);scrollbar-width:none}
+#mu .muf::-webkit-scrollbar{display:none}
+#mu .muf button{flex:0 0 auto;background:none;border:0;padding:3px 0;color:var(--dim);font:inherit;font-size:10.5px;letter-spacing:.02em;cursor:pointer;position:relative}
+#mu .muf button:hover{color:var(--txt)}
+#mu .muf button.on{color:var(--cy)}
+#mu .muf button.on:after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:1px;background:var(--cy)}
+#mu .muli{padding:2px 0 4px}
+#mu .mui{padding:14px 16px;border-bottom:1px solid #0f1725}
+#mu .mui:last-child{border-bottom:0}
+#mu .muh{font-size:14px;line-height:1.65;color:var(--txt);max-width:60ch;margin:0}
+#mu .mum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px;font-size:9.5px;color:var(--dim2);letter-spacing:.03em}
+#mu .mum .src{color:var(--cy);letter-spacing:.06em}
+#mu .mum .dot{width:3px;height:3px;border-radius:50%;background:#24304a;display:inline-block}
+#mu .mum .cat{border:1px solid #1b2740;border-radius:2px;padding:0 5px;font-size:8.5px;color:var(--dim2)}
+@media(max-width:600px){
+ #mu .mui{padding:13px 12px}
+ #mu .muh{font-size:13.5px;line-height:1.6}
+ #mu .muf{gap:14px;padding:8px 12px 9px}
+}
 #t-ia .ialay{display:grid;direction:ltr;grid-template-columns:214px minmax(0,1fr);gap:8px;padding:0 10px 10px;align-items:start}
 #t-ia .iafpanel,#t-ia .iamain{direction:rtl}
 #t-ia .iafpanel{position:sticky;top:6px;max-height:calc(100vh - 16px);overflow:auto;background:#0b1220;border:1px solid var(--line);border-radius:3px;padding:7px 8px;scrollbar-width:thin}
