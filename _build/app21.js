@@ -4,6 +4,7 @@ var iaState = { q: "", docs: [], found: 0, err: "", at: "", page: 1 };
 var iaCache = {};
 var IA_MAX = 10000;
 var IA_DL = "https://nightwave-live.emanoera2-3b7.workers.dev/dl?u=";
+var IA_MV = "https://nightwave-live.emanoera2-3b7.workers.dev/media?u=";
 
 function iaEsc(s) { return esc(String(s == null ? "" : s)); }
 function iaSize(n) {
@@ -357,7 +358,9 @@ window.openIaItem = function (id) {
         var gb = GOOD.test(String(b.format || "") + " " + b.name) ? 0 : 1;
         return ga - gb;
       });
-      var dl = function (f) { return "https://archive.org/download/" + encodeURIComponent(id) + "/" + f.name.split("/").map(encodeURIComponent).join("/"); };
+      var raw = function (f) { return "https://archive.org/download/" + encodeURIComponent(id) + "/" + f.name.split("/").map(encodeURIComponent).join("/"); };
+      var dl = raw;
+      var mv = function (f) { return IA_MV + encodeURIComponent(raw(f)); };
       var pick = function (re) {
         for (var i = 0; i < files.length; i++) {
           var f = files[i], fmt = String(f.format || ""), nm = String(f.name || "");
@@ -370,10 +373,10 @@ window.openIaItem = function (id) {
       var fp = (fv || fa) ? null : pick(/text pdf|pdf/i);
       var fi = (fv || fa || fp) ? null : pick(/jpeg|png|gif/i);
       var play = "";
-      if (fv) play = '<div class="iaplay"><video controls playsinline preload="metadata" src="' + dl(fv) + '"></video></div>';
-      else if (fa) play = '<div class="iaplay"><audio controls preload="metadata" src="' + dl(fa) + '"></audio></div>';
-      else if (fp) play = '<div class="iaplay"><iframe src="' + dl(fp) + '" title="PDF" loading="lazy"></iframe></div>';
-      else if (fi) play = '<div class="iaplay"><img src="' + dl(fi) + '" alt=""></div>';
+      if (fv) play = '<div class="iaplay"><video controls playsinline preload="metadata" src="' + mv(fv) + '"></video></div>';
+      else if (fa) play = '<div class="iaplay"><audio controls preload="metadata" src="' + mv(fa) + '"></audio></div>';
+      else if (fp) play = '<div class="iaplay"><iframe src="' + mv(fp) + '" title="PDF" loading="lazy"></iframe></div>';
+      else if (fi) play = '<div class="iaplay"><img src="' + mv(fi) + '" alt=""></div>';
       var shown = files.slice(0, 40);
       var rows = shown.map(function (f) {
         return '<div class="iaf">'

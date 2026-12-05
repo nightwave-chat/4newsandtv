@@ -292,6 +292,34 @@ async function proxyDownload(target) {
 }
 
 
+/* ---------- archive.org media proxy (playback) ----------
+ * GET /media?u=<archive.org file url>
+ * Streams the file back so the player never talks to archive.org directly, and passes
+ * Range requests straight through so seeking works without downloading the whole file.
+ */
+async function proxyMedia(target, req) {
+  if (!DL_ALLOW.test(target)) return new Response('not an archive.org url', { status: 400, headers: CORS });
+  const inH = { 'User-Agent': UA, Accept: '*/*' };
+  const rng = req.headers.get('Range');
+  if (rng) inH.Range = rng;
+  let r;
+  try {
+    r = await fetch(target, { headers: inH, redirect: 'follow' });
+  } catch (e) {
+    return new Response('upstream failed', { status: 502, headers: CORS });
+  }
+  if (r.status === 401 || r.status === 403) return new Response('file is restricted on archive.org', { status: 403, headers: CORS });
+  if (!r.ok && r.status !== 206) return new Response('archive returned ' + r.status, { status: 502, headers: CORS });
+  const h = new Headers(CORS);
+  ['Content-Type', 'Content-Length', 'Content-Range', 'Accept-Ranges', 'ETag', 'Last-Modified'].forEach(function (k) {
+    const v = r.headers.get(k); if (v) h.set(k, v);
+  });
+  if (!h.get('Accept-Ranges')) h.set('Accept-Ranges', 'bytes');
+  h.set('Cache-Control', 'public, max-age=86400');
+  return new Response(r.body, { status: r.status === 206 ? 206 : 200, headers: h });
+}
+
+
 /* ---------- reddit public JSON proxy ----------
  * GET /reddit?p=/r/<sub>/new.json&limit=25
  * Reddit does not send CORS headers, so the page cannot read its JSON directly.
@@ -370,6 +398,11 @@ export default {
       const u = url.searchParams.get('u') || '';
       if (!u) return new Response('missing u', { status: 400, headers: CORS });
       return proxyDownload(u);
+    }
+    if (url.pathname === '/media') {
+      const u = url.searchParams.get('u') || '';
+      if (!u) return new Response('missing u', { status: 400, headers: CORS });
+      return proxyMedia(u, req);
     }
     if (url.pathname === '/reddit') return proxyReddit(url);
     if (url.pathname === '/feed') return proxyFeed(url);
