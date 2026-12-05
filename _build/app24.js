@@ -6,7 +6,7 @@ window.nwRefreshTab = function () {
     try { muState.loaded = false; muState.busy = false; muLoad(); } catch (e) {}
   }
   if (cur === "ia" && typeof iaRun === "function") {
-    try { var q = document.getElementById("iaq"); if (q && q.value.trim()) { iaRun(1); } } catch (e) {}
+    try { var q = document.getElementById("iaq"), go = document.getElementById("iago"); if (q && q.value.trim() && go) { go.click(); } else if (q && q.value.trim()) { iaRun(1); } } catch (e) {}
   }
   if (cur === "top") {
     try {
