@@ -1,0 +1,30 @@
+{
+ "https://feeds.feedburner.com/TheHackersNews": {
+  "state": "ok",
+  "since": "2026-12-05 17:33 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=EG": {
+  "state": "ok",
+  "since": "2026-12-05 17:33 UTC"
+ },
+ "https://getdaytrends.com/egypt/": {
+  "state": "ok",
+  "since": "2026-12-05 17:33 UTC"
+ },
+ "https://haltaalam.info/feed/": {
+  "state": "ok",
+  "since": "2026-12-05 17:33 UTC"
+ },
+ "https://wildhunt.org/feed": {
+  "state": "ok",
+  "since": "2026-12-05 17:33 UTC"
+ },
+ "https://www.paganfed.org/feed": {
+  "state": "ok",
+  "since": "2026-12-05 17:33 UTC"
+ },
+ "https://druidnetwork.org/feed/": {
+  "state": "ok",
+  "since": "2026-12-05 17:33 UTC"
+ }
+}

@@ -29,7 +29,7 @@ function renderSec(){
   var box=$("#seclist");if(!box)return;
   var list=(window.SECNEWS||[]).slice().sort(function(a,b){return (b.ts||"").localeCompare(a.ts||"")});
   var head='<div class="evh">أمن سيبراني <span>'+(list.length?list.length+" خبر · The Hacker News":"مفيش أخبار")+'</span></div>';
-  var note='<div class="secn">الفيد مش بيقرا من المتصفح (مفيش CORS)، فالليستة دي متجمّعة وقت النشر · آخر تحديث '+stampHtml(window.SECSTAMP,3)+'</div>';
+  var note='<div class="secn">الفيد مش بيقرا من المتصفح (مفيش CORS)، فالليستة دي متجمّعة وقت النشر · آخر تحديث '+stampHtml(window.SECSTAMP, 1)+'</div>';
   var body=list.map(function(i,idx){
     return '<div class="sec" onclick="openSec('+idx+')" role="button" tabindex="0">'+
       '<div class="sech"><span class="sect">'+esc(i.t)+'</span><span class="seca">'+esc(secAgo(i.ts))+'</span></div>'+

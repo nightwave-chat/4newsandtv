@@ -2,10 +2,12 @@
 """Hourly refresh of the baked data files (stdlib only, runs in GitHub Actions).
 Each section is independent: if a source fails, the old file is kept untouched,
 so its stamp stays old and the page says it is stale."""
-import re, json, html, datetime, os, sys, urllib.request, urllib.parse
+import re, json, html, datetime, os, sys, urllib.request, urllib.parse, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'
+
+SRC = {}
 
 def fetch(url, tries=2):
     last = None
@@ -13,9 +15,12 @@ def fetch(url, tries=2):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'en,ar;q=0.8'})
             with urllib.request.urlopen(req, timeout=25) as r:
+                SRC[url] = 'ok'
                 return r.read().decode('utf-8', errors='replace')
+        except urllib.error.HTTPError as e:
+            last = e; SRC[url] = 'HTTP %d' % e.code
         except Exception as e:
-            last = e
+            last = e; SRC[url] = type(e).__name__
     raise last
 
 def stamp():
@@ -51,9 +56,28 @@ def utc(pub):
 def clip(s, n):
     return s if len(s) <= n else s[:n - 3].rsplit(' ', 1)[0] + '…'
 
+MIN_GAP_MIN = 10     # do not rewrite a file more often than this unless nothing else changed
+MAX_AGE_MIN = 30     # always rewrite at least this often so the stamp stays honest
+
+def body_of(js):
+    return re.sub(r'var \w*STAMP="[^"]*";\n', '', re.sub(r'^/\*.*?\*/\n', '', js, flags=re.S))
+
 def write(name, header, vars_):
+    """Pages only rebuilds well a few times an hour, so a file is rewritten when its content changed
+    (at most every MIN_GAP_MIN) or when its stamp is older than MAX_AGE_MIN."""
+    path = os.path.join(ROOT, name)
     js = header + '\n' + ''.join(vars_)
-    with open(os.path.join(ROOT, name), 'w', encoding='utf-8') as f:
+    if os.path.exists(path):
+        old = open(path, encoding='utf-8').read()
+        m = re.search(r'var \w*STAMP="(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d) UTC"', old)
+        if m:
+            t = datetime.datetime(*map(int, m.groups()), tzinfo=datetime.timezone.utc)
+            age = (datetime.datetime.now(datetime.timezone.utc) - t).total_seconds() / 60
+            same = body_of(old) == body_of(js)
+            if (same and age < MAX_AGE_MIN) or (not same and age < MIN_GAP_MIN):
+                print(name, 'skipped write (age %.0f min, unchanged=%s)' % (age, same))
+                return
+    with open(path, 'w', encoding='utf-8') as f:
         f.write(js)
 
 def rows(arr):
@@ -150,10 +174,24 @@ def job_trends():
            'var XTRENDS=%s;\n' % xv, 'var GTRENDS=%s;\n' % gv])
     return 'X:%s G:%s' % ('ok' if 'X' in res else 'kept old', 'ok' if 'G' in res else 'kept old')
 
+def update_status():
+    """status.json records only state changes (ok -> failing and back), so it does not cause a commit every run."""
+    path = os.path.join(ROOT, 'status.json')
+    try: old = json.load(open(path, encoding='utf-8'))
+    except Exception: old = {}
+    now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+    new = {}
+    for url, st in SRC.items():
+        prev = old.get(url, {})
+        new[url] = {'state': st, 'since': prev.get('since', now) if prev.get('state') == st else now}
+    for url, v in old.items():
+        new.setdefault(url, v)
+    if {k: v['state'] for k, v in new.items()} != {k: v.get('state') for k, v in old.items()}:
+        json.dump(new, open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+
 if __name__ == '__main__':
-    failed = 0
     for name, fn in (('cyber', job_sec), ('trends', job_trends), ('halt', job_halt), ('pagan', job_pagan)):
         try: print(name, 'ok', fn())
-        except Exception as e:
-            failed += 1; print(name, 'FAILED, old file kept:', e)
-    sys.exit(0)
+        except Exception as e: print(name, 'FAILED, old file kept:', e)
+    for u, st in SRC.items(): print('source', u, st)
+    update_status()
