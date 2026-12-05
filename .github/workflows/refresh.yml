@@ -1,0 +1,46 @@
+name: refresh
+# Short, ordinary scheduled refresh. One run, one pass, then it exits.
+# (The long-running self-dispatching loop was removed: an always-on runner is the
+#  disproportionate-use pattern GitHub's terms call out.)
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/refresh.yml
+permissions:
+  contents: write
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch previous snapshot (last-good fallback)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -sf -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/live.json?ref=data" -o /tmp/last_live.json || true
+          ls -l /tmp/last_live.json || echo "no previous snapshot, starting cold"
+      - name: refresh sections
+        run: python3 tools/refresh_live.py
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global user.name "nightwave-chat"
+          git config --global user.email "emanoera2@proton.me"
+          git add secnews.js trends.js haltaalam.js pagannews.js keywords.js sites.js status.json
+          git diff --cached --quiet || (git commit -qm "refresh" && git pull --rebase -q && git push -q) || true
+          if [ -s /tmp/live.json ]; then
+            rm -rf /tmp/pub && mkdir /tmp/pub && cp /tmp/live.json /tmp/pub/live.json
+            (cd /tmp/pub && git init -q -b data && git add live.json && git commit -qm "live data" \
+              && git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data) || true
+          else
+            echo "no live.json produced this run; nothing published"
+          fi

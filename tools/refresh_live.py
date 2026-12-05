@@ -321,6 +321,10 @@ def valid(name, js):
     return bool(js) and js.lstrip().startswith('/*') and re.search(r'var \w*STAMP="\d{4}-\d\d-\d\d \d\d:\d\d UTC"', js) and js.count('var ') >= 2 and js.rstrip().endswith(';')
 
 if __name__ == '__main__':
+    # retired: the always-on self-dispatching loop is gone. If a stale loop run is still alive, it does nothing.
+    if os.environ.get('GITHUB_WORKFLOW') == 'refresh-loop':
+        print('refresh-loop is retired; nothing to do.')
+        sys.exit(0)
     FILES = {'cyber': 'secnews.js', 'trends': 'trends.js', 'halt': 'haltaalam.js', 'pagan': 'pagannews.js', 'kw': 'keywords.js'}
     prev = {}
     try: prev = json.load(open(os.environ.get('LIVE_PREV', '/tmp/last_live.json'), encoding='utf-8'))
