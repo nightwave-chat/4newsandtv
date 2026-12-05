@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'
 
 SRC = {}
+LIVE = {}
 
 def fetch(url, tries=2):
     last = None
@@ -67,6 +68,7 @@ def write(name, header, vars_):
     (at most every MIN_GAP_MIN) or when its stamp is older than MAX_AGE_MIN."""
     path = os.path.join(ROOT, name)
     js = header + '\n' + ''.join(vars_)
+    LIVE[name] = js   # always the newest text; goes to the data branch every run, unthrottled
     if os.path.exists(path):
         old = open(path, encoding='utf-8').read()
         m = re.search(r'var \w*STAMP="(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d) UTC"', old)
@@ -195,3 +197,9 @@ if __name__ == '__main__':
         except Exception as e: print(name, 'FAILED, old file kept:', e)
     for u, st in SRC.items(): print('source', u, st)
     update_status()
+    try: st = json.load(open(os.path.join(ROOT, 'status.json'), encoding='utf-8'))
+    except Exception: st = {}
+    out = os.environ.get('LIVE_OUT', '/tmp/live.json')
+    json.dump({'gen': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC'), 'files': LIVE, 'status': st},
+              open(out, 'w', encoding='utf-8'), ensure_ascii=False)
+    print('wrote', out, len(LIVE), 'files')

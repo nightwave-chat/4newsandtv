@@ -414,12 +414,12 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612051933"></script>
-<script src="secnews.js?v=202612051933"></script>
-<script src="pagannews.js?v=202612051933"></script>
-<script src="haltaalam.js?v=202612051933"></script>
-<script src="trends.js?v=202612051933"></script>
-<script src="adab.js?v=202612051933"></script>
+<script src="events.js?v=202612051936"></script>
+<script src="secnews.js?v=202612051936"></script>
+<script src="pagannews.js?v=202612051936"></script>
+<script src="haltaalam.js?v=202612051936"></script>
+<script src="trends.js?v=202612051936"></script>
+<script src="adab.js?v=202612051936"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -2016,6 +2016,49 @@ function stampHtml(s, maxH){
   }
   return esc(txt);
 }
+
+/* ---------- live data: newest snapshot from the data branch, baked files stay as the fallback ---------- */
+var LIVE_API = "https://api.github.com/repos/nightwave-chat/nightwave-live/contents/live.json?ref=data";
+var LIVE_RAW = "https://raw.githubusercontent.com/nightwave-chat/nightwave-live/data/live.json";
+var liveInfo = { src: "baked", gen: "", err: "" };
+function liveGet(url, headers){
+  var ac = new AbortController(), tm = setTimeout(function(){ ac.abort(); }, 10000);
+  return fetch(url, { headers: headers || {}, signal: ac.signal }).then(function(r){
+    clearTimeout(tm);
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }, function(e){ clearTimeout(tm); throw e; });
+}
+function liveApply(d){
+  var map = { "secnews.js": ["SECSTAMP", "renderSec"], "trends.js": ["TRENDSTAMP", "renderTrends"],
+              "haltaalam.js": ["HALTSTAMP", "renderHalt"], "pagannews.js": ["PAGANSTAMP", "renderPagan"] };
+  var n = 0;
+  Object.keys(d.files || {}).forEach(function(f){
+    var m = map[f]; if(!m) return;
+    var txt = d.files[f], sm = /var \w*STAMP="([^"]+)"/.exec(txt);
+    if(sm && sm[1] > (window[m[0]] || "")){
+      try{ (0, eval)(txt); window[m[1]](); n++; }catch(e){ liveInfo.err = "apply " + f; }
+    }
+  });
+  return n;
+}
+function liveFoot(){
+  var f = document.getElementById("livefoot");
+  if(!f){ f = document.createElement("div"); f.id = "livefoot"; f.style.cssText = "font-size:10px;color:var(--dim2);padding:4px 10px"; var ft = document.querySelector("footer"); if(ft) ft.appendChild(f); }
+  f.innerHTML = liveInfo.gen
+    ? 'لقطة السيرفر الأحدث: ' + stampHtml(liveInfo.gen, 1) + ' · المصدر: ' + esc(liveInfo.src)
+    : 'بيانات السيرفر الحيّة مش متاحة دلوقتي، الصفحة بتعرض النسخة المحفوظة' + (liveInfo.err ? ' (' + esc(liveInfo.err) + ')' : '');
+}
+function loadLive(){
+  liveGet(LIVE_API, { Accept: "application/vnd.github.raw" })
+    .then(function(d){ liveInfo.src = "GitHub API"; return d; })
+    .catch(function(e1){ return liveGet(LIVE_RAW + "?t=" + Date.now()).then(function(d){ liveInfo.src = "raw (قد يتأخر ٥ دقايق)"; return d; }); })
+    .then(function(d){ liveInfo.gen = d.gen || ""; liveInfo.err = ""; liveApply(d); liveFoot(); })
+    .catch(function(e){ liveInfo.err = String(e && e.message || e); liveInfo.gen = ""; liveInfo.src = "baked"; liveFoot(); });
+}
+setTimeout(loadLive, 1500);
+setInterval(loadLive, 4 * 60 * 1000);
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") loadLive(); });
 /* ---------- boot ---------- */
 renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderTrends();renderAdab();renderSports();loadSports();setInterval(loadSports,60000);
 window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;window.refreshTrends=refreshTrends;window.openAdab=openAdab;window.refreshAdab=refreshAdab;renderTimeChips();buildCats();buildSrcBar();renderAll();

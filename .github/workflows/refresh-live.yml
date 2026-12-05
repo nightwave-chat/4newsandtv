@@ -19,3 +19,11 @@ jobs:
           git config user.email "emanoera2@proton.me"
           git add secnews.js trends.js haltaalam.js pagannews.js status.json
           git diff --cached --quiet || (git commit -m "hourly refresh" && git pull --rebase -q && git push)
+      - name: publish live data (data branch, no Pages build)
+        run: |
+          mkdir /tmp/pub && cp /tmp/live.json /tmp/pub/live.json && cd /tmp/pub
+          git init -q -b data
+          git config user.name "nightwave-chat"
+          git config user.email "emanoera2@proton.me"
+          git add live.json && git commit -qm "live data"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data

@@ -81,3 +81,46 @@ function stampHtml(s, maxH){
   }
   return esc(txt);
 }
+
+/* ---------- live data: newest snapshot from the data branch, baked files stay as the fallback ---------- */
+var LIVE_API = "https://api.github.com/repos/nightwave-chat/nightwave-live/contents/live.json?ref=data";
+var LIVE_RAW = "https://raw.githubusercontent.com/nightwave-chat/nightwave-live/data/live.json";
+var liveInfo = { src: "baked", gen: "", err: "" };
+function liveGet(url, headers){
+  var ac = new AbortController(), tm = setTimeout(function(){ ac.abort(); }, 10000);
+  return fetch(url, { headers: headers || {}, signal: ac.signal }).then(function(r){
+    clearTimeout(tm);
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }, function(e){ clearTimeout(tm); throw e; });
+}
+function liveApply(d){
+  var map = { "secnews.js": ["SECSTAMP", "renderSec"], "trends.js": ["TRENDSTAMP", "renderTrends"],
+              "haltaalam.js": ["HALTSTAMP", "renderHalt"], "pagannews.js": ["PAGANSTAMP", "renderPagan"] };
+  var n = 0;
+  Object.keys(d.files || {}).forEach(function(f){
+    var m = map[f]; if(!m) return;
+    var txt = d.files[f], sm = /var \w*STAMP="([^"]+)"/.exec(txt);
+    if(sm && sm[1] > (window[m[0]] || "")){
+      try{ (0, eval)(txt); window[m[1]](); n++; }catch(e){ liveInfo.err = "apply " + f; }
+    }
+  });
+  return n;
+}
+function liveFoot(){
+  var f = document.getElementById("livefoot");
+  if(!f){ f = document.createElement("div"); f.id = "livefoot"; f.style.cssText = "font-size:10px;color:var(--dim2);padding:4px 10px"; var ft = document.querySelector("footer"); if(ft) ft.appendChild(f); }
+  f.innerHTML = liveInfo.gen
+    ? 'لقطة السيرفر الأحدث: ' + stampHtml(liveInfo.gen, 1) + ' · المصدر: ' + esc(liveInfo.src)
+    : 'بيانات السيرفر الحيّة مش متاحة دلوقتي، الصفحة بتعرض النسخة المحفوظة' + (liveInfo.err ? ' (' + esc(liveInfo.err) + ')' : '');
+}
+function loadLive(){
+  liveGet(LIVE_API, { Accept: "application/vnd.github.raw" })
+    .then(function(d){ liveInfo.src = "GitHub API"; return d; })
+    .catch(function(e1){ return liveGet(LIVE_RAW + "?t=" + Date.now()).then(function(d){ liveInfo.src = "raw (قد يتأخر ٥ دقايق)"; return d; }); })
+    .then(function(d){ liveInfo.gen = d.gen || ""; liveInfo.err = ""; liveApply(d); liveFoot(); })
+    .catch(function(e){ liveInfo.err = String(e && e.message || e); liveInfo.gen = ""; liveInfo.src = "baked"; liveFoot(); });
+}
+setTimeout(loadLive, 1500);
+setInterval(loadLive, 4 * 60 * 1000);
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") loadLive(); });
