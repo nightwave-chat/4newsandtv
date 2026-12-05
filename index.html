@@ -494,13 +494,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052204"></script>
-<script src="secnews.js?v=202612052204"></script>
-<script src="pagannews.js?v=202612052204"></script>
-<script src="haltaalam.js?v=202612052204"></script>
-<script src="trends.js?v=202612052204"></script>
-<script src="keywords.js?v=202612052204"></script>
-<script src="adab.js?v=202612052204"></script>
+<script src="events.js?v=202612052205"></script>
+<script src="secnews.js?v=202612052205"></script>
+<script src="pagannews.js?v=202612052205"></script>
+<script src="haltaalam.js?v=202612052205"></script>
+<script src="trends.js?v=202612052205"></script>
+<script src="keywords.js?v=202612052205"></script>
+<script src="adab.js?v=202612052205"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -2406,11 +2406,17 @@ window.openIaItem = function (id) {
         return ga - gb;
       });
       var dl = function (f) { return "https://archive.org/download/" + encodeURIComponent(id) + "/" + f.name.split("/").map(encodeURIComponent).join("/"); };
-      var pick = function (re) { for (var i = 0; i < files.length; i++) { if (re.test(String(files[i].format || "") + " " + files[i].name)) return files[i]; } return null; };
-      var fv = pick(/mp4|webm|ogv|matroska|mpeg4|h\.264/i);
+      var pick = function (re) {
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i], fmt = String(f.format || ""), nm = String(f.name || "");
+          if (fmt) { if (re.test(fmt)) return f; } else if (re.test(nm)) { return f; }
+        }
+        return null;
+      };
+      var fv = pick(/mpeg4|h\.264|webm|ogg video|matroska|quicktime/i);
       var fa = fv ? null : pick(/mp3|ogg vorbis|flac|mpeg-4 audio|wave|wav|aac/i);
-      var fp = (fv || fa) ? null : pick(/pdf/i);
-      var fi = (fv || fa || fp) ? null : pick(/jpeg|png|gif|image/i);
+      var fp = (fv || fa) ? null : pick(/text pdf|pdf/i);
+      var fi = (fv || fa || fp) ? null : pick(/jpeg|png|gif/i);
       var play = "";
       if (fv) play = '<div class="iaplay"><video controls playsinline preload="metadata" src="' + dl(fv) + '"></video></div>';
       else if (fa) play = '<div class="iaplay"><audio controls preload="metadata" src="' + dl(fa) + '"></audio></div>';

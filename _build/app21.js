@@ -156,11 +156,17 @@ window.openIaItem = function (id) {
         return ga - gb;
       });
       var dl = function (f) { return "https://archive.org/download/" + encodeURIComponent(id) + "/" + f.name.split("/").map(encodeURIComponent).join("/"); };
-      var pick = function (re) { for (var i = 0; i < files.length; i++) { if (re.test(String(files[i].format || "") + " " + files[i].name)) return files[i]; } return null; };
-      var fv = pick(/mp4|webm|ogv|matroska|mpeg4|h\.264/i);
+      var pick = function (re) {
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i], fmt = String(f.format || ""), nm = String(f.name || "");
+          if (fmt) { if (re.test(fmt)) return f; } else if (re.test(nm)) { return f; }
+        }
+        return null;
+      };
+      var fv = pick(/mpeg4|h\.264|webm|ogg video|matroska|quicktime/i);
       var fa = fv ? null : pick(/mp3|ogg vorbis|flac|mpeg-4 audio|wave|wav|aac/i);
-      var fp = (fv || fa) ? null : pick(/pdf/i);
-      var fi = (fv || fa || fp) ? null : pick(/jpeg|png|gif|image/i);
+      var fp = (fv || fa) ? null : pick(/text pdf|pdf/i);
+      var fi = (fv || fa || fp) ? null : pick(/jpeg|png|gif/i);
       var play = "";
       if (fv) play = '<div class="iaplay"><video controls playsinline preload="metadata" src="' + dl(fv) + '"></video></div>';
       else if (fa) play = '<div class="iaplay"><audio controls preload="metadata" src="' + dl(fa) + '"></audio></div>';
