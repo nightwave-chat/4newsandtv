@@ -1,0 +1,278 @@
+/* Nightwave live data Worker.
+ * One cron trigger, round-robin tasks, one KV write per invocation.
+ * Serves the same live.json shape as the GitHub data branch, with CORS:
+ *   { gen, files: { "<name>.js": "<text>" }, status: {...}, health: { failed:[], consec:{}, sources:{} } }
+ * Last good text per section is kept in KV, so a blocked source never blanks the site.
+ */
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
+const STATE_KEY = 'state';
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET,HEAD,OPTIONS',
+  'Access-Control-Allow-Headers': '*',
+  'Cache-Control': 'no-store',
+};
+
+const COUNTRIES = [
+  ['EG','مصر'],['SA','السعودية'],['AE','الإمارات'],['KW','الكويت'],['QA','قطر'],['JO','الأردن'],
+  ['LB','لبنان'],['IQ','العراق'],['PS','فلسطين'],['SY','سوريا'],['MA','المغرب'],['DZ','الجزائر'],
+  ['TN','تونس'],['LY','ليبيا'],['TR','تركيا'],['IL','إسرائيل'],
+  ['US','أمريكا'],['GB','بريطانيا'],['IN','الهند'],['DE','ألمانيا'],['FR','فرنسا'],['BR','البرازيل'],
+  ['RU','روسيا'],['JP','اليابان'],['ID','إندونيسيا'],['NG','نيجيريا'],['ES','إسبانيا'],['IT','إيطاليا'],
+  ['KR','كوريا'],['MX','المكسيك'],
+];
+
+/* ---------- small helpers (ported from tools/refresh_live.py) ---------- */
+function stamp(d = new Date()) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
+}
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", '#8217': '’', '#8216': '‘', '#8220': '“', '#8221': '”', '#8230': '…', '#8211': '–', '#8212': '—' };
+function strip(s) {
+  if (!s) return '';
+  let t = String(s).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ');
+  t = t.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (m, e) => {
+    const k = e.toLowerCase();
+    if (ENT[k] !== undefined) return ENT[k];
+    if (k[0] === '#') {
+      const code = k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+    }
+    return m;
+  });
+  return t.replace(/\s+/g, ' ').trim();
+}
+function tag(body, name) {
+  const m = new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`).exec(body);
+  return m ? m[1].trim() : '';
+}
+function items(xml) {
+  return [...String(xml).matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => m[1]);
+}
+function imgOf(body) {
+  for (const pat of [/<media:content[^>]*url="([^"]+)"/, /<enclosure[^>]*url="([^"]+)"/, /<img[^>]+src="([^"]+)"/]) {
+    const m = pat.exec(body || '');
+    if (m) return m[1];
+  }
+  return '';
+}
+function iso(pub) {
+  const d = new Date(String(pub || '').trim());
+  return isNaN(d.getTime()) ? '' : d.toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+function clip(s, n) {
+  s = String(s || '');
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n - 3);
+  const sp = cut.lastIndexOf(' ');
+  return (sp > 0 ? cut.slice(0, sp) : cut) + '…';
+}
+async function get(url, tries = 1) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'en,ar;q=0.8' }, cf: { cacheTtl: 0 } });
+      if (!r.ok) { last = new Error('HTTP ' + r.status); continue; }
+      return await r.text();
+    } catch (e) { last = e; }
+  }
+  throw last || new Error('fetch failed');
+}
+
+/* ---------- state ---------- */
+async function loadState(env) {
+  const raw = await env.NW.get(STATE_KEY, 'json');
+  return raw || { gen: '', files: {}, status: {}, health: { failed: [], consec: {}, sources: {} }, kw: {}, x: null, g: null, turn: 0 };
+}
+function rebuildKw(state) {
+  const data = {};
+  for (const [geo] of COUNTRIES) if (state.kw[geo] && state.kw[geo].length) data[geo] = state.kw[geo];
+  const meta = COUNTRIES.filter(([g]) => data[g]).map(([g, n]) => ({ g, n, f: '' }));
+  return { text: kwText(meta, data, state.kwStamp || stamp()), count: Object.keys(data).length };
+}
+function kwText(meta, data, st) {
+  return '/* أكتر البحث في كل بلد — Google Trends daily search RSS per country. Rewritten by the Cloudflare Worker. */\n'
+    + `var KWSTAMP="${st}";\n`
+    + `var KWCOUNTRIES=${JSON.stringify(meta)};\n`
+    + `var KWDATA=${JSON.stringify(data)};\n`;
+}
+
+/* ---------- tasks ---------- */
+const PAGAN_FEEDS = [['wildhunt', 'The Wild Hunt', 'https://wildhunt.org/feed'], ['paganfed', 'The Pagan Federation', 'https://www.paganfed.org/feed'], ['druidnet', 'The Druid Network', 'https://druidnetwork.org/feed/']];
+
+const TASKS = {
+  async sec(s, env, src) {
+    const x = await get('https://feeds.feedburner.com/TheHackersNews');
+    const out = [];
+    for (const b of items(x)) {
+      const t = strip(tag(b, 'title')), d = strip(tag(b, 'description')), l = strip(tag(b, 'link'));
+      const cat = [...b.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/g)].map(m => strip(m[1]));
+      if (t && l) out.push({ t, d: clip(d, 320), u: l, ts: iso(strip(tag(b, 'pubDate'))), c: cat[0] || '' });
+    }
+    if (out.length < 5) throw new Error('too few items');
+    out.sort((a, b) => (a.ts < b.ts ? 1 : -1));
+    const st = stamp();
+    s.files['secnews.js'] = '/* أمن سيبراني — The Hacker News feed snapshot. Rewritten by the Cloudflare Worker. */\n'
+      + `var SECSTAMP="${st}";\nvar SECNEWS=${JSON.stringify(out)};\n`;
+    return out.length + ' items';
+  },
+
+  async pagan(s, env, src, idx) {
+    const [sid, name, url] = PAGAN_FEEDS[idx];
+    const x = await get(url);
+    const fresh = [];
+    for (const b of items(x)) {
+      const t = strip(tag(b, 'title')), d = strip(tag(b, 'description')), l = strip(tag(b, 'link'));
+      if (t && l) fresh.push({ t, d: clip(d, 300), u: l, ts: iso(strip(tag(b, 'pubDate'))), s: sid, sn: name });
+    }
+    if (fresh.length < 2) throw new Error('too few items');
+    s.pagan = s.pagan || {};
+    s.pagan[sid] = fresh;
+    const seen = new Set(), all = [];
+    for (const k of Object.keys(s.pagan)) for (const it of s.pagan[k]) { if (!seen.has(it.u)) { seen.add(it.u); all.push(it); } }
+    all.sort((a, b) => (a.ts < b.ts ? 1 : -1));
+    if (all.length < 5) throw new Error('too few combined items');
+    const st = stamp();
+    s.files['pagannews.js'] = '/* بيجن وويتش كرافت — feed snapshots. Rewritten by the Cloudflare Worker. */\n'
+      + `var PAGANSTAMP="${st}";\nvar PAGANNEWS=${JSON.stringify(all)};\n`;
+    return fresh.length + ' items (' + all.length + ' combined)';
+  },
+
+  async halt(s, env, src) {
+    const x = await get('https://haltaalam.info/feed/');
+    const out = [];
+    for (const b of items(x)) {
+      const t = strip(tag(b, 'title')), d = strip(tag(b, 'description')), l = tag(b, 'link');
+      if (!t || !l || !/[\u0600-\u06ff]/.test(t)) continue;
+      const body = tag(b, 'content:encoded') || '';
+      out.push({ t, d: clip(d, 260), u: strip(l), ts: iso(strip(tag(b, 'pubDate'))), i: imgOf(body) || imgOf(b) });
+    }
+    if (out.length < 5) throw new Error('too few items');
+    out.sort((a, b) => (a.ts < b.ts ? 1 : -1));
+    const st = stamp();
+    s.files['haltaalam.js'] = '/* هل تعلم — haltaalam.info feed snapshot. Rewritten by the Cloudflare Worker. */\n'
+      + `var HALTSTAMP="${st}";\nvar HALTAALAM=${JSON.stringify(out)};\n`;
+    return out.length + ' items';
+  },
+
+  async trendG(s, env, src) {
+    const x = await get('https://trends.google.com/trending/rss?geo=EG');
+    const gt = [];
+    for (const b of items(x)) {
+      const t = strip(tag(b, 'title')), v = strip(tag(b, 'ht:approx_traffic'));
+      if (t) gt.push({ t, v });
+    }
+    if (gt.length < 5) throw new Error('too few items');
+    s.g = { rows: gt.slice(0, 30), at: stamp() };
+    writeTrends(s);
+    return gt.length + ' items';
+  },
+
+  async trendX(s, env, src) {
+    const x = await get('https://getdaytrends.com/egypt/');
+    const xs = [];
+    const re = /<td class="main"><a class="string" href="[^"]*">([^<]+)<\/a>(?:<div class="desc"><span class="small text-muted">([^<]*))?/g;
+    let m;
+    while ((m = re.exec(x))) {
+      const t = strip(m[1]), v = strip((m[2] || '').replace('tweets', ''));
+      if (t && !xs.some(i => i.t === t)) xs.push({ t, v });
+    }
+    if (xs.length < 5) throw new Error('too few items');
+    s.x = { rows: xs.slice(0, 30), at: stamp() };
+    writeTrends(s);
+    return xs.length + ' items';
+  },
+
+  async kw(s, env, src, idx) {
+    const slice = COUNTRIES.slice(idx * 5, idx * 5 + 5);
+    let ok = 0;
+    for (const [geo] of slice) {
+      try {
+        const x = await get('https://trends.google.com/trending/rss?geo=' + geo);
+        const rows = [];
+        for (const b of items(x)) {
+          const t = strip(tag(b, 'title')), v = strip(tag(b, 'ht:approx_traffic'));
+          if (t) rows.push({ t, v });
+        }
+        if (rows.length >= 3) { s.kw[geo] = rows.slice(0, 10); ok++; }
+      } catch (e) { /* keep last good for this country */ }
+    }
+    if (!ok) throw new Error('no country fetched');
+    s.kwStamp = stamp();
+    const built = rebuildKw(s);
+    if (built.count < 5) throw new Error('only ' + built.count + ' countries');
+    s.files['keywords.js'] = built.text;
+    return ok + '/' + slice.length + ' countries, ' + built.count + ' total';
+  },
+};
+
+function writeTrends(s) {
+  const now = stamp();
+  const xv = s.x ? JSON.stringify(s.x.rows) : null;
+  const gv = s.g ? JSON.stringify(s.g.rows) : null;
+  if (xv === null && gv === null) return;
+  const prev = s.files['trends.js'] || '';
+  const pick = (name, fallbackRe) => {
+    const m = new RegExp(`var ${name}=([\\s\\S]*?);\\n`).exec(prev);
+    return m ? m[1] : fallbackRe;
+  };
+  const xt = s.x ? s.x.at : pick('XSTAMP', `"${now}"`).replace(/^"|"$/g, '');
+  const gt = s.g ? s.g.at : pick('GSTAMP', `"${now}"`).replace(/^"|"$/g, '');
+  const xrows = xv !== null ? xv : pick('XTRENDS', '[]');
+  const grows = gv !== null ? gv : pick('GTRENDS', '[]');
+  s.files['trends.js'] = '/* تريند مصر — Rewritten by the Cloudflare Worker. XSTAMP and GSTAMP are when each list was last fetched successfully. */\n'
+    + `var TRENDSTAMP="${now}";\nvar XSTAMP="${xt}";\nvar GSTAMP="${gt}";\nvar XTRENDS=${xrows};\nvar GTRENDS=${grows};\n`;
+}
+
+const PLAN = ['sec', 'kw0', 'halt', 'kw1', 'trendX', 'kw2', 'pagan0', 'kw3', 'trendG', 'kw4', 'pagan1', 'kw5', 'pagan2'];
+
+async function runTask(name, s, env) {
+  const src = {};
+  try {
+    let detail;
+    if (name.startsWith('kw')) detail = await TASKS.kw(s, env, src, parseInt(name.slice(2), 10));
+    else if (name.startsWith('pagan')) detail = await TASKS.pagan(s, env, src, parseInt(name.slice(5), 10));
+    else detail = await TASKS[name](s, env, src);
+    s.health.consec[name] = 0;
+    return detail;
+  } catch (e) {
+    s.health.consec[name] = (s.health.consec[name] || 0) + 1;
+    s.health.failed = [...new Set([...(s.health.failed || []), name])];
+    throw e;
+  }
+}
+
+async function refresh(env, how) {
+  const s = await loadState(env);
+  const turn = (s.turn || 0) + 1;
+  const name = PLAN[turn % PLAN.length];
+  const started = stamp();
+  let detail = '', err = '';
+  try { detail = await runTask(name, s, env); }
+  catch (e) { err = String(e && e.message || e); }
+  s.turn = turn;
+  if (!err) s.health.failed = (s.health.failed || []).filter(x => x !== name);
+  s.gen = stamp();
+  s.health.last = { task: name, detail: detail || err, at: s.gen, how: how || 'cron' };
+  await env.NW.put(STATE_KEY, JSON.stringify(s));
+  return { gen: s.gen, task: name, ok: !err, detail: detail || err, started };
+}
+
+export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(refresh(env, 'cron')); },
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (url.pathname === '/refresh') {
+      const r = await refresh(env, 'http');
+      return new Response(JSON.stringify(r), { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
+    }
+    const s = await loadState(env);
+    if (url.pathname === '/health') {
+      const body = { gen: s.gen, files: Object.keys(s.files || {}), health: s.health, turn: s.turn };
+      return new Response(JSON.stringify(body, null, 1), { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
+    }
+    const body = { gen: s.gen, files: s.files || {}, status: s.status || {}, health: s.health || { failed: [], consec: {}, sources: {} } };
+    return new Response(JSON.stringify(body), { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
+  },
+};
