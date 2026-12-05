@@ -113,8 +113,8 @@ function renderIa() {
   }
   h += '<div class="tn">البحث والقوائم من واجهات archive.org العامة (advancedsearch و metadata). الروابط بتودّي على اللي الأرشيف نفسه بيقدّمه، والصفحة مش بتنزّل حاجة من عندها. بنبعت بحث واحد لكل ضغطة، مش استعلامات متكررة.</div>';
   box.innerHTML = h;
-  $$("#ia .iatypes button").forEach(function (b) { b.onclick = function () { iaType = b.dataset.k; iaRun(1); }; });
-  $$("#ia .iasort button").forEach(function (b) { b.onclick = function () { iaSort = b.dataset.s; iaRun(1); }; });
+  $$("#ia .iatypes button").forEach(function (b) { b.onclick = function () { iaType = (b.dataset.k && b.dataset.k === iaType) ? "" : b.dataset.k; iaRun(1); }; });
+  $$("#ia .iasort button").forEach(function (b) { b.onclick = function () { iaSort = (b.dataset.s && b.dataset.s === iaSort) ? "relevance" : b.dataset.s; iaRun(1); }; });
   var go = document.getElementById("iago"); if (go) go.onclick = function () { iaRun(1); };
   var inp = document.getElementById("iaq");
   if (inp) inp.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); iaRun(1); } };
