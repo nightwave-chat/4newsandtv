@@ -290,8 +290,51 @@ async function proxyDownload(target) {
   return new Response(r.body, { status: 200, headers: h });
 }
 
+
+/* ---------- reddit public JSON proxy ----------
+ * GET /reddit?p=/r/<sub>/new.json&limit=25
+ * Reddit does not send CORS headers, so the page cannot read its JSON directly.
+ * Only public listing and comment paths are allowed, nothing authenticated.
+ */
+const RD_PATH = /^\/(r\/[A-Za-z0-9_]{2,30}\/(new|hot|top|rising)\.json|r\/[A-Za-z0-9_]{2,30}\/comments\/[a-z0-9]{4,10}(\.json)?|search\.json)$/;
+
+async function proxyReddit(url) {
+  const p = url.searchParams.get('p') || '';
+  if (!RD_PATH.test(p)) return new Response('bad path', { status: 400, headers: CORS });
+  const qs = new URLSearchParams();
+  ['limit', 'q', 'sort', 't', 'after', 'count', 'restrict_sr'].forEach(k => { const v = url.searchParams.get(k); if (v) qs.set(k, v); });
+  qs.set('raw_json', '1');
+  const target = 'https://www.reddit.com' + p + '?' + qs.toString();
+  let r;
+  try { r = await fetch(target, { headers: { 'User-Agent': 'nightwave-monitor/1.0', Accept: 'application/json' } }); }
+  catch (e) { return new Response('upstream failed', { status: 502, headers: CORS }); }
+  const h = new Headers(CORS);
+  h.set('Content-Type', 'application/json; charset=utf-8');
+  h.set('X-Reddit-Status', String(r.status));
+  if (!r.ok) return new Response(JSON.stringify({ error: 'reddit ' + r.status }), { status: r.status === 403 ? 403 : 502, headers: h });
+  const body = await r.text();
+  h.set('Cache-Control', 'public, max-age=60');
+  return new Response(body, { status: 200, headers: h });
+}
+
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(refresh(env, 'cron')); },
+  async scheduled(event, env, ctx) {
+    console.log('cron-fire ' + (event && event.cron ? event.cron : '?'));
+    ctx.waitUntil((async () => {
+      try {
+        const r = await refresh(env, 'cron');
+        console.log('cron-ok ' + JSON.stringify(r));
+      } catch (e) {
+        console.log('cron-error ' + String(e && e.stack || e));
+        try {
+          const s = await loadState(env);
+          s.health = s.health || { failed: [], consec: {}, sources: {} };
+          s.health.last = { task: 'cron', detail: 'scheduled handler failed: ' + String(e && e.message || e), at: stamp(), how: 'cron-error' };
+          await env.NW.put(STATE_KEY, JSON.stringify(s));
+        } catch (e2) { console.log('cron-error-kv ' + String(e2 && e2.message || e2)); }
+      }
+    })());
+  },
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
@@ -300,6 +343,7 @@ export default {
       if (!u) return new Response('missing u', { status: 400, headers: CORS });
       return proxyDownload(u);
     }
+    if (url.pathname === '/reddit') return proxyReddit(url);
     if (url.pathname === '/refresh') {
       const r = await refresh(env, 'http');
       return new Response(JSON.stringify(r), { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });

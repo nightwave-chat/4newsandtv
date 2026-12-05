@@ -83,6 +83,7 @@ function stampHtml(s, maxH){
 }
 
 /* ---------- live data: newest snapshot from the data branch, baked files stay as the fallback ---------- */
+var LIVE_WORKER = "https://nightwave-live.emanoera2-3b7.workers.dev/live.json";
 var LIVE_API = "https://api.github.com/repos/nightwave-chat/nightwave-live/contents/live.json?ref=data";
 var LIVE_RAW = "https://raw.githubusercontent.com/nightwave-chat/nightwave-live/data/live.json";
 var liveInfo = { src: "baked", gen: "", err: "" };
@@ -121,9 +122,15 @@ function liveFoot(){
     : 'النسخة المحفوظة هي المعروضة دلوقتي، والتحديث هيرجع لوحده.';
 }
 function loadLive(){
-  liveGet(LIVE_API, { Accept: "application/vnd.github.raw" })
-    .then(function(d){ liveInfo.src = "GitHub API"; return d; })
-    .catch(function(e1){ return liveGet(LIVE_RAW + "?t=" + Date.now()).then(function(d){ liveInfo.src = "raw.githubusercontent (كاش ٥ دقايق)"; return d; }); })
+  liveGet(LIVE_WORKER + "?t=" + Date.now())
+    .then(function(d){ if(!d || !d.gen) throw new Error("no gen"); liveInfo.src = "Worker"; return d; })
+    .catch(function(){
+      return liveGet(LIVE_API, { Accept: "application/vnd.github.raw" })
+        .then(function(d){ liveInfo.src = "GitHub API"; return d; });
+    })
+    .catch(function(){
+      return liveGet(LIVE_RAW + "?t=" + Date.now()).then(function(d){ liveInfo.src = "raw.githubusercontent (كاش ٥ دقايق)"; return d; });
+    })
     .then(function(d){ liveInfo.gen = d.gen || ""; liveInfo.err = ""; liveApply(d); liveFoot(); })
     .catch(function(e){ liveInfo.err = String(e && e.message || e); liveInfo.gen = ""; liveInfo.src = "baked"; liveFoot(); });
 }
