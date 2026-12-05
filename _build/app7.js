@@ -23,8 +23,8 @@ function buildSrcBar(){
 
 /* ---------- refresh ---------- */
 var lastUpdate=0;
-function agoWord(s){return s<60?s+" sec":(s<3600?Math.floor(s/60)+" min":Math.floor(s/3600)+" h")}
-function tickAgo(){var e=document.getElementById("lastup");if(!e)return;if(!lastUpdate){e.textContent="-";return}e.textContent="last update "+agoWord(Math.max(0,Math.floor((Date.now()-lastUpdate)/1000)))}
+function agoWord(s){return s<60?"من "+toAr(s)+" ثانية":(s<3600?"من "+toAr(Math.floor(s/60))+" دقيقة":"من "+toAr(Math.floor(s/3600))+" ساعة")}
+function tickAgo(){var e=document.getElementById("lastup");if(!e)return;if(!lastUpdate){e.textContent="-";return}e.textContent=agoWord(Math.max(0,Math.floor((Date.now()-lastUpdate)/1000)))}
 function refresh(){
   Promise.all(FEEDS.map(loadFeed)).then(function(){
     var keys=Object.keys(items);

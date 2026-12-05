@@ -547,13 +547,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052302"></script>
-<script src="secnews.js?v=202612052302"></script>
-<script src="pagannews.js?v=202612052302"></script>
-<script src="haltaalam.js?v=202612052302"></script>
-<script src="trends.js?v=202612052302"></script>
-<script src="keywords.js?v=202612052302"></script>
-<script src="adab.js?v=202612052302"></script>
+<script src="events.js?v=202612052304"></script>
+<script src="secnews.js?v=202612052304"></script>
+<script src="pagannews.js?v=202612052304"></script>
+<script src="haltaalam.js?v=202612052304"></script>
+<script src="trends.js?v=202612052304"></script>
+<script src="keywords.js?v=202612052304"></script>
+<script src="adab.js?v=202612052304"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1134,8 +1134,8 @@ function buildSrcBar(){
 
 /* ---------- refresh ---------- */
 var lastUpdate=0;
-function agoWord(s){return s<60?s+" sec":(s<3600?Math.floor(s/60)+" min":Math.floor(s/3600)+" h")}
-function tickAgo(){var e=document.getElementById("lastup");if(!e)return;if(!lastUpdate){e.textContent="-";return}e.textContent="last update "+agoWord(Math.max(0,Math.floor((Date.now()-lastUpdate)/1000)))}
+function agoWord(s){return s<60?"من "+toAr(s)+" ثانية":(s<3600?"من "+toAr(Math.floor(s/60))+" دقيقة":"من "+toAr(Math.floor(s/3600))+" ساعة")}
+function tickAgo(){var e=document.getElementById("lastup");if(!e)return;if(!lastUpdate){e.textContent="-";return}e.textContent=agoWord(Math.max(0,Math.floor((Date.now()-lastUpdate)/1000)))}
 function refresh(){
   Promise.all(FEEDS.map(loadFeed)).then(function(){
     var keys=Object.keys(items);
