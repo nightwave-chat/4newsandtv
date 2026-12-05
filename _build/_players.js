@@ -28,7 +28,15 @@ var TVX=[
  {n:"الحياة", direct:"https://cdn3.wowza.com/5/OE5HREpIcEkySlNT/alhayat-live/ngrp:livestream_all/playlist.m3u8", page:"https://alhayat.tv/"},
  {n:"سريويو سات", direct:"https://stream-hls.castr.net/66c326077b2f5e54001a1b38/live_e7ebb6206aa411efb410076c4d9f632e/index.m3u8", page:"https://suryoyosat.com/live"},
  {n:"الفادي", direct:"https://m3.livecdn.io/alfadytv.tv/alfadytv.smil/playlist.m3u8", page:"https://alfadytv.tv/"},
- {n:"CYC · الشباب القبطي", direct:"https://nightwave-live.emanoera2-3b7.workers.dev/hls?u=http%3A%2F%2Fmedia3.smc-host.com%3A1935%2Fcycnow.com%2Fsmil%3Acyc.smil%2Fplaylist.m3u8", page:"https://cycnow.com/"}
+ {n:"CYC · الشباب القبطي", direct:"https://nightwave-live.emanoera2-3b7.workers.dev/hls?u=http%3A%2F%2Fmedia3.smc-host.com%3A1935%2Fcycnow.com%2Fsmil%3Acyc.smil%2Fplaylist.m3u8", page:"https://cycnow.com/"},
+ {n:"الكرمة", direct:"https://m1.livecdn.io/alkarmatv.com/alkarmaME1.smil/playlist.m3u8", page:"https://en.alkarmatv.com/live?ch=me"},
+ {n:"الكرمة تلمذة", direct:"https://m1.livecdn.io/alkarmatv.com/alkarmaME2.smil/playlist.m3u8", page:"https://en.alkarmatv.com/live?ch=tl"},
+ {n:"الكرمة أمريكا الشمالية", direct:"https://m1.livecdn.io/alkarmatv.com/alkarmaNA1.smil/playlist.m3u8", page:"https://en.alkarmatv.com/live?ch=na"},
+ {n:"الكرمة عيلة", direct:"https://m1.livecdn.io/alkarmatv.com/alkarmaNA2.smil/playlist.m3u8", page:"https://en.alkarmatv.com/live?ch=fm"},
+ {n:"الكرمة أستراليا", direct:"https://m1.livecdn.io/alkarmatv.com/alkarmaAU.smil/playlist.m3u8", page:"https://en.alkarmatv.com/live?ch=au"},
+ {n:"الكرمة جيل جديد", direct:"https://m1.livecdn.io/alkarmatv.com/alkarmaUS.smil/playlist.m3u8", page:"https://en.alkarmatv.com/live?ch=ng"},
+ {n:"الكرمة All Nations", direct:"https://m1.livecdn.io/alkarmatv.com/alkallnations.smil/playlist.m3u8", page:"https://en.alkarmatv.com/live?ch=an"},
+ {n:"الكرمة تسبيح", direct:"https://m1.livecdn.io/alkarmatv.com/alkarmaPA.smil/playlist.m3u8", page:"https://en.alkarmatv.com/live?ch=pw"}
 ];
 var TVALL=TV.concat(TVX), TVX_START=TV.length;
 
