@@ -128,15 +128,16 @@ window.openIaItem = function (id) {
       var dl = function (f) { return "https://archive.org/download/" + encodeURIComponent(id) + "/" + f.name.split("/").map(encodeURIComponent).join("/"); };
       var shown = files.slice(0, 40);
       var rows = shown.map(function (f) {
-        return '<div class="iaf"><a href="' + dl(f) + '" target="_blank" rel="noopener noreferrer" download>⤓ تحميل</a>'
+        return '<div class="iaf">'
           + '<span class="iafn" dir="ltr">' + iaEsc(f.name) + '</span>'
-          + '<span class="iafm">' + iaEsc(f.format || "") + (f.size ? " · " + iaSize(f.size) : "") + '</span></div>';
+          + '<span class="iafm">' + iaEsc(f.format || "") + (f.size ? " · " + iaSize(f.size) : "") + '</span>'
+          + '<a href="' + dl(f) + '" target="_blank" rel="noopener noreferrer">⤓ تحميل</a></div>';
       }).join("");
       pv.innerHTML = '<div class="pvh"><span>📦 ' + iaEsc(m.title || id) + '</span><button id="pvx" aria-label="close">✕</button></div><div class="pvb">'
         + '<div class="pvt" dir="auto">' + iaEsc(m.title || id) + '</div>'
         + (m.creator ? '<div class="pvm">✍️ ' + iaEsc(String(m.creator)) + '</div>' : '')
         + '<div class="pvm">🏷️ ' + iaEsc(iaTypeAr(m.mediatype)) + (m.date ? ' · ' + iaEsc(String(m.date).slice(0, 10)) : '') + (m.licenseurl ? ' · رخصة مذكورة' : '') + '</div>'
-        + (m.description ? '<div class="pvd" dir="auto">' + iaEsc(String(m.description).replace(/<[^>]+>/g, " ").slice(0, 500)) + '</div>' : '')
+        + (m.description ? '<div class="pvd" dir="auto">' + iaEsc(String(m.description).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 280)) + '</div>' : '')
         + '<div class="iah">الملفات القابلة للتحميل (' + files.length + ')' + (files.length > shown.length ? ' — أول ' + shown.length : '') + '</div>'
         + (rows || '<div class="status">' + (locked ? "ملفات العنصر ده محمية على archive.org، بتتقرا هناك بس ومش بتتحمّل من بره. تقدر تفتحه من اللينك اللي تحت." : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
         + ((locked && rows) ? '<div class="pvm">🔒 ' + locked + ' ملف محمي في العنصر ده مش بيظهر هنا.</div>' : '')
