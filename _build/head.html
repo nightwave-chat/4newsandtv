@@ -330,6 +330,32 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 #t-top .ccl{display:flex;gap:5px;align-items:baseline;font-size:10px;color:var(--dim);line-height:1.45;margin-bottom:2px}
 #t-top .ccl span{flex:0 0 8px;color:var(--dim2);font-size:8.5px}
 #t-top .ccl bdi{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aab6c9}
+#t-ia{direction:rtl;text-align:right}
+#t-ia .iahead{font-size:10.5px;color:var(--cy);padding:10px 10px 6px;display:flex;justify-content:space-between;gap:8px}
+#t-ia .iahead span{color:var(--dim2);font-size:9px;direction:ltr}
+#t-ia .iabar{display:flex;gap:6px;padding:0 10px 6px}
+#t-ia .iabar input{flex:1 1 auto;min-width:0;background:#0b1220;border:1px solid var(--line);border-radius:3px;height:30px;padding:0 9px;color:var(--txt);font:11.5px inherit}
+#t-ia .iabar button{flex:0 0 auto;background:#132033;border:1px solid var(--cy);color:var(--cy);font:600 11px/1 inherit;padding:0 14px;border-radius:3px;cursor:pointer}
+#t-ia .iatypes,#t-ia .iasort{display:flex;gap:5px;padding:0 10px 6px;overflow-x:auto;scrollbar-width:none}
+#t-ia .iasort{align-items:center;color:var(--dim2);font-size:9px}
+#t-ia .iatypes button,#t-ia .iasort button{flex:0 0 auto;background:#0b1220;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:10.5px;padding:4px 9px;border-radius:2px;cursor:pointer}
+#t-ia .iatypes button.on,#t-ia .iasort button.on{border-color:var(--cy);color:var(--cy);background:#132033}
+#t-ia .iacount{font-size:9px;color:var(--dim2);padding:2px 10px 6px}
+#t-ia .iagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--line)}
+#t-ia .iac{background:var(--pan);cursor:pointer;display:flex;flex-direction:column;overflow:hidden}
+#t-ia .iac:hover{background:#0d1523}
+#t-ia .iac img{width:100%;height:108px;object-fit:cover;background:#0b1220;display:block}
+#t-ia .iacb{padding:7px 8px}
+#t-ia .iatt{font-size:11px;color:var(--txt);line-height:1.35;max-height:3.6em;overflow:hidden}
+#t-ia .iam{font-size:9px;color:var(--dim2);margin-top:3px;line-height:1.4}
+#t-ia .iapages{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;font-size:10px;color:var(--dim)}
+#t-ia .iapages button{background:#0b1220;border:1px solid var(--line);color:var(--cy);font:inherit;font-size:10px;padding:5px 12px;border-radius:2px;cursor:pointer}
+#t-ia .iapages button:disabled{color:var(--dim2);border-color:#131a26;cursor:default}
+#t-ia .iah{font-size:10px;color:var(--cy);padding:12px 0 6px}
+#t-ia .iaf{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid #101827;font-size:11px}
+#t-ia .iaf a{color:var(--cy);text-decoration:none;font-size:13px;flex:0 0 auto}
+#t-ia .iafn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left;color:#c3cee0}
+#t-ia .iafm{flex:0 0 auto;color:var(--dim2);font-size:9px;white-space:nowrap;direction:ltr}
 </style>
 </head>
 <body>
@@ -354,6 +380,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <button data-t="jer">JERUSALEM</button>
   <button data-t="sit">SITUATION</button>
   <button data-t="top">بالبلد</button>
+  <button data-t="ia">أرشيف</button>
 </nav>
 <main>
   <section id="t-mon" class="on">
