@@ -351,6 +351,11 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 #t-ia .iapages{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;font-size:10px;color:var(--dim)}
 #t-ia .iapages button{background:#0b1220;border:1px solid var(--line);color:var(--cy);font:inherit;font-size:10px;padding:5px 12px;border-radius:2px;cursor:pointer}
 #t-ia .iapages button:disabled{color:var(--dim2);border-color:#131a26;cursor:default}
+#pv .iaplay{margin:10px 0 12px}
+#pv .iaplay video,#pv .iaplay img{width:100%;max-height:64vh;display:block;border-radius:8px;background:#000}
+#pv .iaplay audio{width:100%}
+#pv .iaplay iframe{width:100%;height:60vh;border:1px solid #1b2a44;border-radius:8px;background:#fff}
+#pv .iaend,#t-ia .iaend{font-size:10px;color:var(--dim2);padding:10px 0 4px}
 #t-ia .iah,#pv .iah{font-size:10px;color:var(--cy);padding:12px 0 6px}
 #t-ia .iaf,#pv .iaf{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #101827;font-size:11px}
 #t-ia .iafn,#pv .iafn{flex:1 1 100%;min-width:0;overflow-wrap:anywhere;direction:ltr;text-align:left;color:#c3cee0;font-size:11px;line-height:1.35}
@@ -489,13 +494,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052145"></script>
-<script src="secnews.js?v=202612052145"></script>
-<script src="pagannews.js?v=202612052145"></script>
-<script src="haltaalam.js?v=202612052145"></script>
-<script src="trends.js?v=202612052145"></script>
-<script src="keywords.js?v=202612052145"></script>
-<script src="adab.js?v=202612052145"></script>
+<script src="events.js?v=202612052156"></script>
+<script src="secnews.js?v=202612052156"></script>
+<script src="pagannews.js?v=202612052156"></script>
+<script src="haltaalam.js?v=202612052156"></script>
+<script src="trends.js?v=202612052156"></script>
+<script src="keywords.js?v=202612052156"></script>
+<script src="adab.js?v=202612052156"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -2246,8 +2251,10 @@ function renderTop(){
 /* ---------- ARCHIVE tab: search archive.org through its own public endpoints ---------- */
 var IA_TYPES = [["", "الكل"], ["texts", "نصوص"], ["movies", "أفلام"], ["audio", "صوتيات"], ["image", "صور"], ["software", "برمجيات"]];
 var iaQ = "", iaType = "", iaSort = "relevance", iaPage = 1, iaRows = 24, iaBusy = false;
-var iaState = { q: "", docs: [], found: 0, err: "", at: "" };
+var iaState = { q: "", docs: [], found: 0, err: "", at: "", page: 1, more: false };
 var iaCache = {};
+var IA_MAX = 10000;
+var IA_DL = "https://nightwave-live.emanoera2-3b7.workers.dev/dl?u=";
 
 function iaEsc(s) { return esc(String(s == null ? "" : s)); }
 function iaSize(n) {
@@ -2272,15 +2279,20 @@ function iaSearchUrl(q, type, sort, page, rows) {
   if (sort === "newest") p.append("sort[]", "date desc");
   return "https://archive.org/advancedsearch.php?" + p.toString();
 }
-function iaRun(page) {
+function iaRun(page, append) {
   var q = (document.getElementById("iaq") || {}).value;
   if (q != null) iaQ = q;
   iaQ = String(iaQ || "").trim();
-  if (!iaQ) { iaState = { q: "", docs: [], found: 0, err: "", at: "" }; renderIa(); return; }
+  if (!iaQ) { iaState = { q: "", docs: [], found: 0, err: "", at: "", page: 1, more: false }; renderIa(); return; }
+  if (iaBusy) return;
   iaPage = page || 1;
+  var keep = (append && iaState.q === iaQ) ? iaState.docs : [];
+  if (!append) { iaCache = {}; }
   var key = iaQ + "|" + iaType + "|" + iaSort + "|" + iaPage;
-  if (iaCache[key]) { iaState = iaCache[key]; iaState.cached = true; renderIa(); return; }
-  iaBusy = true; iaState = { q: iaQ, docs: iaState.docs, found: iaState.found, err: "", at: iaState.at, loading: true, slow: false };
+  if (iaCache[key] && !append) { iaState = iaCache[key]; iaState.cached = true; renderIa(); return; }
+  iaBusy = true;
+  iaState = { q: iaQ, docs: keep, found: iaState.q === iaQ ? iaState.found : 0, err: "", at: iaState.at,
+    page: iaPage, loading: true, slow: false, appending: !!append && keep.length > 0, more: iaState.more };
   renderIa();
   var slowTimer = setTimeout(function () {
     if (iaBusy && iaState.loading) { iaState.slow = true; renderIa(); }
@@ -2289,14 +2301,27 @@ function iaRun(page) {
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (d) {
       var resp = (d && d.response) || {};
-      iaState = { q: iaQ, docs: resp.docs || [], found: resp.numFound || 0, err: "", at: new Date().toISOString(), page: iaPage };
-      iaCache[key] = iaState;
+      var got = resp.docs || [];
+      var seen = {}, docs = [];
+      keep.concat(got).forEach(function (x) {
+        var id = x && x.identifier; if (!id || seen[id]) return; seen[id] = 1; docs.push(x);
+      });
+      var found = Number(resp.numFound || docs.length);
+      iaState = { q: iaQ, docs: docs, found: found, err: "", at: new Date().toISOString(),
+        page: iaPage, more: docs.length < Math.min(found, IA_MAX) && got.length > 0, loading: false };
+      if (!append) iaCache[key] = iaState;
       clearTimeout(slowTimer); iaBusy = false; renderIa();
     })
     .catch(function (e) {
-      iaState = { q: iaQ, docs: [], found: 0, err: String(e && e.message || e), at: "" };
-      clearTimeout(slowTimer); iaBusy = false; renderIa();
+      clearTimeout(slowTimer); iaBusy = false;
+      if (keep.length) { iaState.loading = false; iaState.more = false; iaState.err2 = String(e && e.message || e); renderIa(); return; }
+      iaState = { q: iaQ, docs: [], found: 0, err: String(e && e.message || e), at: "", page: 1, more: false };
+      renderIa();
     });
+}
+function iaNearBottom() {
+  var d = document.documentElement;
+  return (window.innerHeight + window.scrollY) > (d.scrollHeight - 700);
 }
 function iaCard(d, i) {
   var id = d.identifier || "";
@@ -2326,12 +2351,15 @@ function renderIa() {
   else if (iaState.err) h += '<div class="status">البحث ما اشتغلش (' + iaEsc(iaState.err) + '). جرّب تاني بعد شوية.</div>';
   else if (!iaState.docs.length) h += '<div class="status">' + (iaState.q ? "مفيش نتايج للبحث ده" + (iaType ? " في «" + iaEsc((IA_TYPES.filter(function (t) { return t[0] === iaType; })[0] || [, "الفئة"])[1]) + "»" : "") + ". جرّب كلمة أوسع أو شيل الفلتر." : "اكتب كلمة فوق وابدأ البحث.") + '</div>';
   else {
-    h += '<div class="iacount">' + iaState.found.toLocaleString("en-US") + ' نتيجة · صفحة ' + (iaState.page || 1) + (iaState.cached ? " · نسخة محفوظة في الصفحة" : "") + '</div>';
+    h += '<div class="iacount">' + iaState.found.toLocaleString("en-US") + ' نتيجة' + (iaState.cached ? " · نسخة محفوظة في الصفحة" : "") + '</div>';
     h += '<div class="iagrid">' + iaState.docs.map(iaCard).join("") + '</div>';
-    var pages = Math.min(50, Math.ceil(iaState.found / iaRows));
-    h += '<div class="iapages"><button id="iaprev"' + ((iaState.page || 1) <= 1 ? " disabled" : "") + '>السابق</button>'
-      + '<span>' + (iaState.page || 1) + ' / ' + pages + '</span>'
-      + '<button id="ianext"' + ((iaState.page || 1) >= pages ? " disabled" : "") + '>التالي</button></div>';
+    var shownN = iaState.docs.length, cap = Math.min(iaState.found, IA_MAX);
+    h += '<div class="iaend">' + shownN.toLocaleString("en-US") + ' من ' + iaState.found.toLocaleString("en-US") + ' نتيجة'
+      + (iaState.found > cap ? ' — أرشيف الإنترنت بيسلّم أول ' + IA_MAX.toLocaleString("en-US") + ' نتيجة بس' : '') + '</div>';
+    if (iaState.loading) h += '<div class="status">بيجيب الدفعة الجديدة…</div>';
+    else if (iaState.err2) h += '<div class="status">الدفعة الجديدة ما جاتش (' + iaEsc(iaState.err2) + '). كمّل نزول أو جرّب تاني.</div>';
+    else if (!iaState.more && shownN < iaState.found) h += '<div class="status">وصلنا لآخر اللي archive.org بيرجّعه للبحث ده.</div>';
+    else if (iaState.more) h += '<div class="iaend">كمّل نزول وهات الدفعة اللي بعدها.</div>';
   }
   h += '<div class="tn">البحث والقوائم من واجهات archive.org العامة (advancedsearch و metadata). الروابط بتودّي على اللي الأرشيف نفسه بيقدّمه، والصفحة مش بتنزّل حاجة من عندها. بنبعت بحث واحد لكل ضغطة، مش استعلامات متكررة.</div>';
   box.innerHTML = h;
@@ -2340,8 +2368,15 @@ function renderIa() {
   var go = document.getElementById("iago"); if (go) go.onclick = function () { iaRun(1); };
   var inp = document.getElementById("iaq");
   if (inp) inp.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); iaRun(1); } };
-  var pv = document.getElementById("iaprev"); if (pv) pv.onclick = function () { if ((iaState.page || 1) > 1) iaRun(iaState.page - 1); };
-  var nx = document.getElementById("ianext"); if (nx) nx.onclick = function () { iaRun((iaState.page || 1) + 1); };
+  if (!window.__iaScroll) {
+    window.__iaScroll = true;
+    window.addEventListener("scroll", function () {
+      if (iaBusy || !iaState.more || iaState.q !== iaQ) return;
+      var box = document.getElementById("ia");
+      if (!box || !box.offsetParent) return;
+      if (iaNearBottom()) iaRun((iaState.page || 1) + 1, true);
+    }, { passive: true });
+  }
   $$("#ia .iac").forEach(function (c) { c.onclick = function () { openIaItem(c.dataset.id); }; });
 }
 window.openIaItem = function (id) {
@@ -2371,23 +2406,34 @@ window.openIaItem = function (id) {
         return ga - gb;
       });
       var dl = function (f) { return "https://archive.org/download/" + encodeURIComponent(id) + "/" + f.name.split("/").map(encodeURIComponent).join("/"); };
+      var pick = function (re) { for (var i = 0; i < files.length; i++) { if (re.test(String(files[i].format || "") + " " + files[i].name)) return files[i]; } return null; };
+      var fv = pick(/mp4|webm|ogv|matroska|mpeg4|h\.264/i);
+      var fa = fv ? null : pick(/mp3|ogg vorbis|flac|mpeg-4 audio|wave|wav|aac/i);
+      var fp = (fv || fa) ? null : pick(/pdf/i);
+      var fi = (fv || fa || fp) ? null : pick(/jpeg|png|gif|image/i);
+      var play = "";
+      if (fv) play = '<div class="iaplay"><video controls playsinline preload="metadata" src="' + dl(fv) + '"></video></div>';
+      else if (fa) play = '<div class="iaplay"><audio controls preload="metadata" src="' + dl(fa) + '"></audio></div>';
+      else if (fp) play = '<div class="iaplay"><iframe src="' + dl(fp) + '" title="PDF" loading="lazy"></iframe></div>';
+      else if (fi) play = '<div class="iaplay"><img src="' + dl(fi) + '" alt=""></div>';
       var shown = files.slice(0, 40);
       var rows = shown.map(function (f) {
         return '<div class="iaf">'
           + '<span class="iafn" dir="ltr">' + iaEsc(f.name) + '</span>'
           + '<span class="iafm">' + iaEsc(f.format || "") + (f.size ? " · " + iaSize(f.size) : "") + '</span>'
-          + '<a href="' + dl(f) + '" target="_blank" rel="noopener noreferrer">⤓ تحميل</a></div>';
+          + '<a href="' + IA_DL + encodeURIComponent(dl(f)) + '">⤓ تحميل</a></div>';
       }).join("");
       pv.innerHTML = '<div class="pvh"><span>📦 ' + iaEsc(m.title || id) + '</span><button id="pvx" aria-label="close">✕</button></div><div class="pvb">'
         + '<div class="pvt" dir="auto">' + iaEsc(m.title || id) + '</div>'
         + (m.creator ? '<div class="pvm">✍️ ' + iaEsc(String(m.creator)) + '</div>' : '')
         + '<div class="pvm">🏷️ ' + iaEsc(iaTypeAr(m.mediatype)) + (m.date ? ' · ' + iaEsc(String(m.date).slice(0, 10)) : '') + (m.licenseurl ? ' · رخصة مذكورة' : '') + '</div>'
         + (m.description ? '<div class="pvd" dir="auto">' + iaEsc(String(m.description).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 280)) + '</div>' : '')
+        + play
         + '<div class="iah">الملفات القابلة للتحميل (' + files.length + ')' + (files.length > shown.length ? ' — أول ' + shown.length : '') + '</div>'
         + (rows || '<div class="status">' + (locked ? "ملفات العنصر ده محمية على archive.org، بتتقرا هناك بس ومش بتتحمّل من بره. تقدر تفتحه من اللينك اللي تحت." : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
         + ((locked && rows) ? '<div class="pvm">🔒 ' + locked + ' ملف محمي في العنصر ده مش بيظهر هنا.</div>' : '')
         + ((!rows && locked) ? '<div class="pvn"><a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer">افتح العنصر على archive.org</a></div>' : '')
-        + '<div class="pvn">التحميل من archive.org نفسه. الصفحة بتعرض اللي الأرشيف بيعرضه وبس، ومفيش تنزيل جماعي.</div></div>';
+        + '<div class="pvn">التشغيل والتحميل بيعدّوا من Worker خاص بالموقع على نفس ملفات archive.org، فالصفحة ما بتسيبكش. الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div></div>';
       document.getElementById("pvx").onclick = closePreview;
     })
     .catch(function (e) {

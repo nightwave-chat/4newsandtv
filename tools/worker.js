@@ -258,11 +258,48 @@ async function refresh(env, how) {
   return { gen: s.gen, task: name, ok: !err, detail: detail || err, started };
 }
 
+
+/* ---------- archive.org download proxy ----------
+ * GET /dl?u=<archive.org file url>
+ * Streams the file back with Content-Disposition: attachment so the browser saves it
+ * without leaving the page. Only archive.org hosts are allowed, and upstream 401/403
+ * (lending-library items) is passed through as 403, never worked around.
+ */
+const DL_ALLOW = /^https:\/\/([a-z0-9-]+\.)*archive\.org\//i;
+
+async function proxyDownload(target) {
+  if (!DL_ALLOW.test(target)) return new Response('not an archive.org url', { status: 400, headers: CORS });
+  let r;
+  try {
+    r = await fetch(target, { headers: { 'User-Agent': UA, Accept: '*/*' }, redirect: 'follow' });
+  } catch (e) {
+    return new Response('upstream failed', { status: 502, headers: CORS });
+  }
+  if (!r.ok) {
+    const code = (r.status === 401 || r.status === 403) ? 403 : 502;
+    return new Response(code === 403 ? 'file is restricted on archive.org' : 'archive returned ' + r.status, { status: code, headers: CORS });
+  }
+  let name = 'download';
+  try { name = decodeURIComponent(new URL(r.url).pathname.split('/').filter(Boolean).pop() || 'download'); } catch (e) {}
+  const h = new Headers(CORS);
+  h.set('Content-Type', r.headers.get('Content-Type') || 'application/octet-stream');
+  const len = r.headers.get('Content-Length');
+  if (len) h.set('Content-Length', len);
+  h.set('Content-Disposition', 'attachment; filename="' + name.replace(/["\\\r\n]/g, '_') + '"');
+  h.set('Cache-Control', 'public, max-age=3600');
+  return new Response(r.body, { status: 200, headers: h });
+}
+
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(refresh(env, 'cron')); },
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (url.pathname === '/dl') {
+      const u = url.searchParams.get('u') || '';
+      if (!u) return new Response('missing u', { status: 400, headers: CORS });
+      return proxyDownload(u);
+    }
     if (url.pathname === '/refresh') {
       const r = await refresh(env, 'http');
       return new Response(JSON.stringify(r), { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
