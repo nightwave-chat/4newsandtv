@@ -43,7 +43,7 @@ jobs:
               "https://api.github.com/repos/${{ github.repository }}/contents/live.json?ref=data" -o /tmp/last_live.json || true
             rm -f /tmp/live.json
             python3 tools/refresh_live.py || true
-            git add secnews.js trends.js haltaalam.js pagannews.js status.json
+            git add secnews.js trends.js haltaalam.js pagannews.js keywords.js sites.js status.json
             git diff --cached --quiet || (git commit -qm "refresh" && git pull --rebase -q && git push -q) || true
             if [ -s /tmp/live.json ]; then
             rm -rf /tmp/pub && mkdir /tmp/pub && cp /tmp/live.json /tmp/pub/live.json

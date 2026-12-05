@@ -26,5 +26,125 @@
  "https://druidnetwork.org/feed/": {
   "state": "ok",
   "since": "2026-12-05 17:33 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=SA": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=AE": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=KW": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=QA": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=JO": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=LB": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=IQ": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=PS": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=SY": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=MA": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=DZ": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=TN": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=LY": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=TR": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=IL": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=US": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=GB": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=IN": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=DE": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=FR": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=BR": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=RU": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=JP": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=ID": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=NG": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=ES": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=IT": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=KR": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "https://trends.google.com/trending/rss?geo=MX": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
+ },
+ "crux-top-lists": {
+  "state": "ok",
+  "since": "2026-12-05 19:00 UTC"
  }
 }

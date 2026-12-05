@@ -96,7 +96,8 @@ function liveGet(url, headers){
 }
 function liveApply(d){
   var map = { "secnews.js": ["SECSTAMP", renderSec], "trends.js": ["TRENDSTAMP", renderTrends],
-              "haltaalam.js": ["HALTSTAMP", renderHalt], "pagannews.js": ["PAGANSTAMP", renderPagan] };
+              "haltaalam.js": ["HALTSTAMP", renderHalt], "pagannews.js": ["PAGANSTAMP", renderPagan],
+              "keywords.js": ["KWSTAMP", renderTop] };
   var n = 0;
   Object.keys(d.files || {}).forEach(function(f){
     var m = map[f]; if(!m) return;
