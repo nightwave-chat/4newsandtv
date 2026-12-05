@@ -556,13 +556,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052335"></script>
-<script src="secnews.js?v=202612052335"></script>
-<script src="pagannews.js?v=202612052335"></script>
-<script src="haltaalam.js?v=202612052335"></script>
-<script src="trends.js?v=202612052335"></script>
-<script src="keywords.js?v=202612052335"></script>
-<script src="adab.js?v=202612052335"></script>
+<script src="events.js?v=202612052336"></script>
+<script src="secnews.js?v=202612052336"></script>
+<script src="pagannews.js?v=202612052336"></script>
+<script src="haltaalam.js?v=202612052336"></script>
+<script src="trends.js?v=202612052336"></script>
+<script src="keywords.js?v=202612052336"></script>
+<script src="adab.js?v=202612052336"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -3023,9 +3023,11 @@ window.nwRefreshTab = function () {
   if (cur === "top") {
     try {
       window.SITES = undefined; window.KWSTAMP = "";
-      var k = document.createElement("script"); k.src = "keywords.js?t=" + Date.now();
-      k.onload = function () { try { renderTop(); } catch (e) {} };
-      document.head.appendChild(k);
+      fetch("keywords.js?t=" + Date.now()).then(function (r) { return r.text(); }).then(function (txt) {
+        var sm = /var \w*STAMP="([^"]+)"/.exec(txt);
+        var cur = (typeof KWSTAMP !== "undefined") ? KWSTAMP : "";
+        if (sm && sm[1] >= cur) { (0, eval)(txt); try { renderTop(); } catch (e) {} }
+      }).catch(function () {});
       if (typeof topLoadSites === "function") { topSitesBusy = false; topLoadSites(function () { try { renderTop(); } catch (e) {} }); }
     } catch (e) {}
   }
