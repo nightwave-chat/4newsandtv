@@ -372,22 +372,6 @@ export default {
     }
     if (url.pathname === '/reddit') return proxyReddit(url);
     if (url.pathname === '/feed') return proxyFeed(url);
-    if (url.pathname === '/rtest') {
-      const out = {};
-      try {
-        const t = await fetch('https://www.reddit.com/api/v1/access_token', {
-          method: 'POST',
-          headers: { 'Authorization': 'Basic ' + btoa('dummyid:'), 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'nightwave-monitor/1.0' },
-          body: 'grant_type=authorization_code&code=x&redirect_uri=https://example.com/cb'
-        });
-        out.token_endpoint = t.status;
-      } catch (e) { out.token_endpoint = 'ERR ' + String(e && e.message || e); }
-      try {
-        const m = await fetch('https://oauth.reddit.com/api/v1/me', { headers: { 'Authorization': 'bearer dummy', 'User-Agent': 'nightwave-monitor/1.0' } });
-        out.oauth_me = m.status;
-      } catch (e) { out.oauth_me = 'ERR ' + String(e && e.message || e); }
-      return new Response(JSON.stringify(out), { headers: { ...CORS, 'Content-Type': 'application/json' } });
-    }
     if (url.pathname === '/refresh') {
       const r = await refresh(env, 'http');
       return new Response(JSON.stringify(r), { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
