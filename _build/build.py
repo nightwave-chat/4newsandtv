@@ -16,7 +16,7 @@ app13 = open('app13.js', encoding='utf-8').read()
 app14 = open('app14.js', encoding='utf-8').read()
 app15 = open('astro.js', encoding='utf-8').read() + open('app15.js', encoding='utf-8').read()
 app16 = open('app16.js', encoding='utf-8').read()
-app17 = open('app17.js', encoding='utf-8').read() + open('app18.js', encoding='utf-8').read()
+app17 = open('app17.js', encoding='utf-8').read() + open('app18.js', encoding='utf-8').read() + open('app19.js', encoding='utf-8').read()
 js8 = open('app8.js', encoding='utf-8').read()
 out = head + svg + t1 + tv + t2 + js + players + app9 + app10 + app11 + app12 + app13 + app14 + app15 + app16 + app17 + js8 + '</script>\n</body>\n</html>\n'
 open('../index.html', 'w', encoding='utf-8').write(out)
