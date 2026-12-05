@@ -245,7 +245,8 @@ async function runTask(name, s, env) {
 async function refresh(env, how) {
   const s = await loadState(env);
   const turn = (s.turn || 0) + 1;
-  const name = PLAN[turn % PLAN.length];
+  const failedNow = (s.health.failed || []).filter(n => (s.health.consec[n] || 0) <= 2 && PLAN.indexOf(n) >= 0);
+  const name = failedNow.length ? failedNow[0] : PLAN[turn % PLAN.length];
   const started = stamp();
   let detail = '', err = '';
   try { detail = await runTask(name, s, env); }
