@@ -14,7 +14,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: refresh-loop
+  group: refresh-loop-v2
   cancel-in-progress: false
 jobs:
   loop:
@@ -22,12 +22,20 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+      - name: stop older loop runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          me=${{ github.run_id }}
+          gh run list --repo "${{ github.repository }}" --workflow refresh-loop.yml --status in_progress --json databaseId --jq '.[].databaseId' | while read id; do
+            if [ -n "$id" ] && [ "$id" -lt "$me" ]; then gh run cancel "$id" --repo "${{ github.repository }}" || true; fi
+          done
       - name: loop
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "nightwave-chat"
-          git config user.email "emanoera2@proton.me"
+          git config --global user.name "nightwave-chat"
+          git config --global user.email "emanoera2@proton.me"
           end=$(( $(date +%s) + 330*60 ))
           while [ $(date +%s) -lt $end ]; do
             start=$(date +%s)
