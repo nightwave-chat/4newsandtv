@@ -478,6 +478,59 @@ async function proxyFile(u, req, name0) {
   return new Response(r.body, { status: r.status === 206 ? 206 : 200, headers: h });
 }
 
+
+/* ---------- HLS proxy ----------
+ * GET /hls?u=<manifest or segment>  Rewrites a channel's http-only HLS playlist so an
+ * https page can play it: playlists are rewritten in place, segments streamed through.
+ * Host allowlist keeps this from being an open proxy.
+ */
+const HLS_HOSTS = ['hqstream.net', 'media.smc-host.com', 'media3.smc-host.com', 'media1.smc-host.com', 'media2.smc-host.com'];
+
+function hlsAllowed(host) {
+  return HLS_HOSTS.some(h => host === h || host.endsWith('.' + h));
+}
+
+async function proxyHls(u, req) {
+  let t;
+  try { t = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: CORS }); }
+  if (!hlsAllowed(t.hostname)) return new Response('host not allowed', { status: 400, headers: CORS });
+  let r;
+  try { r = await fetch(t.toString(), { headers: { 'User-Agent': UA, Accept: '*/*' }, redirect: 'follow' }); }
+  catch (e) { return new Response('upstream failed', { status: 502, headers: CORS }); }
+  if (!r.ok) return new Response('upstream ' + r.status, { status: 502, headers: CORS });
+  const ct = String(r.headers.get('content-type') || '');
+  const isList = /mpegurl|m3u8|text\/plain/i.test(ct) || /\.m3u8(\?|$)/i.test(t.pathname + t.search);
+  const self = new URL(req.url).origin + '/hls?u=';
+  if (isList) {
+    const txt = await r.text();
+    const base = t;
+    const out = txt.split(/\r?\n/).map(line => {
+      const s = line.trim();
+      if (!s) return line;
+      if (s.charAt(0) === '#') {
+        return s.replace(/URI="([^"]+)"/g, (m0, p1) => {
+          let abs;
+          try { abs = new URL(p1, base).toString(); } catch (e) { return m0; }
+          return 'URI="' + self + encodeURIComponent(abs) + '"';
+        });
+      }
+      let abs;
+      try { abs = new URL(s, base).toString(); } catch (e) { return line; }
+      return self + encodeURIComponent(abs);
+    }).join('\n');
+    const h = new Headers(CORS);
+    h.set('Content-Type', 'application/vnd.apple.mpegurl');
+    h.set('Cache-Control', 'no-store');
+    return new Response(out, { status: 200, headers: h });
+  }
+  const h = new Headers(CORS);
+  if (ct) h.set('Content-Type', ct);
+  const len = r.headers.get('content-length');
+  if (len) h.set('Content-Length', len);
+  h.set('Cache-Control', 'no-store');
+  return new Response(r.body, { status: 200, headers: h });
+}
+
 export default {
   async scheduled(event, env, ctx) {
     console.log('cron-fire ' + (event && event.cron ? event.cron : '?'));
@@ -510,6 +563,11 @@ export default {
       return proxyMedia(u, req);
     }
     if (url.pathname === '/conv') return convert(req);
+    if (url.pathname === '/hls') {
+      const u = url.searchParams.get('u') || '';
+      if (!u) return new Response('missing u', { status: 400, headers: CORS });
+      return proxyHls(u, req);
+    }
     if (url.pathname === '/ytcheck') {
       let v = (url.searchParams.get('v') || url.searchParams.get('url') || '').trim();
       const mm = v.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/|\/v\/)([A-Za-z0-9_-]{11})/);

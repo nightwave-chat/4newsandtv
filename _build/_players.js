@@ -26,7 +26,9 @@ var TVX=[
  {n:"تيلي لوميار", direct:"https://live.kwikmotion.com/nour8satlive/livestream/playlist.m3u8", page:"https://telelumiere.com/"},
  {n:"نور القداس", direct:"https://live.kwikmotion.com/nour1satlive/livestream/playlist.m3u8", page:"https://noursat.tv/"},
  {n:"الحياة", direct:"https://cdn3.wowza.com/5/OE5HREpIcEkySlNT/alhayat-live/ngrp:livestream_all/playlist.m3u8", page:"https://alhayat.tv/"},
- {n:"سريويو سات", direct:"https://stream-hls.castr.net/66c326077b2f5e54001a1b38/live_e7ebb6206aa411efb410076c4d9f632e/index.m3u8", page:"https://suryoyosat.com/live"}
+ {n:"سريويو سات", direct:"https://stream-hls.castr.net/66c326077b2f5e54001a1b38/live_e7ebb6206aa411efb410076c4d9f632e/index.m3u8", page:"https://suryoyosat.com/live"},
+ {n:"الفادي", direct:"https://m3.livecdn.io/alfadytv.tv/alfadytv.smil/playlist.m3u8", page:"https://alfadytv.tv/"},
+ {n:"CYC · الشباب القبطي", direct:"https://nightwave-live.emanoera2-3b7.workers.dev/hls?u=http%3A%2F%2Fmedia3.smc-host.com%3A1935%2Fcycnow.com%2Fsmil%3Acyc.smil%2Fplaylist.m3u8", page:"https://cycnow.com/"}
 ];
 var TVALL=TV.concat(TVX), TVX_START=TV.length;
 
