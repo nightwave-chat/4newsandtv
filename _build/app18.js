@@ -95,6 +95,7 @@ function rfRun(){
     }));
   }).then(function(){
     lastUpdate=Date.now();buildSrcBar();renderAll();tickAgo();
+    try{ if(window.nwRefreshTab) window.nwRefreshTab(); }catch(e){}
     var t=new Date().toLocaleTimeString("en-GB",{timeZone:"Africa/Cairo"});
     $("#rfft").textContent="خلص "+t+" (القاهرة) · نجح "+okc+" · فشل "+failc+" · من "+total+" مصدر";
     btn.classList.remove("busy");btn.querySelector("b").textContent="تحديث";rfBusy=false;

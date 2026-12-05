@@ -392,17 +392,34 @@ function jout(obj, status) {
   return new Response(JSON.stringify(obj), { status: status || 200, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
 }
 
+async function ytPublic(vid) {
+  try {
+    const r = await fetch('https://www.youtube.com/oembed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + vid) + '&format=json',
+      { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+    if (r.status === 404 || r.status === 400 || r.status === 401 || r.status === 403) return false;
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.title ? j : null;
+  } catch (e) { return null; }
+}
+
 async function convert(req) {
   let b;
   try { b = await req.json(); } catch (e) { return jout({ error: { code: 'bad_request' } }, 400); }
   const u = String(b.url || '').trim();
   if (!/^https?:\/\/[^\s]+$/i.test(u)) return jout({ error: { code: 'error.api.link.invalid' } }, 400);
+  const vid = (u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/|\/v\/)([A-Za-z0-9_-]{11})/) || [])[1] || '';
+  if (vid) {
+    const okv = await ytPublic(vid);
+    if (okv === false) return jout({ error: { code: 'error.api.link.not_a_video' }, videoId: vid });
+  }
   const mp3 = b.mode !== 'mp4';
   const payload = { url: u, downloadMode: mp3 ? 'audio' : 'auto', filenameStyle: 'basic' };
   if (mp3) { payload.audioFormat = 'mp3'; payload.audioBitrate = String(b.quality || '128'); }
   else { payload.videoQuality = String(b.quality || '720'); }
   const tried = [];
   for (const inst of COBALT) {
+   for (let attempt = 0; attempt < 2; attempt++) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 14000);
     try {
@@ -421,11 +438,15 @@ async function convert(req) {
         const abs = j.url.charAt(0) === '/' ? new URL(j.url, inst).toString() : j.url;
         return jout({ status: j.status, url: abs, filename: j.filename || '', filesize: j.filesize || 0, via: inst, tried });
       }
-      tried.push({ i: inst, c: (j.error && j.error.code) || j.status || 'unknown' });
+      const code0 = (j.error && j.error.code) || j.status || 'unknown';
+      const retryable = /youtube\.(login|decipher)|rate_exceeded/.test(code0);
+      tried.push({ i: inst, c: code0 });
+      if (!retryable) break;
     } catch (e) {
       clearTimeout(t);
       tried.push({ i: inst, c: e && e.name === 'AbortError' ? 'timeout' : 'net' });
     }
+   }
   }
   const codes = tried.map(x => x.c);
   let code = 'error.api.all_failed';
@@ -489,6 +510,12 @@ export default {
       return proxyMedia(u, req);
     }
     if (url.pathname === '/conv') return convert(req);
+    if (url.pathname === '/ytcheck') {
+      const v = url.searchParams.get('v') || '';
+      if (!/^[A-Za-z0-9_-]{11}$/.test(v)) return jout({ ok: false, reason: 'bad id' }, 400);
+      const j = await ytPublic(v);
+      return jout(j ? { ok: true, title: j.title, author: j.author_name } : { ok: false, reason: 'not a public video' });
+    }
     if (url.pathname === '/file') {
       const u = url.searchParams.get('u') || '';
       if (!u) return new Response('missing u', { status: 400, headers: CORS });

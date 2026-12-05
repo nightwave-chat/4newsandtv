@@ -72,6 +72,7 @@
     showTab(t); paint();
   }
   window.nwPaintNav = paint;
+  window.nwCurTab = function () { return curTab; };
   window.nwOpenTab = openTab;
   window.nwOpenSec = openSec;
 

@@ -556,13 +556,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052324"></script>
-<script src="secnews.js?v=202612052324"></script>
-<script src="pagannews.js?v=202612052324"></script>
-<script src="haltaalam.js?v=202612052324"></script>
-<script src="trends.js?v=202612052324"></script>
-<script src="keywords.js?v=202612052324"></script>
-<script src="adab.js?v=202612052324"></script>
+<script src="events.js?v=202612052329"></script>
+<script src="secnews.js?v=202612052329"></script>
+<script src="pagannews.js?v=202612052329"></script>
+<script src="haltaalam.js?v=202612052329"></script>
+<script src="trends.js?v=202612052329"></script>
+<script src="keywords.js?v=202612052329"></script>
+<script src="adab.js?v=202612052329"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -2162,6 +2162,7 @@ function rfRun(){
     }));
   }).then(function(){
     lastUpdate=Date.now();buildSrcBar();renderAll();tickAgo();
+    try{ if(window.nwRefreshTab) window.nwRefreshTab(); }catch(e){}
     var t=new Date().toLocaleTimeString("en-GB",{timeZone:"Africa/Cairo"});
     $("#rfft").textContent="خلص "+t+" (القاهرة) · نجح "+okc+" · فشل "+failc+" · من "+total+" مصدر";
     btn.classList.remove("busy");btn.querySelector("b").textContent="تحديث";rfBusy=false;
@@ -2999,6 +3000,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
     showTab(t); paint();
   }
   window.nwPaintNav = paint;
+  window.nwCurTab = function () { return curTab; };
   window.nwOpenTab = openTab;
   window.nwOpenSec = openSec;
 
@@ -3007,6 +3009,26 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
   curTab = initial; curSec = secOf(initial); lastIn[curSec] = initial;
   showTab(initial); paint();
 })();
+
+/* ---------- one refresh button, every data tab ---------- */
+window.nwRefreshTab = function () {
+  var cur = window.nwCurTab ? window.nwCurTab() : "";
+  if (cur === "music" && typeof muLoad === "function") {
+    try { muState.loaded = false; muState.busy = false; muLoad(); } catch (e) {}
+  }
+  if (cur === "ia" && typeof iaRun === "function") {
+    try { var q = document.getElementById("iaq"); if (q && q.value.trim()) { iaRun(1); } } catch (e) {}
+  }
+  if (cur === "top") {
+    try {
+      window.SITES = undefined; window.KWSTAMP = "";
+      var k = document.createElement("script"); k.src = "keywords.js?t=" + Date.now();
+      k.onload = function () { try { renderTop(); } catch (e) {} };
+      document.head.appendChild(k);
+      if (typeof topLoadSites === "function") { topSitesBusy = false; topLoadSites(function () { try { renderTop(); } catch (e) {} }); }
+    } catch (e) {}
+  }
+};
 /* ---------- boot ---------- */
 renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderTrends();renderAdab();renderSports();loadSports();setInterval(loadSports,60000);
 window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;window.refreshTrends=refreshTrends;window.openAdab=openAdab;window.refreshAdab=refreshAdab;renderTimeChips();buildCats();buildSrcBar();renderAll();
