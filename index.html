@@ -11,6 +11,17 @@
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;min-height:100vh;display:flex;flex-direction:column}
 /* top bar */
+#rfbtn{display:flex;align-items:center;gap:5px;flex:0 0 auto;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#0b1424;color:var(--tx,#cfe);font-weight:600;font-size:11px;font-family:inherit;cursor:pointer}
+#rfbtn span{font-size:14px;display:inline-block}#rfbtn.busy span{animation:rfspin .8s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}
+#rfpanel{display:none;position:fixed;top:44px;right:8px;left:8px;max-width:520px;margin-left:auto;max-height:calc(100vh - 60px);overflow:auto;z-index:60;background:#070d18;border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px #000a;direction:rtl;font-size:12px}
+#rfpanel.open{display:block}
+.rfh{display:flex;align-items:center;gap:10px;padding:10px 12px;position:sticky;top:0;background:#070d18;z-index:2}.rfh b{flex:1}.rfh button{background:none;border:0;color:inherit;font-size:20px;cursor:pointer}
+.rfbar{height:3px;background:#12203a}.rfbar i{display:block;height:100%;width:0;background:var(--mg,#3df);transition:width .2s}
+.rfgt{padding:8px 12px 4px;color:var(--dim,#8aa);font-size:10.5px;letter-spacing:.05em}
+.rfr{display:flex;justify-content:space-between;gap:10px;padding:5px 12px;border-top:1px solid #0e1a2e}.rfr .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rfr .rs{white-space:nowrap;direction:rtl}
+.rfr.ok .rs{color:#4ad07a}.rfr.bad .rs{color:#ff6b6b}.rfr.wait .rs{color:#8aa}.rfr.skip .rs{color:#8aa;font-size:11px}
+.rfft{padding:8px 12px;font-weight:600;border-bottom:1px solid #0e1a2e;color:var(--dim,#8aa)}
+@media(max-width:600px){#rfbtn b{display:none}#rfbtn{padding:0 8px}}
 #top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:9px;height:38px;padding:0 10px;background:#05080f;border-bottom:1px solid var(--line)}
 .brand{font-size:11px;letter-spacing:.22em;font-weight:700;white-space:nowrap;color:var(--txt)}
 .brand span{color:var(--cy);margin-left:6px;font-weight:400;letter-spacing:.14em}
@@ -170,7 +181,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .pv.on{transform:translateX(-50%) translateY(0)}
 .pvh{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.12em;color:var(--cy);position:sticky;top:0;background:#0b1220}
 .pvh>span:first-child{flex:1}
-.pvh button{background:none;border:1px solid var(--line);color:var(--dim);font:600 11px/1 inherit;width:22px;height:22px;border-radius:2px;cursor:pointer}
+.pvh button{background:none;border:1px solid var(--line);color:var(--dim);font-weight:600;font-size:11px;font-family:inherit;width:22px;height:22px;border-radius:2px;cursor:pointer}
 .pvb{padding:10px 12px 14px}
 .pvt{font-size:15px;line-height:1.4;margin-bottom:8px}
 .pvd{font-size:11.5px;line-height:1.55;color:#b9c4d6;margin-bottom:10px}
@@ -388,12 +399,12 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612041729"></script>
-<script src="secnews.js?v=202612041729"></script>
-<script src="pagannews.js?v=202612041729"></script>
-<script src="haltaalam.js?v=202612041729"></script>
-<script src="trends.js?v=202612041729"></script>
-<script src="adab.js?v=202612041729"></script>
+<script src="events.js?v=202612051717"></script>
+<script src="secnews.js?v=202612051717"></script>
+<script src="pagannews.js?v=202612051717"></script>
+<script src="haltaalam.js?v=202612051717"></script>
+<script src="trends.js?v=202612051717"></script>
+<script src="adab.js?v=202612051717"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -699,14 +710,15 @@ function el(n,attrs){var e=document.createElementNS(NS,n);for(var k in attrs)e.s
 
 /* ---------- quakes ---------- */
 var quakes=null;
+var quakesErr=false;
 function loadQuakes(){
-  fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson",{signal:timeout(14000)})
+  return fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson",{signal:timeout(14000)})
    .then(function(r){return r.json()}).then(function(j){
      quakes=(j.features||[]).map(function(f){
        return {m:f.properties.mag,place:f.properties.place,t:f.properties.time,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],depth:f.geometry.coordinates[2]};
      }).filter(function(q){return q.m!=null&&q.lat!=null});
-     renderAll();
-   }).catch(function(){quakes=[]});
+     quakesErr=false;renderAll();
+   }).catch(function(){quakes=[];quakesErr=true});
 }
 
 /* ---------- time chips ---------- */
@@ -900,10 +912,11 @@ var WX={80:"rain showers",81:"rain showers",82:"heavy showers",61:"light rain",6
 var WXIC={0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",48:"🌫️",51:"🌦️",53:"🌦️",55:"🌦️",61:"🌧️",63:"🌧️",65:"🌧️",71:"❄️",73:"❄️",75:"❄️",80:"🌦️",81:"🌧️",82:"⛈️",95:"⛈️",96:"⛈️",99:"⛈️"};
 function wname(c){return WX[c]||"code "+c}
 function wic(c){return WXIC[c]||"🌡️"}
+var wxErr=false,wxOk=0;
 function loadWeather(){
   var u="https://api.open-meteo.com/v1/forecast?latitude=31.2001&longitude=29.9187&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=3";
-  fetch(u,{signal:timeout(12000)}).then(function(r){return r.json()}).then(function(j){
-    var c=j.current||{},d=j.daily||{};
+  return fetch(u,{signal:timeout(12000)}).then(function(r){return r.json()}).then(function(j){
+    var c=j.current||{},d=j.daily||{};if(c.temperature_2m==null)throw new Error("wx");wxErr=false;wxOk=(d.time||[]).length+1;
     var days=["SUN","MON","TUE","WED","THU","FRI","SAT"];
     var rows=(d.time||[]).map(function(t,k){
       var dt=new Date(t+"T12:00:00");
@@ -912,21 +925,22 @@ function loadWeather(){
     $("#weather").innerHTML='<div class="wxh">ALEXANDRIA <span>'+esc(c.temperature_2m)+'°C '+wic(c.weather_code)+' '+esc(wname(c.weather_code))+'</span></div>'+
       '<div class="wxs">feels '+esc(c.apparent_temperature)+'° · humidity '+esc(c.relative_humidity_2m)+'% · wind '+esc(c.wind_speed_10m)+' km/h</div>'+rows+
       '<div class="wxn">Open-Meteo, live</div>';
-  }).catch(function(){$("#weather").innerHTML='<div class="wxh">ALEXANDRIA</div><div class="wxs">weather unavailable right now</div>'});
+  }).catch(function(){wxErr=true;$("#weather").innerHTML='<div class="wxh">ALEXANDRIA</div><div class="wxs">weather unavailable right now</div>'});
 }
 
 /* ---------- markets ---------- */
 function num(n,d){if(n==null||isNaN(n))return "-";return Number(n).toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
 function mcard(k,v,c,cls){return '<div class="mkt"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div>'+(c?'<div class="c '+(cls||"flat")+'">'+esc(c)+'</div>':'')+'</div>'}
+var mktRes=null;
 function loadMarkets(){
   var out=[];
-  Promise.all([
+  return Promise.all([
     fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true",{signal:timeout(12000)}).then(function(r){return r.json()}).catch(function(){return null}),
     fetch("https://api.gold-api.com/price/XAU",{signal:timeout(12000)}).then(function(r){return r.json()}).catch(function(){return null}),
     fetch("https://api.gold-api.com/price/XAG",{signal:timeout(12000)}).then(function(r){return r.json()}).catch(function(){return null}),
     fetch("https://open.er-api.com/v6/latest/USD",{signal:timeout(12000)}).then(function(r){return r.json()}).catch(function(){return null})
   ]).then(function(res){
-    var cg=res[0],au=res[1],ag=res[2],fx=res[3];
+    var cg=res[0],au=res[1],ag=res[2],fx=res[3];mktRes={crypto:!!(cg&&cg.bitcoin),metals:!!(au&&au.price)&&!!(ag&&ag.price),fx:!!(fx&&fx.rates),n:0};
     if(cg&&cg.bitcoin)out.push(mcard("BTC","$"+num(cg.bitcoin.usd,0),(cg.bitcoin.usd_24h_change>=0?"+":"")+num(cg.bitcoin.usd_24h_change,1)+"% 24h",cg.bitcoin.usd_24h_change>=0?"up":"down"));
     if(cg&&cg.ethereum)out.push(mcard("ETH","$"+num(cg.ethereum.usd,0),(cg.ethereum.usd_24h_change>=0?"+":"")+num(cg.ethereum.usd_24h_change,1)+"% 24h",cg.ethereum.usd_24h_change>=0?"up":"down"));
     if(au&&au.price)out.push(mcard("GOLD /oz","$"+num(au.price,0),"spot","flat"));
@@ -938,6 +952,7 @@ function loadMarkets(){
         out.push(mcard(p[1],v,"","flat"));
       });
     }
+    mktRes.n=out.length;
     $("#mkts").innerHTML=out.join("")||'<div class="mkt"><div class="k">MARKETS</div><div class="v">-</div></div>';
     var missing=[];if(!cg)missing.push("crypto");if(!au)missing.push("metals");if(!fx)missing.push("currencies");
     $("#mktnote").textContent=missing.length?("Unavailable right now: "+missing.join(", ")+". Indices and oil need a paid data key, so they are not shown."):"Indices (S&P 500, Nasdaq, DAX) and oil need a paid data key, so they are not shown. Crypto, metals and currencies above are live.";
@@ -1524,11 +1539,11 @@ function loadSports() {
   var d = cairoYmd();
   var jobs = SPORTS.map(function (lg) {
     var u = "https://site.api.espn.com/apis/site/v2/sports/" + lg.sport + "/" + lg.id + "/scoreboard?dates=" + d;
-    return fetch(u, { cache: "no-store" }).then(function (r) { return r.json(); })
+    return fetch(u).then(function (r) { return r.json(); })
       .then(function (j) { sportCache[lg.id] = { events: j.events || [] }; })
       .catch(function () { sportCache[lg.id] = { events: [], err: 1 }; });
   });
-  Promise.all(jobs).then(function () {
+  return Promise.all(jobs).then(function () {
     renderSports();
     var n = $("#sportnote");
     if (n) n.textContent = "بيتحدّث كل دقيقة · آخر تحديث " + new Date().toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo" }).slice(0, 5);
@@ -1794,6 +1809,115 @@ function refreshAdab() {
     .then(function (t) { (0, eval)(t); renderAdab(); })
     .catch(function () { if (btn) btn.textContent = "التحديث فشل ↻"; });
 }
+
+/* ---------- manual refresh: same loaders the automatic cycle uses, with a per-source report ---------- */
+var rfBusy=false;
+function rfFile(url,render,names){
+  return fetch(url+"?v="+Date.now(),{cache:"no-store",signal:timeout(15000)}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);return r.text();
+  }).then(function(t){
+    (0,eval)(t);try{render()}catch(e){}
+    var n=0;names.forEach(function(k){var v=window[k];if(Array.isArray(v))n+=v.length});
+    if(!n)throw new Error("empty");
+    return n;
+  });
+}
+function rfProbe(url){
+  return fetch(url,{cache:"no-store",signal:timeout(9000)}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);return r.text();
+  }).then(function(t){if(t.indexOf("#EXTM3U")<0)throw new Error("not a playlist");return 1});
+}
+function rfGroups(){
+  var G=[];
+  G.push({g:"أخبار (RSS)",rows:FEEDS.map(function(f){
+    return {n:f.name||f.id,run:function(){
+      return loadFeed(f).then(function(){
+        if(statusMap[f.id]!=="ok")throw new Error("failed");
+        var c=0;for(var k in items)if(items[k].src===f.id)c++;return c;
+      });
+    },unit:"خبر"};
+  })});
+  G.push({g:"بيانات حية",rows:[
+    {n:"الزلازل (USGS)",run:function(){return loadQuakes().then(function(){if(quakesErr)throw new Error("failed");return quakes.length})},unit:"زلزال"},
+    {n:"الطقس (Open-Meteo)",run:function(){return loadWeather().then(function(){if(wxErr)throw new Error("failed");return wxOk})},unit:"قراءة"},
+    {n:"الأسواق: كريبتو",run:function(){return loadMarkets().then(function(){if(!mktRes||!mktRes.crypto)throw new Error("failed");return 2})},unit:"عملة",shared:"mk"},
+    {n:"الأسواق: معادن",run:function(){return (rfMk||Promise.resolve()).then(function(){if(!mktRes||!mktRes.metals)throw new Error("failed");return 2})},unit:"معدن",dep:"mk"},
+    {n:"الأسواق: عملات",run:function(){return (rfMk||Promise.resolve()).then(function(){if(!mktRes||!mktRes.fx)throw new Error("failed");return 6})},unit:"سعر",dep:"mk"},
+    {n:"المباريات (ESPN)",run:function(){return loadSports().then(function(){
+      var ok=0,bad=0,ev=0;SPORTS.forEach(function(lg){var c=sportCache[lg.id];if(!c||c.err)bad++;else{ok++;ev+=c.events.length}});
+      if(!ok)throw new Error("failed");if(bad)return {n:ev,note:bad+" من "+SPORTS.length+" دوري فشل"};return ev}) },unit:"مباراة"}
+  ]});
+  G.push({g:"ملفات البيانات (بتتحدث يوميًا)",rows:[
+    {n:"فعاليات إسكندرية",run:function(){return rfFile("events.js",renderEvents,["EVENTS"])},unit:"فعالية"},
+    {n:"أمن سيبراني",run:function(){return rfFile("secnews.js",renderSec,["SECNEWS"])},unit:"خبر"},
+    {n:"بيجن",run:function(){return rfFile("pagannews.js",renderPagan,["PAGANNEWS"])},unit:"خبر"},
+    {n:"هل تعلم",run:function(){return rfFile("haltaalam.js",renderHalt,["HALTAALAM"])},unit:"مقال"},
+    {n:"تريند (X + جوجل)",run:function(){return rfFile("trends.js",renderTrends,["XTRENDS","GTRENDS"])},unit:"تريند"},
+    {n:"أخبار الأدب",run:function(){return rfFile("adab.js",renderAdab,["ADAB"])},unit:"مقال"}
+  ]});
+  var tv=TV.filter(function(c){return c.direct}).map(function(c){return {n:c.n,run:function(){return rfProbe(c.direct)},unit:"بث"}});
+  var jer=JER.map(function(c){
+    if(c.direct)return {n:c.n,run:function(){return rfProbe(c.direct)},unit:"بث"};
+    return {n:c.n+" (يوتيوب)",skip:"يوتيوب: مش بيتفحص من المتصفح"};
+  });
+  G.push({g:"قنوات التلفزيون (فحص البث المباشر)",rows:tv});
+  G.push({g:"كاميرات القدس",rows:jer});
+  return G;
+}
+var rfMk=null;
+function rfRun(){
+  if(rfBusy)return;rfBusy=true;
+  var btn=$("#rfbtn"),panel=$("#rfpanel");
+  btn.classList.add("busy");btn.querySelector("b").textContent="بيحدّث…";
+  var G=rfGroups(),all=[];
+  panel.innerHTML='<div class="rfh"><b>تحديث كل المصادر</b><span id="rfprog">0/0</span><button id="rfx" aria-label="close">×</button></div><div class="rfbar"><i id="rfbi"></i></div><div class="rfft" id="rfft">بيجيب من كل المصادر…</div><div id="rfbody"></div>';
+  panel.classList.add("open");
+  $("#rfx").onclick=function(){panel.classList.remove("open")};
+  var body=$("#rfbody");
+  G.forEach(function(g){
+    var sec=document.createElement("div");sec.className="rfg";sec.innerHTML='<div class="rfgt">'+esc(g.g)+'</div>';body.appendChild(sec);
+    g.rows.forEach(function(r){
+      var row=document.createElement("div");row.className="rfr "+(r.skip?"skip":"wait");
+      row.innerHTML='<span class="rn">'+esc(r.n)+'</span><span class="rs">'+(r.skip?esc(r.skip):"…")+'</span>';
+      sec.appendChild(row);r.el=row;if(!r.skip)all.push(r);
+    });
+  });
+  var done=0,okc=0,failc=0,total=all.length;
+  function prog(){$("#rfprog").textContent=done+"/"+total;$("#rfbi").style.width=(total?done*100/total:100)+"%"}
+  prog();
+  var market=G[1].rows.filter(function(r){return r.dep||r.shared});
+  rfMk=null;
+  function finish(r,res,err){
+    done++;var rs=r.el.querySelector(".rs");
+    if(err){failc++;r.el.className="rfr bad";rs.textContent="فشل"}
+    else{okc++;r.el.className="rfr ok";var n=(typeof res==="object")?res.n:res;rs.textContent=n+" "+r.unit+(res&&res.note?" · "+res.note:"")}
+    prog();
+  }
+  var jobs=all.map(function(r){
+    if(r.dep)return null;
+    var p;try{p=Promise.resolve(r.run())}catch(e){p=Promise.reject(e)}
+    if(r.shared)rfMk=p.catch(function(){});
+    return p.then(function(x){finish(r,x)},function(e){finish(r,null,e)});
+  });
+  /* the dependent market rows read the same fetch, they do not trigger a second one */
+  Promise.all(jobs.filter(Boolean)).then(function(){
+    return Promise.all(all.filter(function(r){return r.dep}).map(function(r){
+      return Promise.resolve(r.run()).then(function(x){finish(r,x)},function(e){finish(r,null,e)});
+    }));
+  }).then(function(){
+    lastUpdate=Date.now();buildSrcBar();renderAll();tickAgo();
+    var t=new Date().toLocaleTimeString("en-GB",{timeZone:"Africa/Cairo"});
+    $("#rfft").textContent="خلص "+t+" (القاهرة) · نجح "+okc+" · فشل "+failc+" · من "+total+" مصدر";
+    btn.classList.remove("busy");btn.querySelector("b").textContent="تحديث";rfBusy=false;
+    try{window.__rf={ok:okc,fail:failc,total:total}}catch(e){}
+  });
+}
+(function(){
+  var b=document.createElement("button");b.id="rfbtn";b.type="button";b.title="تحديث كل المصادر";b.innerHTML='<span>↻</span><b>تحديث</b>';
+  var top=$("#top"),clock=$("#clock");top.insertBefore(b,clock);
+  var p=document.createElement("div");p.id="rfpanel";document.body.appendChild(p);
+  b.onclick=rfRun;
+})();
 /* ---------- boot ---------- */
 renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderTrends();renderAdab();renderSports();loadSports();setInterval(loadSports,60000);
 window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;window.refreshTrends=refreshTrends;window.openAdab=openAdab;window.refreshAdab=refreshAdab;renderTimeChips();buildCats();buildSrcBar();renderAll();

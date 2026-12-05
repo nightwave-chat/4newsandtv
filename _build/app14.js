@@ -75,11 +75,11 @@ function loadSports() {
   var d = cairoYmd();
   var jobs = SPORTS.map(function (lg) {
     var u = "https://site.api.espn.com/apis/site/v2/sports/" + lg.sport + "/" + lg.id + "/scoreboard?dates=" + d;
-    return fetch(u, { cache: "no-store" }).then(function (r) { return r.json(); })
+    return fetch(u).then(function (r) { return r.json(); })
       .then(function (j) { sportCache[lg.id] = { events: j.events || [] }; })
       .catch(function () { sportCache[lg.id] = { events: [], err: 1 }; });
   });
-  Promise.all(jobs).then(function () {
+  return Promise.all(jobs).then(function () {
     renderSports();
     var n = $("#sportnote");
     if (n) n.textContent = "بيتحدّث كل دقيقة · آخر تحديث " + new Date().toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo" }).slice(0, 5);

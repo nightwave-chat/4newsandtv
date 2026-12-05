@@ -65,14 +65,15 @@ function el(n,attrs){var e=document.createElementNS(NS,n);for(var k in attrs)e.s
 
 /* ---------- quakes ---------- */
 var quakes=null;
+var quakesErr=false;
 function loadQuakes(){
-  fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson",{signal:timeout(14000)})
+  return fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson",{signal:timeout(14000)})
    .then(function(r){return r.json()}).then(function(j){
      quakes=(j.features||[]).map(function(f){
        return {m:f.properties.mag,place:f.properties.place,t:f.properties.time,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],depth:f.geometry.coordinates[2]};
      }).filter(function(q){return q.m!=null&&q.lat!=null});
-     renderAll();
-   }).catch(function(){quakes=[]});
+     quakesErr=false;renderAll();
+   }).catch(function(){quakes=[];quakesErr=true});
 }
 
 /* ---------- time chips ---------- */
