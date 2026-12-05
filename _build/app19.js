@@ -108,17 +108,22 @@ function liveApply(d){
   });
   return n;
 }
+function liveCadence(){
+  var s = String(liveInfo.src || "");
+  if(s.indexOf("Worker") >= 0) return "الوركر بيجدد كل ٥ دقايق";
+  return "جدول التجديد على السيرفر كل ١٥ دقيقة، وجيت هاب بيتأخر ساعات";
+}
 function liveFoot(){
   var f = document.getElementById("livefoot");
-  if(!f){ f = document.createElement("div"); f.id = "livefoot"; f.style.cssText = "font-size:10px;color:var(--dim2);padding:4px 10px"; var ft = document.querySelector("footer"); if(ft) ft.appendChild(f); }
+  if(!f){ f = document.createElement("div"); f.id = "livefoot"; f.style.cssText = "font-size:10px;color:var(--dim2);padding:4px 10px;line-height:1.5"; var ft = document.querySelector("footer"); if(ft) ft.appendChild(f); }
   f.innerHTML = liveInfo.gen
-    ? 'لقطة السيرفر الأحدث: ' + stampHtml(liveInfo.gen, 1) + ' · المصدر: ' + esc(liveInfo.src)
+    ? 'لقطة السيرفر الأحدث: ' + stampHtml(liveInfo.gen, 1) + ' · ' + liveCadence() + ' · الصفحة بتسأل عن أحدث لقطة كل ٤ دقايق · المصدر: ' + esc(liveInfo.src)
     : 'بيانات السيرفر الحيّة مش متاحة دلوقتي، الصفحة بتعرض النسخة المحفوظة' + (liveInfo.err ? ' (' + esc(liveInfo.err) + ')' : '');
 }
 function loadLive(){
   liveGet(LIVE_API, { Accept: "application/vnd.github.raw" })
     .then(function(d){ liveInfo.src = "GitHub API"; return d; })
-    .catch(function(e1){ return liveGet(LIVE_RAW + "?t=" + Date.now()).then(function(d){ liveInfo.src = "raw (قد يتأخر ٥ دقايق)"; return d; }); })
+    .catch(function(e1){ return liveGet(LIVE_RAW + "?t=" + Date.now()).then(function(d){ liveInfo.src = "raw.githubusercontent (كاش ٥ دقايق)"; return d; }); })
     .then(function(d){ liveInfo.gen = d.gen || ""; liveInfo.err = ""; liveApply(d); liveFoot(); })
     .catch(function(e){ liveInfo.err = String(e && e.message || e); liveInfo.gen = ""; liveInfo.src = "baked"; liveFoot(); });
 }

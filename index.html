@@ -454,13 +454,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052117"></script>
-<script src="secnews.js?v=202612052117"></script>
-<script src="pagannews.js?v=202612052117"></script>
-<script src="haltaalam.js?v=202612052117"></script>
-<script src="trends.js?v=202612052117"></script>
-<script src="keywords.js?v=202612052117"></script>
-<script src="adab.js?v=202612052117"></script>
+<script src="events.js?v=202612052119"></script>
+<script src="secnews.js?v=202612052119"></script>
+<script src="pagannews.js?v=202612052119"></script>
+<script src="haltaalam.js?v=202612052119"></script>
+<script src="trends.js?v=202612052119"></script>
+<script src="keywords.js?v=202612052119"></script>
+<script src="adab.js?v=202612052119"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1810,7 +1810,7 @@ function renderTrends() {
         (i.v ? '<span>' + esc(i.v) + ' بحث</span>' : '') + '</div>';
     }).join("") : '<div class="trnone">مقدرتش أجيب بحث جوجل في آخر تحديث. آخر لقطة ناجحة: ' + esc(stamp) + '</div>');
 
-  var note = '<div class="secn">الاتنين لقطات بتتجدد على السيرفر كل ٥ دقايق تقريبًا (الموقعين مش بيقبلوا القراءة من المتصفح). زرار تحديث بيعيد تحميل آخر لقطة. لو أي قايمة اتأخرت أكتر من ساعة هيتكتب عليها إنها قديمة.</div>';
+  var note = '<div class="secn">الاتنين لقطات بتتجدد على السيرفر بجدول كل ١٥ دقيقة، وجيت هاب مش دايمًا بيلتزم بالجدول (اتقاس قبل كده إنه بيأخرها لحوالى ساعة)، فالتاريخ اللي فوق هو آخر لقطة فعلية (الموقعين مش بيقبلوا القراءة من المتصفح). زرار تحديث بيعيد تحميل آخر لقطة. لو أي قايمة اتأخرت أكتر من ساعة هيتكتب عليها إنها قديمة.</div>';
   box.innerHTML = head + bar + xBlock + gBlock + note;
 }
 function refreshTrends() {
@@ -2084,17 +2084,22 @@ function liveApply(d){
   });
   return n;
 }
+function liveCadence(){
+  var s = String(liveInfo.src || "");
+  if(s.indexOf("Worker") >= 0) return "الوركر بيجدد كل ٥ دقايق";
+  return "جدول التجديد على السيرفر كل ١٥ دقيقة، وجيت هاب بيتأخر ساعات";
+}
 function liveFoot(){
   var f = document.getElementById("livefoot");
-  if(!f){ f = document.createElement("div"); f.id = "livefoot"; f.style.cssText = "font-size:10px;color:var(--dim2);padding:4px 10px"; var ft = document.querySelector("footer"); if(ft) ft.appendChild(f); }
+  if(!f){ f = document.createElement("div"); f.id = "livefoot"; f.style.cssText = "font-size:10px;color:var(--dim2);padding:4px 10px;line-height:1.5"; var ft = document.querySelector("footer"); if(ft) ft.appendChild(f); }
   f.innerHTML = liveInfo.gen
-    ? 'لقطة السيرفر الأحدث: ' + stampHtml(liveInfo.gen, 1) + ' · المصدر: ' + esc(liveInfo.src)
+    ? 'لقطة السيرفر الأحدث: ' + stampHtml(liveInfo.gen, 1) + ' · ' + liveCadence() + ' · الصفحة بتسأل عن أحدث لقطة كل ٤ دقايق · المصدر: ' + esc(liveInfo.src)
     : 'بيانات السيرفر الحيّة مش متاحة دلوقتي، الصفحة بتعرض النسخة المحفوظة' + (liveInfo.err ? ' (' + esc(liveInfo.err) + ')' : '');
 }
 function loadLive(){
   liveGet(LIVE_API, { Accept: "application/vnd.github.raw" })
     .then(function(d){ liveInfo.src = "GitHub API"; return d; })
-    .catch(function(e1){ return liveGet(LIVE_RAW + "?t=" + Date.now()).then(function(d){ liveInfo.src = "raw (قد يتأخر ٥ دقايق)"; return d; }); })
+    .catch(function(e1){ return liveGet(LIVE_RAW + "?t=" + Date.now()).then(function(d){ liveInfo.src = "raw.githubusercontent (كاش ٥ دقايق)"; return d; }); })
     .then(function(d){ liveInfo.gen = d.gen || ""; liveInfo.err = ""; liveApply(d); liveFoot(); })
     .catch(function(e){ liveInfo.err = String(e && e.message || e); liveInfo.gen = ""; liveInfo.src = "baked"; liveFoot(); });
 }
