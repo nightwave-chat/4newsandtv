@@ -25,7 +25,8 @@ var TVX=[
  {n:"نورسات", direct:"https://live.kwikmotion.com/nour4satlive/livestream/playlist.m3u8", page:"https://noursat.tv/"},
  {n:"تيلي لوميار", direct:"https://live.kwikmotion.com/nour8satlive/livestream/playlist.m3u8", page:"https://telelumiere.com/"},
  {n:"نور القداس", direct:"https://live.kwikmotion.com/nour1satlive/livestream/playlist.m3u8", page:"https://noursat.tv/"},
- {n:"الحياة", direct:"https://cdn3.wowza.com/5/OE5HREpIcEkySlNT/alhayat-live/ngrp:livestream_all/playlist.m3u8", page:"https://alhayat.tv/"}
+ {n:"الحياة", direct:"https://cdn3.wowza.com/5/OE5HREpIcEkySlNT/alhayat-live/ngrp:livestream_all/playlist.m3u8", page:"https://alhayat.tv/"},
+ {n:"سريويو سات", direct:"https://stream-hls.castr.net/66c326077b2f5e54001a1b38/live_e7ebb6206aa411efb410076c4d9f632e/index.m3u8", page:"https://suryoyosat.com/live"}
 ];
 var TVALL=TV.concat(TVX), TVX_START=TV.length;
 
