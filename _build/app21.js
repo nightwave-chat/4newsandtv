@@ -18,6 +18,44 @@ function iaTypeAr(m) {
   var t = { texts: "نص", movies: "فيلم", audio: "صوت", image: "صورة", software: "برنامج", collection: "مجموعة", data: "بيانات", web: "ويب", etree: "تسجيل" };
   return t[m] || m || "";
 }
+var IA_TYPE_ICON = { movies: "🎬", audio: "🎵", image: "🖼️", texts: "📄", software: "💾", collection: "📚", data: "🗄️", web: "🌐", etree: "🎼" };
+var IA_LABELS = {
+  creator: "المنشئ", author: "المؤلف", artist: "الفنان", publisher: "الناشر", language: "اللغة",
+  collection: "المجموعة", subject: "الموضوع", genre: "النوع الفني", label: "العلامة", album: "الألبوم",
+  track: "المسار", runtime: "المدة", rights: "الحقوق", licenseurl: "الرخصة", identifier: "المعرّف",
+  series: "السلسلة", volume: "المجلد", issue: "العدد", pages: "الصفحات", isbn: "ISBN", doi: "DOI",
+  source: "المصدر", notes: "ملاحظات", credits: "شكر وتقدير", uploader: "رفعه", addeddate: "أضيف",
+  publicdate: "نُشر", downloads: "التحميلات", item_size: "الحجم", date: "التاريخ", year: "السنة",
+  director: "المخرج", producer: "المنتج", narrator: "القارئ", translator: "المترجم", venue: "المكان",
+  sponsor: "الراعي", contributor: "مساهم", coverage: "التغطية", type: "النوع", format: "الصيغة",
+  scanner: "المسح", call_number: "رقم التصنيف", stars: "التقييم", chapter: "الفصل", degree: "الدرجة",
+  audience: "الجمهور", extent: "الحجم", relation: "ذات صلة", boxid: "رقم الصندوق", venue_name: "المكان"
+};
+var IA_FIRST = ["creator", "author", "artist", "publisher", "language", "collection", "subject", "genre",
+  "label", "album", "track", "runtime", "rights", "licenseurl", "identifier", "series", "volume", "issue",
+  "pages", "isbn", "doi", "source", "notes", "credits", "uploader", "addeddate", "publicdate", "downloads",
+  "item_size", "date"];
+function iaMetaVal(v) {
+  if (v == null) return "";
+  if (Object.prototype.toString.call(v) === "[object Array]") v = v.join(" · ");
+  else if (typeof v === "object") return "";
+  v = String(v).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return v.length > 240 ? v.slice(0, 240) + "…" : v;
+}
+function iaMeta(m) {
+  var used = { title: 1, description: 1, mediatype: 1, year: 1 }, rows = [];
+  ["curation", "identifier-access", "identifier-ark", "noindex", "backlink", "ocr", "ppi", "color"].forEach(function (k) { used[k] = 1; });
+  var push = function (k) {
+    if (used[k]) return; used[k] = 1;
+    var v = iaMetaVal(m[k]); if (!v) return;
+    rows.push('<div class="iarow"><span class="iak">' + iaEsc(IA_LABELS[k] || k) + '</span><span class="iav" dir="auto">' + iaEsc(v) + '</span></div>');
+  };
+  IA_FIRST.forEach(push);
+  Object.keys(m).sort().forEach(push);
+  var head = '<div class="iahead2">' + (IA_TYPE_ICON[m.mediatype] || "📦") + ' ' + iaEsc(iaTypeAr(m.mediatype))
+    + (m.year ? ' · ' + iaEsc(String(m.year)) : (m.date ? ' · ' + iaEsc(String(m.date).slice(0, 10)) : '')) + '</div>';
+  return head + (rows.join("") || '<div class="status">مفيش بيانات وصفية زيادة للعنصر ده.</div>');
+}
 function iaSearchUrl(q, type, sort, page, rows) {
   var p = new URLSearchParams();
   p.set("q", q + (type ? " AND mediatype:" + type : ""));
@@ -181,15 +219,18 @@ window.openIaItem = function (id) {
       }).join("");
       pv.innerHTML = '<div class="pvh"><span>📦 ' + iaEsc(m.title || id) + '</span><button id="pvx" aria-label="close">✕</button></div><div class="pvb">'
         + '<div class="pvt" dir="auto">' + iaEsc(m.title || id) + '</div>'
-        + (m.creator ? '<div class="pvm">✍️ ' + iaEsc(String(m.creator)) + '</div>' : '')
-        + '<div class="pvm">🏷️ ' + iaEsc(iaTypeAr(m.mediatype)) + (m.date ? ' · ' + iaEsc(String(m.date).slice(0, 10)) : '') + (m.licenseurl ? ' · رخصة مذكورة' : '') + '</div>'
         + (m.description ? '<div class="pvd" dir="auto">' + iaEsc(String(m.description).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 280)) + '</div>' : '')
-        + play
-        + '<div class="iah">الملفات القابلة للتحميل (' + files.length + ')' + (files.length > shown.length ? ' — أول ' + shown.length : '') + '</div>'
-        + (rows || '<div class="status">' + (locked ? "ملفات العنصر ده محمية على archive.org، بتتقرا هناك بس ومش بتتحمّل من بره. تقدر تفتحه من اللينك اللي تحت." : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
-        + ((locked && rows) ? '<div class="pvm">🔒 ' + locked + ' ملف محمي في العنصر ده مش بيظهر هنا.</div>' : '')
-        + ((!rows && locked) ? '<div class="pvn"><a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer">افتح العنصر على archive.org</a></div>' : '')
-        + '<div class="pvn">التشغيل والتحميل بيعدّوا من Worker خاص بالموقع على نفس ملفات archive.org، فالصفحة ما بتسيبكش. الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div></div>';
+        + '<div class="iabody">'
+        +   '<div class="iaplaywrap">' + play + '</div>'
+        +   '<div class="iameta">' + iaMeta(m) + '</div>'
+        +   '<div class="iafiles">'
+        +     '<div class="iah">الملفات القابلة للتحميل (' + files.length + ')' + (files.length > shown.length ? ' — أول ' + shown.length : '') + '</div>'
+        +     (rows || '<div class="status">' + (locked ? "ملفات العنصر ده محمية على archive.org، بتتقرا هناك بس ومش بتتحمّل من بره. تقدر تفتحه من اللينك اللي تحت." : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
+        +     ((locked && rows) ? '<div class="pvm">🔒 ' + locked + ' ملف محمي في العنصر ده مش بيظهر هنا.</div>' : '')
+        +     ((!rows && locked) ? '<div class="pvn"><a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer">افتح العنصر على archive.org</a></div>' : '')
+        +     '<div class="pvn">التشغيل والتحميل بيعدّوا من Worker خاص بالموقع على نفس ملفات archive.org، فالصفحة ما بتسيبكش. الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div>'
+        +   '</div>'
+        + '</div></div>';
       document.getElementById("pvx").onclick = closePreview;
     })
     .catch(function (e) {
