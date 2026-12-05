@@ -91,7 +91,7 @@ function renderPagan() {
   if (!box) return;
   var list = (window.PAGANNEWS || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
   var head = '<div class="evh">بيجن وويتش كرافت <span>' + (list.length ? list.length + " خبر" : "مفيش أخبار") + '</span></div>';
-  var note = '<div class="secn">فيدات الناشرين مش بتقرا من المتصفح (مفيش CORS)، فالليستة متجمّعة وقت النشر · آخر تحديث ' + stampHtml(window.PAGANSTAMP, 1) + '</div>';
+  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.PAGANSTAMP, 1) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="sec" onclick="openPagan(' + idx + ')" role="button" tabindex="0">' +
       '<div class="sech"><span class="sect">' + esc(i.t) + '</span><span class="seca">' + esc(secAgo(i.ts)) + '</span></div>' +

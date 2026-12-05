@@ -149,7 +149,7 @@ function renderIa() {
     else if (!iaState.more && shownN < iaState.found) h += '<div class="status">وصلنا لآخر اللي archive.org بيرجّعه للبحث ده.</div>';
     else if (iaState.more) h += '<div class="iaend">كمّل نزول وهات الدفعة اللي بعدها.</div>';
   }
-  h += '<div class="tn">البحث والقوائم من واجهات archive.org العامة (advancedsearch و metadata). الروابط بتودّي على اللي الأرشيف نفسه بيقدّمه، والصفحة مش بتنزّل حاجة من عندها. بنبعت بحث واحد لكل ضغطة، مش استعلامات متكررة.</div>';
+  h += '<div class="tn">الروابط والملفات بتودّي على اللي archive.org نفسه بيقدّمه.</div>';
   box.innerHTML = h;
   $$("#ia .iatypes button").forEach(function (b) { b.onclick = function () { iaType = (b.dataset.k && b.dataset.k === iaType) ? "" : b.dataset.k; iaRun(1); }; });
   $$("#ia .iasort button").forEach(function (b) { b.onclick = function () { iaSort = (b.dataset.s && b.dataset.s === iaSort) ? "relevance" : b.dataset.s; iaRun(1); }; });
@@ -228,7 +228,7 @@ window.openIaItem = function (id) {
         +     (rows || '<div class="status">' + (locked ? "ملفات العنصر ده محمية على archive.org، بتتقرا هناك بس ومش بتتحمّل من بره. تقدر تفتحه من اللينك اللي تحت." : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
         +     ((locked && rows) ? '<div class="pvm">🔒 ' + locked + ' ملف محمي في العنصر ده مش بيظهر هنا.</div>' : '')
         +     ((!rows && locked) ? '<div class="pvn"><a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer">افتح العنصر على archive.org</a></div>' : '')
-        +     '<div class="pvn">التشغيل والتحميل بيعدّوا من Worker خاص بالموقع على نفس ملفات archive.org، فالصفحة ما بتسيبكش. الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div>'
+        +     '<div class="pvn">الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div>'
         +   '</div>'
         + '</div></div>';
       document.getElementById("pvx").onclick = closePreview;

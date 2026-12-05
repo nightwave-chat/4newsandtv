@@ -25,7 +25,7 @@ function renderAdab() {
   var list = (window.ADAB || []).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
   var head = '<div class="evh">أخبار الأدب <span>' + (list.length ? list.length + " مقال · akhbarelyom.com" : "مفيش مقالات") + '</span></div>';
   var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">تحديث ↻</button></div>';
-  var note = '<div class="secn">لقطة محفوظة وقت النشر · آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + ' · الموقع مش بيقبل القراءة من المتصفح، وبتتجدد مرة في اليوم، ولو عدّى عليها أكتر من يوم ونص هيتكتب إنها قديمة</div>';
+  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + ' · بتتجدد مرة في اليوم، ولو عدّى عليها أكتر من يوم ونص هيتكتب إنها قديمة</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openAdab(' + idx + ')" role="button" tabindex="0">' +
       (i.img ? '<img class="himg" src="' + esc(i.img) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +

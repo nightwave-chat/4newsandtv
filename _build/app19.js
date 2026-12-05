@@ -110,15 +110,15 @@ function liveApply(d){
 }
 function liveCadence(){
   var s = String(liveInfo.src || "");
-  if(s.indexOf("Worker") >= 0) return "الوركر بيجدد كل ٥ دقايق";
-  return "جدول التجديد على السيرفر كل ١٥ دقيقة، وجيت هاب بيتأخر ساعات";
+  if(s.indexOf("Worker") >= 0) return "بيتجدد كل ٥ دقايق";
+  return "بيتجدد كل ١٥ دقيقة، ولو اتأخر ساعة هيتكتب إنه قديم";
 }
 function liveFoot(){
   var f = document.getElementById("livefoot");
   if(!f){ f = document.createElement("div"); f.id = "livefoot"; f.style.cssText = "font-size:10px;color:var(--dim2);padding:4px 10px;line-height:1.5"; var ft = document.querySelector("footer"); if(ft) ft.appendChild(f); }
   f.innerHTML = liveInfo.gen
-    ? 'لقطة السيرفر الأحدث: ' + stampHtml(liveInfo.gen, 1) + ' · ' + liveCadence() + ' · الصفحة بتسأل عن أحدث لقطة كل ٤ دقايق · المصدر: ' + esc(liveInfo.src)
-    : 'بيانات السيرفر الحيّة مش متاحة دلوقتي، الصفحة بتعرض النسخة المحفوظة' + (liveInfo.err ? ' (' + esc(liveInfo.err) + ')' : '');
+    ? 'آخر تحديث: ' + stampHtml(liveInfo.gen, 1) + ' · ' + liveCadence()
+    : 'النسخة المحفوظة هي المعروضة دلوقتي، والتحديث هيرجع لوحده.';
 }
 function loadLive(){
   liveGet(LIVE_API, { Accept: "application/vnd.github.raw" })

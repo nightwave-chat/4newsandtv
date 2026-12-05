@@ -505,15 +505,15 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
     <div id="ia"></div>
   </section>
 </main>
-<footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
+<footer>Headlines come from each publisher's own feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS, M2.5+, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies; index and oil quotes are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is copied from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052216"></script>
-<script src="secnews.js?v=202612052216"></script>
-<script src="pagannews.js?v=202612052216"></script>
-<script src="haltaalam.js?v=202612052216"></script>
-<script src="trends.js?v=202612052216"></script>
-<script src="keywords.js?v=202612052216"></script>
-<script src="adab.js?v=202612052216"></script>
+<script src="events.js?v=202612052220"></script>
+<script src="secnews.js?v=202612052220"></script>
+<script src="pagannews.js?v=202612052220"></script>
+<script src="haltaalam.js?v=202612052220"></script>
+<script src="trends.js?v=202612052220"></script>
+<script src="keywords.js?v=202612052220"></script>
+<script src="adab.js?v=202612052220"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1332,7 +1332,7 @@ function renderSec(){
   var box=$("#seclist");if(!box)return;
   var list=(window.SECNEWS||[]).slice().sort(function(a,b){return (b.ts||"").localeCompare(a.ts||"")});
   var head='<div class="evh">أمن سيبراني <span>'+(list.length?list.length+" خبر · The Hacker News":"مفيش أخبار")+'</span></div>';
-  var note='<div class="secn">الفيد مش بيقرا من المتصفح (مفيش CORS)، فالليستة دي متجمّعة وقت النشر · آخر تحديث '+stampHtml(window.SECSTAMP, 1)+'</div>';
+  var note='<div class="secn">آخر تحديث '+stampHtml(window.SECSTAMP, 1)+'</div>';
   var body=list.map(function(i,idx){
     return '<div class="sec" onclick="openSec('+idx+')" role="button" tabindex="0">'+
       '<div class="sech"><span class="sect">'+esc(i.t)+'</span><span class="seca">'+esc(secAgo(i.ts))+'</span></div>'+
@@ -1531,7 +1531,7 @@ function renderPagan() {
   if (!box) return;
   var list = (window.PAGANNEWS || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
   var head = '<div class="evh">بيجن وويتش كرافت <span>' + (list.length ? list.length + " خبر" : "مفيش أخبار") + '</span></div>';
-  var note = '<div class="secn">فيدات الناشرين مش بتقرا من المتصفح (مفيش CORS)، فالليستة متجمّعة وقت النشر · آخر تحديث ' + stampHtml(window.PAGANSTAMP, 1) + '</div>';
+  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.PAGANSTAMP, 1) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="sec" onclick="openPagan(' + idx + ')" role="button" tabindex="0">' +
       '<div class="sech"><span class="sect">' + esc(i.t) + '</span><span class="seca">' + esc(secAgo(i.ts)) + '</span></div>' +
@@ -1561,7 +1561,7 @@ function renderHalt() {
   if (!box) return;
   var list = (window.HALTAALAM || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
   var head = '<div class="evh">هل تعلم <span>' + (list.length ? list.length + " موضوع · haltaalam.info" : "مفيش مواضيع") + '</span></div>';
-  var note = '<div class="secn">فيد الموقع مش بيتقرا من المتصفح (مفيش CORS)، فالليستة متجمّعة وقت النشر · آخر تحديث ' + stampHtml(window.HALTSTAMP, 1) + '</div>';
+  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.HALTSTAMP, 1) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openHalt(' + idx + ')" role="button" tabindex="0">' +
       (i.i ? '<img class="himg" src="' + esc(i.i) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +
@@ -1863,7 +1863,7 @@ function renderTrends() {
         (i.v ? '<span>' + esc(i.v) + ' بحث</span>' : '') + '</div>';
     }).join("") : '<div class="trnone">مقدرتش أجيب بحث جوجل في آخر تحديث. آخر لقطة ناجحة: ' + esc(stamp) + '</div>');
 
-  var note = '<div class="secn">الاتنين لقطات بتتجدد على السيرفر بجدول كل ١٥ دقيقة، وجيت هاب مش دايمًا بيلتزم بالجدول (اتقاس قبل كده إنه بيأخرها لحوالى ساعة)، فالتاريخ اللي فوق هو آخر لقطة فعلية (الموقعين مش بيقبلوا القراءة من المتصفح). زرار تحديث بيعيد تحميل آخر لقطة. لو أي قايمة اتأخرت أكتر من ساعة هيتكتب عليها إنها قديمة.</div>';
+  var note = '<div class="secn">التاريخ اللي فوق هو وقت آخر تحديث فعلي، وزرار تحديث بيعيد تحميل آخر نسخة. لو أي قايمة اتأخرت أكتر من ساعة هيتكتب عليها إنها قديمة.</div>';
   box.innerHTML = head + bar + xBlock + gBlock + note;
 }
 function refreshTrends() {
@@ -1900,7 +1900,7 @@ function renderAdab() {
   var list = (window.ADAB || []).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
   var head = '<div class="evh">أخبار الأدب <span>' + (list.length ? list.length + " مقال · akhbarelyom.com" : "مفيش مقالات") + '</span></div>';
   var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">تحديث ↻</button></div>';
-  var note = '<div class="secn">لقطة محفوظة وقت النشر · آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + ' · الموقع مش بيقبل القراءة من المتصفح، وبتتجدد مرة في اليوم، ولو عدّى عليها أكتر من يوم ونص هيتكتب إنها قديمة</div>';
+  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + ' · بتتجدد مرة في اليوم، ولو عدّى عليها أكتر من يوم ونص هيتكتب إنها قديمة</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openAdab(' + idx + ')" role="button" tabindex="0">' +
       (i.img ? '<img class="himg" src="' + esc(i.img) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +
@@ -2139,15 +2139,15 @@ function liveApply(d){
 }
 function liveCadence(){
   var s = String(liveInfo.src || "");
-  if(s.indexOf("Worker") >= 0) return "الوركر بيجدد كل ٥ دقايق";
-  return "جدول التجديد على السيرفر كل ١٥ دقيقة، وجيت هاب بيتأخر ساعات";
+  if(s.indexOf("Worker") >= 0) return "بيتجدد كل ٥ دقايق";
+  return "بيتجدد كل ١٥ دقيقة، ولو اتأخر ساعة هيتكتب إنه قديم";
 }
 function liveFoot(){
   var f = document.getElementById("livefoot");
   if(!f){ f = document.createElement("div"); f.id = "livefoot"; f.style.cssText = "font-size:10px;color:var(--dim2);padding:4px 10px;line-height:1.5"; var ft = document.querySelector("footer"); if(ft) ft.appendChild(f); }
   f.innerHTML = liveInfo.gen
-    ? 'لقطة السيرفر الأحدث: ' + stampHtml(liveInfo.gen, 1) + ' · ' + liveCadence() + ' · الصفحة بتسأل عن أحدث لقطة كل ٤ دقايق · المصدر: ' + esc(liveInfo.src)
-    : 'بيانات السيرفر الحيّة مش متاحة دلوقتي، الصفحة بتعرض النسخة المحفوظة' + (liveInfo.err ? ' (' + esc(liveInfo.err) + ')' : '');
+    ? 'آخر تحديث: ' + stampHtml(liveInfo.gen, 1) + ' · ' + liveCadence()
+    : 'النسخة المحفوظة هي المعروضة دلوقتي، والتحديث هيرجع لوحده.';
 }
 function loadLive(){
   liveGet(LIVE_API, { Accept: "application/vnd.github.raw" })
@@ -2412,7 +2412,7 @@ function renderIa() {
     else if (!iaState.more && shownN < iaState.found) h += '<div class="status">وصلنا لآخر اللي archive.org بيرجّعه للبحث ده.</div>';
     else if (iaState.more) h += '<div class="iaend">كمّل نزول وهات الدفعة اللي بعدها.</div>';
   }
-  h += '<div class="tn">البحث والقوائم من واجهات archive.org العامة (advancedsearch و metadata). الروابط بتودّي على اللي الأرشيف نفسه بيقدّمه، والصفحة مش بتنزّل حاجة من عندها. بنبعت بحث واحد لكل ضغطة، مش استعلامات متكررة.</div>';
+  h += '<div class="tn">الروابط والملفات بتودّي على اللي archive.org نفسه بيقدّمه.</div>';
   box.innerHTML = h;
   $$("#ia .iatypes button").forEach(function (b) { b.onclick = function () { iaType = (b.dataset.k && b.dataset.k === iaType) ? "" : b.dataset.k; iaRun(1); }; });
   $$("#ia .iasort button").forEach(function (b) { b.onclick = function () { iaSort = (b.dataset.s && b.dataset.s === iaSort) ? "relevance" : b.dataset.s; iaRun(1); }; });
@@ -2491,7 +2491,7 @@ window.openIaItem = function (id) {
         +     (rows || '<div class="status">' + (locked ? "ملفات العنصر ده محمية على archive.org، بتتقرا هناك بس ومش بتتحمّل من بره. تقدر تفتحه من اللينك اللي تحت." : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
         +     ((locked && rows) ? '<div class="pvm">🔒 ' + locked + ' ملف محمي في العنصر ده مش بيظهر هنا.</div>' : '')
         +     ((!rows && locked) ? '<div class="pvn"><a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer">افتح العنصر على archive.org</a></div>' : '')
-        +     '<div class="pvn">التشغيل والتحميل بيعدّوا من Worker خاص بالموقع على نفس ملفات archive.org، فالصفحة ما بتسيبكش. الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div>'
+        +     '<div class="pvn">الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div>'
         +   '</div>'
         + '</div></div>';
       document.getElementById("pvx").onclick = closePreview;
