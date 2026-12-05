@@ -38,7 +38,8 @@ var TVX=[
  {n:"الكرمة All Nations", direct:"https://m1.livecdn.io/alkarmatv.com/alkallnations.smil/playlist.m3u8", page:"https://en.alkarmatv.com/live?ch=an"},
  {n:"الكرمة تسبيح", direct:"https://m1.livecdn.io/alkarmatv.com/alkarmaPA.smil/playlist.m3u8", page:"https://en.alkarmatv.com/live?ch=pw"},
  {n:"نور كيدز", direct:"https://live.kwikmotion.com/noursatenglive/noursateng/playlist.m3u8", page:"https://www.noursat.tv/watch?ch=nour-kids"},
- {n:"المجد", direct:"https://hugh.cdn.rumble.cloud/live/t34ch9px/live-hls/euu7-upbk/chunklist_i0.m3u8", page:"https://elmajd.tv/live"}
+ {n:"المجد", direct:"https://hugh.cdn.rumble.cloud/live/t34ch9px/live-hls/euu7-upbk/chunklist_i0.m3u8", page:"https://elmajd.tv/live"},
+ {n:"الأنبا مقار", direct:"https://ctv.icopts.app/ElmaqarTVHD/index.m3u8", page:"https://coptic.tv/"}
 ];
 var TVALL=TV.concat(TVX), TVX_START=TV.length;
 
