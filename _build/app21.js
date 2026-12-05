@@ -332,6 +332,28 @@ function renderIa() {
   renderIaFacets();
 }
 
+function iaFs() {
+  return '<button type="button" class="iafs" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button>';
+}
+function iaFsWire() {
+  $$("#pv .iafs").forEach(function (b) {
+    b.onclick = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var box = b.parentNode;
+      if (!box) return;
+      var doc = document;
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        (doc.exitFullscreen || doc.webkitExitFullscreen || function () {}).call(doc);
+        return;
+      }
+      var req = box.requestFullscreen || box.webkitRequestFullscreen || box.msRequestFullscreen;
+      if (req) { try { req.call(box); } catch (err) {} return; }
+      var v = box.querySelector("video");
+      if (v && v.webkitEnterFullscreen) { v.webkitEnterFullscreen(); return; }
+      b.style.display = "none";
+    };
+  });
+}
 window.openIaItem = function (id) {
   if (!id) return;
   var pv = document.getElementById("pv"); if (!pv) return;
@@ -373,10 +395,10 @@ window.openIaItem = function (id) {
       var fp = (fv || fa) ? null : pick(/text pdf|pdf/i);
       var fi = (fv || fa || fp) ? null : pick(/jpeg|png|gif/i);
       var play = "";
-      if (fv) play = '<div class="iaplay"><video controls playsinline preload="metadata" src="' + mv(fv) + '"></video></div>';
-      else if (fa) play = '<div class="iaplay"><audio controls preload="metadata" src="' + mv(fa) + '"></audio></div>';
-      else if (fp) play = '<div class="iaplay"><iframe src="' + mv(fp) + '" title="PDF" loading="lazy"></iframe></div>';
-      else if (fi) play = '<div class="iaplay"><img src="' + mv(fi) + '" alt=""></div>';
+      if (fv) play = '<div class="iaplay">' + iaFs() + '<video controls playsinline preload="metadata" src="' + mv(fv) + '"></video></div>';
+      else if (fa) play = '<div class="iaplay">' + iaFs() + '<audio controls preload="metadata" src="' + mv(fa) + '"></audio></div>';
+      else if (fp) play = '<div class="iaplay">' + iaFs() + '<iframe src="' + mv(fp) + '" title="PDF" loading="lazy" allowfullscreen></iframe></div>';
+      else if (fi) play = '<div class="iaplay">' + iaFs() + '<img src="' + mv(fi) + '" alt=""></div>';
       var shown = files.slice(0, 40);
       var rows = shown.map(function (f) {
         return '<div class="iaf">'
@@ -399,6 +421,7 @@ window.openIaItem = function (id) {
         +   '</div>'
         + '</div></div>';
       document.getElementById("pvx").onclick = closePreview;
+      iaFsWire();
     })
     .catch(function (e) {
       pv.innerHTML = '<div class="pvh"><span>📦 ' + iaEsc(id) + '</span><button id="pvx" aria-label="close">✕</button></div><div class="pvb"><div class="status">مقدرتش أجيب بيانات العنصر (' + iaEsc(String(e && e.message || e)) + ').</div></div>';
