@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-05 18:19 UTC";
+var SECSTAMP="2026-12-05 18:51 UTC";
 var SECNEWS=[
 {"t": "FBI Warns Hackers Are Using Autonomous AI to Attack Government and Critical Infrastructure", "d": "Hackers are using autonomous artificial intelligence (AI) frameworks to attack government, law enforcement, and critical infrastructure organizations around the world, the U.S. Federal Bureau of Investigation (FBI) warned today. The campaigns have been running since at least October. The tools automate intrusion…", "u": "https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html", "ts": "2026-12-05T17:28:53Z", "c": ""},
 {"t": "Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns", "d": "Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027. From that date, under the plan Google announced yesterday, visitors to an affected site will see a full-page…", "u": "https://thehackernews.com/2026/12/google-chrome-to-distrust-p-256-ca-keys.html", "ts": "2026-12-05T11:17:01Z", "c": ""},
