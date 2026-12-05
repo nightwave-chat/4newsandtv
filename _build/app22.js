@@ -49,8 +49,7 @@ function renderMusic() {
   var chips = [["all", "الكل"]].concat(MU_FEEDS.map(function (f) { return [f[0], f[1]]; })).map(function (c) {
     return '<button data-m="' + c[0] + '" class="' + (muState.src === c[0] ? "on" : "") + '">' + muEsc(c[1]) + '</button>';
   }).join("");
-  var h = '<div class="iahead">🎧 أخبار الموسيقى <span>من فيدات المجلات نفسها</span></div>'
-    + '<div class="muf">' + chips + '</div>';
+  var h = '<div class="muf">' + chips + '</div>';
   if (muState.busy && !muState.items.length) h += '<div class="status">بيجيب آخر الأخبار…</div>';
   else if (!muState.items.length) h += '<div class="status">' + (muState.err ? 'مقدرتش أجيب الفيدات (' + muEsc(muState.err) + '). جرّب تاني بعد شوية.' : 'لسه مفيش أخبار محمّلة.') + '</div>';
   else {

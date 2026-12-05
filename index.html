@@ -556,13 +556,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052318"></script>
-<script src="secnews.js?v=202612052318"></script>
-<script src="pagannews.js?v=202612052318"></script>
-<script src="haltaalam.js?v=202612052318"></script>
-<script src="trends.js?v=202612052318"></script>
-<script src="keywords.js?v=202612052318"></script>
-<script src="adab.js?v=202612052318"></script>
+<script src="events.js?v=202612052324"></script>
+<script src="secnews.js?v=202612052324"></script>
+<script src="pagannews.js?v=202612052324"></script>
+<script src="haltaalam.js?v=202612052324"></script>
+<script src="trends.js?v=202612052324"></script>
+<script src="keywords.js?v=202612052324"></script>
+<script src="adab.js?v=202612052324"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -2897,8 +2897,7 @@ function renderMusic() {
   var chips = [["all", "الكل"]].concat(MU_FEEDS.map(function (f) { return [f[0], f[1]]; })).map(function (c) {
     return '<button data-m="' + c[0] + '" class="' + (muState.src === c[0] ? "on" : "") + '">' + muEsc(c[1]) + '</button>';
   }).join("");
-  var h = '<div class="iahead">🎧 أخبار الموسيقى <span>من فيدات المجلات نفسها</span></div>'
-    + '<div class="muf">' + chips + '</div>';
+  var h = '<div class="muf">' + chips + '</div>';
   if (muState.busy && !muState.items.length) h += '<div class="status">بيجيب آخر الأخبار…</div>';
   else if (!muState.items.length) h += '<div class="status">' + (muState.err ? 'مقدرتش أجيب الفيدات (' + muEsc(muState.err) + '). جرّب تاني بعد شوية.' : 'لسه مفيش أخبار محمّلة.') + '</div>';
   else {
