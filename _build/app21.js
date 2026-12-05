@@ -419,9 +419,13 @@ window.openIaItem = function (id) {
         +     ((!rows && locked) ? '<div class="pvn"><a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer">افتح العنصر على archive.org</a></div>' : '')
         +     '<div class="pvn">الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div>'
         +   '</div>'
-        + '</div></div>';
-      document.getElementById("pvx").onclick = closePreview;
+        + '</div>'
+        + '<div class="iarel" id="iarel"><div class="iarelh">عناصر قريبة من ده <span>من أرشيف الإنترنت نفسه</span></div><div class="iarelg" id="iarelg"></div></div>'
+        + '</div>';
+      document.getElementById("pvx").onclick = window.nwCloseIa || closePreview;
       iaFsWire();
+      try { if (history.pushState) history.pushState({ iaid: id }, "", "#item=" + encodeURIComponent(id)); } catch (e) {}
+      try { if (window.nwIaRel) window.nwIaRel(id, m); } catch (e) {}
     })
     .catch(function (e) {
       pv.innerHTML = '<div class="pvh"><span>📦 ' + iaEsc(id) + '</span><button id="pvx" aria-label="close">✕</button></div><div class="pvb"><div class="status">مقدرتش أجيب بيانات العنصر (' + iaEsc(String(e && e.message || e)) + ').</div></div>';

@@ -440,6 +440,10 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   #t-ia .iafm,#pv .iafm{flex:0 0 auto;white-space:nowrap}
 }
 .tvgrp{flex-basis:100%;color:var(--dim2);font:600 10px/1 inherit;letter-spacing:.06em;padding:8px 2px 2px}
+.iarel{margin-top:14px;border-top:1px solid #1d2a40;padding-top:10px}
+.iarelh{font:600 12px/1.4 inherit;color:var(--tx);margin-bottom:8px}
+.iarelh span{color:var(--dim2);font-weight:400;font-size:10px;margin-inline-start:6px}
+.iarelg .iagrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 </style>
 </head>
 <body>
@@ -557,13 +561,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052345"></script>
-<script src="secnews.js?v=202612052345"></script>
-<script src="pagannews.js?v=202612052345"></script>
-<script src="haltaalam.js?v=202612052345"></script>
-<script src="trends.js?v=202612052345"></script>
-<script src="keywords.js?v=202612052345"></script>
-<script src="adab.js?v=202612052345"></script>
+<script src="events.js?v=202612052351"></script>
+<script src="secnews.js?v=202612052351"></script>
+<script src="pagannews.js?v=202612052351"></script>
+<script src="haltaalam.js?v=202612052351"></script>
+<script src="trends.js?v=202612052351"></script>
+<script src="keywords.js?v=202612052351"></script>
+<script src="adab.js?v=202612052351"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -2862,9 +2866,13 @@ window.openIaItem = function (id) {
         +     ((!rows && locked) ? '<div class="pvn"><a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer">افتح العنصر على archive.org</a></div>' : '')
         +     '<div class="pvn">الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div>'
         +   '</div>'
-        + '</div></div>';
-      document.getElementById("pvx").onclick = closePreview;
+        + '</div>'
+        + '<div class="iarel" id="iarel"><div class="iarelh">عناصر قريبة من ده <span>من أرشيف الإنترنت نفسه</span></div><div class="iarelg" id="iarelg"></div></div>'
+        + '</div>';
+      document.getElementById("pvx").onclick = window.nwCloseIa || closePreview;
       iaFsWire();
+      try { if (history.pushState) history.pushState({ iaid: id }, "", "#item=" + encodeURIComponent(id)); } catch (e) {}
+      try { if (window.nwIaRel) window.nwIaRel(id, m); } catch (e) {}
     })
     .catch(function (e) {
       pv.innerHTML = '<div class="pvh"><span>📦 ' + iaEsc(id) + '</span><button id="pvx" aria-label="close">✕</button></div><div class="pvb"><div class="status">مقدرتش أجيب بيانات العنصر (' + iaEsc(String(e && e.message || e)) + ').</div></div>';
@@ -3057,6 +3065,89 @@ window.nwRefreshTab = function () {
     } catch (e) {}
   }
 };
+/* ---------- related items under an open archive item, lazy loaded ---------- */
+window.nwCloseIa = function () {
+  try { if (history.replaceState) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  try { closePreview(); } catch (e) {}
+};
+window.nwIaRel = function (id, m) {
+  var box = document.getElementById("iarel");
+  if (!box) return;
+  var started = false;
+  function one(v) { return Object.prototype.toString.call(v) === "[object Array]" ? v[0] : v; }
+  var STOP = /^(the|and|for|with|from|this|that|into|over|old|new|de|la|le|el|al|of|in|on|by|to|a|an|vol|volume|part|book|books|image|images|photo|photos|picture|pictures|collection|human|humanity|humanitas|brief|unknown|other|more|misc)$/i;
+  function words(t, n) {
+    return String(t || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/)
+      .filter(function (w) { return w.length >= 4 && !STOP.test(w); }).slice(0, n);
+  }
+  function mediatypeOf(v) {
+    var t = String(v || "").toLowerCase();
+    if (/text|book|pdf|djvu|epub/.test(t)) return "texts";
+    if (/image|photo|picture/.test(t)) return "image";
+    if (/audio|sound|music/.test(t)) return "audio";
+    if (/movie|video|film/.test(t)) return "movies";
+    if (/software|data/.test(t)) return "software";
+    return "";
+  }
+  function runQuery(q, g, id, attempt) {
+    var u = "https://archive.org/services/search/beta/page_production/?user_query=" + encodeURIComponent(q)
+      + "&hits_per_page=12&page=1&aggregations_size=0";
+    return fetch(u, { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var b = d && d.response && d.response.body;
+        var hits = (b && b.hits && b.hits.hits) || [];
+        var docs = hits.map(function (h) { return iaNorm(h.fields || {}); })
+          .filter(function (x) { return x && x.identifier && x.identifier !== id; }).slice(0, 12);
+        if (docs.length) { paint(docs, g, id); return true; }
+        return false;
+      });
+  }
+  function paint(docs, g, id) {
+    g.innerHTML = docs.map(iaCard).join("");
+    g.querySelectorAll(".iac").forEach(function (c) {
+      c.onclick = function () { var nid = c.getAttribute("data-id"); if (nid) openIaItem(nid); };
+    });
+  }
+  function load() {
+    if (started) return;
+    started = true;
+    var g = document.getElementById("iarelg");
+    if (!g) return;
+    g.innerHTML = '<div class="status">بندوّر على عناصر قريبة…</div>';
+    var id2 = id;
+    var mt = mediatypeOf(m && m.mediatype);
+    var tw = words(m && m.title, 4);
+    var su = words(one(m && m.subject), 2);
+    var co = one(m && m.collection);
+    var qs = [];
+    if (tw.length) qs.push("(" + tw.map(function (w) { return "title:" + w; }).join(" OR ") + ")" + (mt ? " AND mediatype:" + mt : ""));
+    if (su.length) qs.push("(" + su.map(function (w) { return "subject:" + w; }).join(" OR ") + ")" + (mt ? " AND mediatype:" + mt : ""));
+    if (co) qs.push('collection:"' + String(co).replace(/["\\]/g, "") + '"' + (mt ? " AND mediatype:" + mt : ""));
+    var i = 0;
+    function next() {
+      if (i >= qs.length) { g.innerHTML = '<div class="status">مفيش عناصر قريبة واضحة للعنصر ده على أرشيف الإنترنت.</div>'; return; }
+      var q = qs[i++] + " AND NOT identifier:" + id2;
+      runQuery(q, g, id2).then(function (ok) { if (!ok) next(); })
+        .catch(function () { if (i >= qs.length) g.innerHTML = '<div class="status">مقدرتش أجيب العناصر القريبة دلوقتي.</div>'; else next(); });
+    }
+    next();
+  }
+  if (window.IntersectionObserver) {
+    var rootEl = box.parentElement;
+    while (rootEl && rootEl !== document.body && rootEl.scrollHeight <= rootEl.clientHeight + 4) rootEl = rootEl.parentElement;
+    var root = (rootEl && rootEl !== document.body) ? rootEl : null;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { try { io.disconnect(); } catch (err) {} load(); } });
+    }, { root: root, rootMargin: "300px" });
+    io.observe(box);
+  } else load();
+};
+window.addEventListener("popstate", function () {
+  var m = /#item=([^&]+)/.exec(location.hash || "");
+  if (m) { try { window.openIaItem(decodeURIComponent(m[1])); } catch (e) {} }
+  else { try { closePreview(); } catch (e) {} }
+});
 /* ---------- boot ---------- */
 renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderTrends();renderAdab();renderSports();loadSports();setInterval(loadSports,60000);
 window.evSetFilter=evSetFilter;window.refreshEvents=refreshEvents;window.openSec=openSec;window.openPagan=openPagan;window.moonDisc=moonDisc;window.openHalt=openHalt;window.refreshTrends=refreshTrends;window.openAdab=openAdab;window.refreshAdab=refreshAdab;renderTimeChips();buildCats();buildSrcBar();renderAll();
