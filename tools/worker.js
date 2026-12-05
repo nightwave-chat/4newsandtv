@@ -511,8 +511,10 @@ export default {
     }
     if (url.pathname === '/conv') return convert(req);
     if (url.pathname === '/ytcheck') {
-      const v = url.searchParams.get('v') || '';
-      if (!/^[A-Za-z0-9_-]{11}$/.test(v)) return jout({ ok: false, reason: 'bad id' }, 400);
+      let v = (url.searchParams.get('v') || url.searchParams.get('url') || '').trim();
+      const mm = v.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/|\/v\/)([A-Za-z0-9_-]{11})/);
+      if (mm) v = mm[1];
+      if (!/^[A-Za-z0-9_-]{11}$/.test(v)) return jout({ ok: false, reason: 'not a youtube link' }, 400);
       const j = await ytPublic(v);
       return jout(j ? { ok: true, title: j.title, author: j.author_name } : { ok: false, reason: 'not a public video' });
     }

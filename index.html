@@ -439,6 +439,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   #t-ia .iafn,#pv .iafn{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #t-ia .iafm,#pv .iafm{flex:0 0 auto;white-space:nowrap}
 }
+.tvgrp{flex-basis:100%;color:var(--dim2);font:600 10px/1 inherit;letter-spacing:.06em;padding:8px 2px 2px}
 </style>
 </head>
 <body>
@@ -556,13 +557,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052336"></script>
-<script src="secnews.js?v=202612052336"></script>
-<script src="pagannews.js?v=202612052336"></script>
-<script src="haltaalam.js?v=202612052336"></script>
-<script src="trends.js?v=202612052336"></script>
-<script src="keywords.js?v=202612052336"></script>
-<script src="adab.js?v=202612052336"></script>
+<script src="events.js?v=202612052343"></script>
+<script src="secnews.js?v=202612052343"></script>
+<script src="pagannews.js?v=202612052343"></script>
+<script src="haltaalam.js?v=202612052343"></script>
+<script src="trends.js?v=202612052343"></script>
+<script src="keywords.js?v=202612052343"></script>
+<script src="adab.js?v=202612052343"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1273,6 +1274,20 @@ var TV=[
  {n:"TRT World",direct:"https://tv-trtworld.medya.trt.com.tr/master.m3u8",yt:ytLive("UC7fWeaHhqgM4Ry-RMpM2YYw"),page:"https://www.trtworld.com/live"},
  {n:"DW Arabic",direct:"https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8",yt:ytLive("UC30ditU5JI16o5NbFsHde_Q"),page:"https://www.dw.com/ar/live-tv/channel-arabic"}
 ];
+
+/* ---------- Coptic / Christian satellite channels: direct HLS only, verified playing ---------- */
+var TVX=[
+ {n:"CTV · القبطية", direct:"https://ctv.icopts.app/CTV/index.fmp4.m3u8", page:"https://coptic.tv/"},
+ {n:"أغابي", direct:"https://5b622f07944df.streamlock.net/aghapy.tv/aghapy.smil/playlist.m3u8", page:"https://aghapy.tv/"},
+ {n:"كوجي", direct:"https://5d658d7e9f562.streamlock.net/koogi.tv/koogi.smil/playlist.m3u8", page:"https://koogi.tv/"},
+ {n:"الحرية", direct:"https://m3.livecdn.io/alhorreya.tv/alhorreya.smil/playlist.m3u8", page:"https://alhorreya.tv/live"},
+ {n:"نورسات", direct:"https://live.kwikmotion.com/nour4satlive/livestream/playlist.m3u8", page:"https://noursat.tv/"},
+ {n:"تيلي لوميار", direct:"https://live.kwikmotion.com/nour8satlive/livestream/playlist.m3u8", page:"https://telelumiere.com/"},
+ {n:"نور القداس", direct:"https://live.kwikmotion.com/nour1satlive/livestream/playlist.m3u8", page:"https://noursat.tv/"},
+ {n:"الحياة", direct:"https://cdn3.wowza.com/5/OE5HREpIcEkySlNT/alhayat-live/ngrp:livestream_all/playlist.m3u8", page:"https://alhayat.tv/"}
+];
+var TVALL=TV.concat(TVX), TVX_START=TV.length;
+
 var JER=[
  {n:"Western Wall: prayer hall",direct:"https://cdn1.cast-tv.com/23595/Live_Kotel1_ABR/playlist.m3u8",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfc",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
  {n:"Western Wall: the Wall",direct:"https://cdn2.cast-tv.com/23595/Live_Kotel2_ABR/playlist.m3u8",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfd",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
@@ -1308,16 +1323,17 @@ function ytPlay(box,src){
   box.innerHTML='<iframe src="'+esc(src)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 }
 function playTV(i,mode){
-  var c=TV[i];curTV=i;
+  var c=TVALL[i];curTV=i;
   if(mode)tvPref=mode;
   tvMode=(tvPref==="yt"&&c.direct)?"yt":(c.direct?"direct":"yt");
   var box=$("#tvframe");
   if(tvMode==="yt")ytPlay(box,c.yt);else hlsPlay(box,c.direct);
   $("#tvname").innerHTML="<b>"+esc(c.n)+"</b>";
   $("#tvlink").href=c.page;
-  $("#tvbar").querySelectorAll(".chip").forEach(function(x,k){x.classList.toggle("on",k===i)});
+  $("#tvbar").querySelectorAll(".chip").forEach(function(x,k){x.classList.toggle("on",+x.dataset.i===i)});
   document.querySelectorAll("#tvswitch button").forEach(function(b){b.classList.toggle("on",b.dataset.m===tvMode)});
   document.querySelector("#tvswitch button[data-m=direct]").style.display=c.direct?"":"none";
+  var yb=document.querySelector("#tvswitch button[data-m=yt]");if(yb)yb.style.display=c.yt?"":"none";
 }
 function playJer(i){
   var c=JER[i],box=$("#jerframe");
@@ -1328,7 +1344,15 @@ function playJer(i){
   $("#jerlink").href=c.page;
   $("#jerbar").querySelectorAll(".chip").forEach(function(x,k){x.classList.toggle("on",k===i)});
 }
-mkBar("#tvbar",TV,playTV);mkBar("#jerbar",JER,playJer);
+function buildTVBar(){
+  var b=$("#tvbar");b.innerHTML="";
+  TVALL.forEach(function(c,i){
+    if(i===TVX_START){var s=document.createElement("span");s.className="tvgrp";s.textContent="قنوات مباشرة";b.appendChild(s);}
+    var e=document.createElement("button");e.className="chip";e.dataset.i=i;e.textContent=c.n;
+    e.onclick=function(){playTV(i)};b.appendChild(e);
+  });
+}
+buildTVBar();mkBar("#jerbar",JER,playJer);
 document.querySelectorAll("#tvswitch button").forEach(function(b){b.onclick=function(){playTV(curTV,b.dataset.m)}});
 
 /* ---------- صحف اليوم : Egyptian print editions ---------- */
