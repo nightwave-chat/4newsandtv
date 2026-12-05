@@ -8,7 +8,7 @@ const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
 const STATE_KEY = 'state';
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET,HEAD,OPTIONS',
+  'Access-Control-Allow-Methods': 'GET,HEAD,POST,OPTIONS',
   'Access-Control-Allow-Headers': '*',
   'Cache-Control': 'no-store',
 };
@@ -373,6 +373,90 @@ async function proxyFeed(url) {
   return new Response(await r.text(), { status: 200, headers: h });
 }
 
+
+/* ---------- YouTube -> MP3/MP4 converter (server side) ----------
+ * POST /conv  {url, mode:'mp3'|'mp4', quality}   Body forwarded to public cobalt API
+ * instances from the Worker, so the browser never talks to them directly (no CORS,
+ * no ISP blocking, and the instance pool can change without touching the page).
+ * GET /file?u=<url>  streams the finished file back from this origin (Range aware).
+ */
+const COBALT = [
+  'https://cobaltapi.cjs.nz/',
+  'https://rue-cobalt.xenon.zone/',
+  'https://cobalt-api.ayo.tf/',
+  'https://cobalt-backend.canine.tools/',
+];
+const FILE_HOSTS = ['cobaltapi.cjs.nz', 'rue-cobalt.xenon.zone', 'cobalt-api.ayo.tf'];
+
+function jout(obj, status) {
+  return new Response(JSON.stringify(obj), { status: status || 200, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
+}
+
+async function convert(req) {
+  let b;
+  try { b = await req.json(); } catch (e) { return jout({ error: { code: 'bad_request' } }, 400); }
+  const u = String(b.url || '').trim();
+  if (!/^https?:\/\/[^\s]+$/i.test(u)) return jout({ error: { code: 'error.api.link.invalid' } }, 400);
+  const mp3 = b.mode !== 'mp4';
+  const payload = { url: u, downloadMode: mp3 ? 'audio' : 'auto', filenameStyle: 'basic' };
+  if (mp3) { payload.audioFormat = 'mp3'; payload.audioBitrate = String(b.quality || '128'); }
+  else { payload.videoQuality = String(b.quality || '720'); }
+  const tried = [];
+  for (const inst of COBALT) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 14000);
+    try {
+      const r = await fetch(inst, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctl.signal,
+      });
+      clearTimeout(t);
+      const txt = await r.text();
+      let j = null;
+      try { j = JSON.parse(txt); } catch (e) {}
+      if (!j) { tried.push({ i: inst, c: 'html_' + r.status }); continue; }
+      if ((j.status === 'tunnel' || j.status === 'redirect' || j.status === 'stream') && j.url) {
+        const abs = j.url.charAt(0) === '/' ? new URL(j.url, inst).toString() : j.url;
+        return jout({ status: j.status, url: abs, filename: j.filename || '', filesize: j.filesize || 0, via: inst, tried });
+      }
+      tried.push({ i: inst, c: (j.error && j.error.code) || j.status || 'unknown' });
+    } catch (e) {
+      clearTimeout(t);
+      tried.push({ i: inst, c: e && e.name === 'AbortError' ? 'timeout' : 'net' });
+    }
+  }
+  const codes = tried.map(x => x.c);
+  let code = 'error.api.all_failed';
+  if (codes.some(c => /content\.(video|post)\.unavailable/.test(c))) code = 'error.api.content.video.unavailable';
+  else if (codes.some(c => /link\.(unsupported|invalid)/.test(c))) code = 'error.api.link.unsupported';
+  else if (codes.some(c => /auth\.jwt/.test(c))) code = 'error.api.auth.jwt.missing';
+  else if (codes.every(c => c === 'net' || c === 'timeout')) code = 'error.api.unreachable';
+  return jout({ error: { code }, tried });
+}
+
+async function proxyFile(u, req, name0) {
+  let t;
+  try { t = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: CORS }); }
+  if (!FILE_HOSTS.includes(t.hostname)) return new Response('host not allowed', { status: 400, headers: CORS });
+  const inH = { 'User-Agent': UA, Accept: '*/*' };
+  const rng = req.headers.get('Range');
+  if (rng) inH.Range = rng;
+  let r;
+  try { r = await fetch(t.toString(), { headers: inH, redirect: 'follow' }); }
+  catch (e) { return new Response('upstream failed', { status: 502, headers: CORS }); }
+  if (!r.ok && r.status !== 206) return new Response('converter returned ' + r.status, { status: 502, headers: CORS });
+  const h = new Headers(CORS);
+  ['content-type', 'content-length', 'content-range', 'accept-ranges', 'last-modified'].forEach(k => {
+    const v = r.headers.get(k); if (v) h.set(k, v);
+  });
+  h.set('Cache-Control', 'no-store');
+  const name = String(name0 || t.searchParams.get('fn') || 'audio.mp3').replace(/[^\w.\-]+/g, '_').slice(0, 120);
+  h.set('Content-Disposition', 'attachment; filename="' + name + '"');
+  return new Response(r.body, { status: r.status === 206 ? 206 : 200, headers: h });
+}
+
 export default {
   async scheduled(event, env, ctx) {
     console.log('cron-fire ' + (event && event.cron ? event.cron : '?'));
@@ -403,6 +487,12 @@ export default {
       const u = url.searchParams.get('u') || '';
       if (!u) return new Response('missing u', { status: 400, headers: CORS });
       return proxyMedia(u, req);
+    }
+    if (url.pathname === '/conv') return convert(req);
+    if (url.pathname === '/file') {
+      const u = url.searchParams.get('u') || '';
+      if (!u) return new Response('missing u', { status: 400, headers: CORS });
+      return proxyFile(u, req, url.searchParams.get('fn') || '');
     }
     if (url.pathname === '/reddit') return proxyReddit(url);
     if (url.pathname === '/feed') return proxyFeed(url);

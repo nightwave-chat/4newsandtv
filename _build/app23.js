@@ -33,13 +33,14 @@
     } else {
       var el = document.getElementById("t-" + t); if (el) el.classList.add("on");
     }
+    if (t === "music" && window.nwMusicEnsure) { try { window.nwMusicEnsure(); } catch (e) {} }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function paint() {
     var nav = document.getElementById("nav");
     if (nav) {
       nav.innerHTML = SECTIONS.map(function (s) {
-        return '<button data-sec="' + s.k + '" class="' + (s.k === curSec ? "on" : "") + '">' + esc(s.ar) + '</button>';
+        return '<button data-sec="' + s.k + '" class="' + (s.k === curSec ? "on" : "") + '">' + esc(nwIsEn() ? s.en : s.ar) + '</button>';
       }).join("");
       nav.querySelectorAll("button").forEach(function (b) {
         b.onclick = function () { openSec(b.getAttribute("data-sec")); };
@@ -49,8 +50,8 @@
     if (box) {
       var s = byKey(curSec);
       box.innerHTML = s.tabs.map(function (t) {
-        if (t[0] === "dl") return '<button data-dl="1">' + esc(t[1]) + '</button>';
-        return '<button data-t="' + t[0] + '" class="' + (t[0] === curTab ? "on" : "") + '">' + esc(t[1]) + '</button>';
+        if (t[0] === "dl") return '<button data-dl="1">' + esc(nwIsEn() ? t[2] : t[1]) + '</button>';
+        return '<button data-t="' + t[0] + '" class="' + (t[0] === curTab ? "on" : "") + '">' + esc(nwIsEn() ? t[2] : t[1]) + '</button>';
       }).join("");
       box.querySelectorAll("button[data-t]").forEach(function (b) {
         b.onclick = function () { openTab(b.getAttribute("data-t")); };
@@ -70,6 +71,7 @@
     curTab = t; lastIn[k] = t;
     showTab(t); paint();
   }
+  window.nwPaintNav = paint;
   window.nwOpenTab = openTab;
   window.nwOpenSec = openSec;
 

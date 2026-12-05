@@ -23,7 +23,7 @@ function buildSrcBar(){
 
 /* ---------- refresh ---------- */
 var lastUpdate=0;
-function agoWord(s){return s<60?"من "+toAr(s)+" ثانية":(s<3600?"من "+toAr(Math.floor(s/60))+" دقيقة":"من "+toAr(Math.floor(s/3600))+" ساعة")}
+function agoWord(s){var n=s<60?[s,T("unit.sec")]:(s<3600?[Math.floor(s/60),T("unit.min")]:[Math.floor(s/3600),T("unit.hr")]);return T("ago.pre")+" "+nwNum(n[0])+" "+n[1]}
 function tickAgo(){var e=document.getElementById("lastup");if(!e)return;if(!lastUpdate){e.textContent="-";return}e.textContent=agoWord(Math.max(0,Math.floor((Date.now()-lastUpdate)/1000)))}
 function refresh(){
   Promise.all(FEEDS.map(loadFeed)).then(function(){

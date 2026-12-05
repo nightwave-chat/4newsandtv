@@ -12,14 +12,14 @@ function renderNews(list,cmap){
   var html="";
   REGIONS.forEach(function(r){
     var arr=buckets[r[0]];if(!arr.length)return;
-    html+='<div class="reg"><div class="rhead"><span>'+r[1]+'</span><em>'+arr.length+'</em></div>';
+    html+='<div class="reg"><div class="rhead"><span>'+T("reg."+r[0])+'</span><em>'+nwNum(arr.length)+'</em></div>';
     html+=arr.slice(0,14).map(function(i){return itemHTML(i,cmap[i.key]||1)}).join("");
     if(arr.length>14)html+='<div class="status">+'+toAr(arr.length-14)+' كمان</div>';
     html+='</div>';
   });
   var cached=(typeof items!=="undefined"&&items)?Object.keys(items).length:0;
-  $("#regions").innerHTML=html||('<div class="status">'+(cached===0?"بنجيب الأخبار…":"مفيش حاجة في الفترة دي. جرّب مدى زمني أطول.")+'</div>');
-  $("#newscount").textContent=toAr(list.length)+" خبر";
+  $("#regions").innerHTML=html||('<div class="status">'+(cached===0?T("loading.news"):T("empty.window"))+'</div>');
+  $("#newscount").textContent=nwNum(list.length)+" "+T("unit.story");
   var cf=$("#cfilter");
   if(state.country){
     var g=GBY[state.country];

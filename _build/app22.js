@@ -17,8 +17,10 @@ function muLoad() {
   if (muState.busy) return;
   muState.busy = true; muState.err = ""; renderMusic();
   Promise.all(MU_FEEDS.map(function (f) {
-    return fetch(MU_BASE + f[0] + "&t=" + Date.now())
-      .then(function (r) { if (!r.ok) throw new Error(f[1] + " " + r.status); return r.text(); })
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var to = ctl ? setTimeout(function () { ctl.abort(); }, 12000) : null;
+    return fetch(MU_BASE + f[0] + "&t=" + Date.now(), { signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (to) clearTimeout(to); if (!r.ok) throw new Error(f[1] + " " + r.status); return r.text(); })
       .then(function (t) { return { name: f[1], key: f[0], xml: t }; })
       .catch(function (e) { return { name: f[1], key: f[0], err: String(e && e.message || e) }; });
   })).then(function (res) {
@@ -49,11 +51,11 @@ function renderMusic() {
   }).join("");
   var h = '<div class="iahead">🎧 أخبار الموسيقى <span>من فيدات المجلات نفسها</span></div>'
     + '<div class="muf">' + chips + '</div>';
-  if (muState.busy) h += '<div class="status">بيجيب آخر الأخبار…</div>';
+  if (muState.busy && !muState.items.length) h += '<div class="status">بيجيب آخر الأخبار…</div>';
   else if (!muState.items.length) h += '<div class="status">' + (muState.err ? 'مقدرتش أجيب الفيدات (' + muEsc(muState.err) + '). جرّب تاني بعد شوية.' : 'لسه مفيش أخبار محمّلة.') + '</div>';
   else {
     var list = muState.items.filter(function (i) { return muState.src === "all" || i.k === muState.src; }).slice(0, 60);
-    h += '<div class="iacount">' + list.length + ' خبر · آخر تحديث ' + (muState.at ? stampHtml(muState.at, 1) : "?") + '</div>';
+    h += '<div class="iacount">' + list.length + ' خبر · آخر تحديث ' + (muState.at ? stampHtml(muState.at, 1) : "?") + (muState.busy ? ' · بيتحدّث…' : '') + '</div>';
     h += '<div class="muli">' + list.map(function (i) {
       return '<div class="mui">'
         + '<div class="muh" dir="auto">' + muEsc(i.t) + '</div>'
@@ -68,10 +70,11 @@ function renderMusic() {
   box.innerHTML = h;
   $$("#mu button[data-m]").forEach(function (b) { b.onclick = function () { muState.src = b.dataset.m; renderMusic(); }; });
 }
+window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoad(); };
 (function () {
   var ra = renderAll; renderAll = function () { ra(); try { renderMusic(); } catch (e) {} };
   document.addEventListener("click", function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button[data-t="music"]') : null;
-    if (b && !muState.loaded && !muState.busy) muLoad();
+    if (b) window.nwMusicEnsure();
   }, true);
 })();

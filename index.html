@@ -444,8 +444,9 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 <body>
 <header id="top">
   <div class="brand">NIGHTWAVE<span>MONITOR</span></div>
-  <div class="live"><i></i>مباشر</div>
+  <div class="live"><i></i><span data-i18n="live">مباشر</span></div>
   <input id="q" type="search" placeholder="دوّر في الأخبار" autocomplete="off">
+  <button id="langbtn" type="button" style="display:none;background:none;border:1px solid #24304a;color:var(--cy);font:600 10px/1 inherit;letter-spacing:.06em;padding:4px 8px;border-radius:3px;cursor:pointer;margin-inline-end:6px">EN</button>
   <div id="clock">--:--:-- UTC</div>
 </header>
 <nav id="nav"></nav>
@@ -457,9 +458,9 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
       <div class="mktnote" id="mktnote"></div>
     </div>
     <div id="subnav">
-      <button data-s="map" class="on">خريطة</button>
-      <button data-s="news">أخبار</button>
-      <button data-s="ins">تحليلات</button>
+      <button data-s="map" class="on" data-i18n="sub.map">خريطة</button>
+      <button data-s="news" data-i18n="sub.news">أخبار</button>
+      <button data-s="ins" data-i18n="sub.ins">تحليلات</button>
     </div>
     <div id="grid3" data-sub="map">
       <div class="col col-map">
@@ -555,13 +556,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612052305"></script>
-<script src="secnews.js?v=202612052305"></script>
-<script src="pagannews.js?v=202612052305"></script>
-<script src="haltaalam.js?v=202612052305"></script>
-<script src="trends.js?v=202612052305"></script>
-<script src="keywords.js?v=202612052305"></script>
-<script src="adab.js?v=202612052305"></script>
+<script src="events.js?v=202612052318"></script>
+<script src="secnews.js?v=202612052318"></script>
+<script src="pagannews.js?v=202612052318"></script>
+<script src="haltaalam.js?v=202612052318"></script>
+<script src="trends.js?v=202612052318"></script>
+<script src="keywords.js?v=202612052318"></script>
+<script src="adab.js?v=202612052318"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -664,6 +665,102 @@ function loadFeed(f){
    })
    .catch(function(){statusMap[f.id]="fail"});
 }
+/* ---------- interface language ---------- */
+var NW_T = {
+  "live":            { ar: "مباشر", en: "LIVE" },
+  "search.ph":       { ar: "دوّر في الأخبار", en: "search stories" },
+  "sec.news":        { ar: "أخبار", en: "News" },
+  "sec.watch":       { ar: "مشاهدة", en: "Watch" },
+  "sec.world":       { ar: "العالم", en: "World" },
+  "sec.lib":         { ar: "مكتبة", en: "Library" },
+  "sec.fun":         { ar: "ترفيه", en: "Fun" },
+  "tab.mon":         { ar: "الرئيسية", en: "Home" },
+  "tab.feed":        { ar: "أخبار عالمية", en: "World news" },
+  "tab.pap":         { ar: "صحف اليوم", en: "Today's papers" },
+  "tab.adab":        { ar: "أخبار الأدب", en: "Literature" },
+  "tab.tr":          { ar: "تريند", en: "Trending" },
+  "tab.top":         { ar: "بالبلد", en: "By country" },
+  "tab.tv":          { ar: "تلفزيون", en: "TV" },
+  "tab.moon":        { ar: "القمر", en: "Moon" },
+  "tab.jer":         { ar: "كاميرات القدس", en: "Jerusalem cams" },
+  "tab.sp":          { ar: "مباريات", en: "Matches" },
+  "tab.sit":         { ar: "الوضع العالمي", en: "Global situation" },
+  "tab.sec":         { ar: "أمن سيبراني", en: "Cyber security" },
+  "tab.ev":          { ar: "فعاليات", en: "Events" },
+  "tab.ia":          { ar: "أرشيف", en: "Archive" },
+  "tab.dl":          { ar: "تحميل", en: "Downloader" },
+  "tab.music":       { ar: "موسيقى", en: "Music" },
+  "tab.halt":        { ar: "هل تعلم", en: "Did you know" },
+  "sub.map":         { ar: "خريطة", en: "MAP" },
+  "sub.news":        { ar: "أخبار", en: "NEWS" },
+  "sub.ins":         { ar: "تحليلات", en: "INSIGHTS" },
+  "reg.me":          { ar: "الشرق الأوسط", en: "MIDDLE EAST" },
+  "reg.eu":          { ar: "أوروبا", en: "EUROPE" },
+  "reg.us":          { ar: "الولايات المتحدة", en: "UNITED STATES" },
+  "reg.as":          { ar: "آسيا", en: "ASIA" },
+  "reg.af":          { ar: "أفريقيا", en: "AFRICA" },
+  "reg.am":          { ar: "الأمريكتان", en: "AMERICAS" },
+  "reg.oc":          { ar: "أوقيانوسيا", en: "OCEANIA" },
+  "reg.ot":          { ar: "أخرى", en: "OTHER" },
+  "st.pubs":         { ar: "المصادر", en: "PUBLISHERS" },
+  "st.feeds":        { ar: "الفيدات", en: "FEEDS" },
+  "st.stories":      { ar: "الأخبار", en: "STORIES" },
+  "st.window":       { ar: "المدى", en: "WINDOW" },
+  "st.updated":      { ar: "آخر تحديث", en: "LAST UPDATE" },
+  "st.arabic":       { ar: "عربي", en: "Arabic" },
+  "brief.h":         { ar: "ملخص · أهم الموضوعات في الفترة", en: "BRIEF · TOP CLUSTERS IN WINDOW" },
+  "brief.short":     { ar: "ملخص", en: "BRIEF" },
+  "loading":         { ar: "بيقرا الفيدات…", en: "Reading feeds…" },
+  "loading.news":    { ar: "بنجيب الأخبار…", en: "Loading headlines…" },
+  "empty.window":    { ar: "مفيش حاجة في الفترة دي. جرّب مدى زمني أطول.", en: "Nothing in this window yet. Try a longer time range." },
+  "tier.wire":       { ar: "وكالة", en: "WIRE" },
+  "tier.bcast":      { ar: "بث", en: "BCAST" },
+  "tier.spec":       { ar: "متخصص", en: "SPEC" },
+  "unit.story":      { ar: "خبر", en: "stories" },
+  "unit.more":       { ar: "كمان", en: "more" },
+  "unit.sources":    { ar: "مصادر", en: "sources" },
+  "unit.source":     { ar: "مصدر", en: "source" },
+  "fst.feeds":       { ar: "فيد شغال", en: "feeds live" },
+  "fst.saved":       { ar: "خبر محفوظ", en: "stories cached" },
+  "fst.refresh":     { ar: "بيتجدد كل دقيقة", en: "refreshes every minute" },
+  "ago.now":         { ar: "الآن", en: "now" },
+  "ago.pre":         { ar: "من", en: "" },
+  "unit.sec":        { ar: "ثانية", en: "sec ago" },
+  "unit.min":        { ar: "دقيقة", en: "min ago" },
+  "unit.hr":         { ar: "ساعة", en: "hr ago" },
+  "empty.placed":    { ar: "مفيش أخبار مرتبطة بمكان في الفترة دي.", en: "No placed stories in this window." },
+  "lang.toggle":     { ar: "EN", en: "ع" },
+  "lang.title":      { ar: "English", en: "العربية" }
+};
+var NW_LANG = "ar";
+try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
+function T(k) { var e = NW_T[k]; return e ? (NW_LANG === "en" ? e.en : e.ar) : k; }
+function nwIsEn() { return NW_LANG === "en"; }
+function nwNum(n) { return NW_LANG === "en" ? String(n) : toAr(n); }
+function nwCountry(g) {
+  if (!g) return "";
+  if (Object.prototype.toString.call(g) === "[object Array]") return NW_LANG === "en" ? g[0] : (g[1] || g[0]);
+  return String(g);
+}
+function nwApply() {
+  document.documentElement.setAttribute("lang", NW_LANG === "en" ? "en" : "ar");
+  var q = document.getElementById("q"); if (q) q.placeholder = T("search.ph");
+  var lv = document.querySelector(".live"); if (lv) lv.innerHTML = "<i></i>" + T("live");
+  if (window.nwPaintNav) window.nwPaintNav();
+  try { if (typeof renderAll === "function") renderAll(); } catch (e) {}
+  try { if (typeof renderMusic === "function") renderMusic(); } catch (e) {}
+  try { if (typeof renderIa === "function") renderIa(); } catch (e) {}
+  document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = T(el.getAttribute("data-i18n")); });
+  var b = document.getElementById("langbtn");
+  if (b) { b.textContent = T("lang.toggle"); b.title = T("lang.title"); }
+}
+function nwSetLang(l) {
+  NW_LANG = (l === "en") ? "en" : "ar";
+  try { localStorage.setItem("nwlang", NW_LANG); } catch (e) {}
+  nwApply();
+}
+function nwToggleLang() { nwSetLang(NW_LANG === "en" ? "ar" : "en"); }
+setTimeout(function () { try { nwApply(); } catch (e) {} }, 0);
 /* ---------- classification ---------- */
 var CATS=[["conflict","صراعات"],["politics","سياسة"],["economy","اقتصاد"],["energy","طاقة"],["technology","تكنولوجيا"],["sports","رياضة"],["culture","ثقافة"]];
 var KW={
@@ -904,14 +1001,14 @@ function renderNews(list,cmap){
   var html="";
   REGIONS.forEach(function(r){
     var arr=buckets[r[0]];if(!arr.length)return;
-    html+='<div class="reg"><div class="rhead"><span>'+r[1]+'</span><em>'+arr.length+'</em></div>';
+    html+='<div class="reg"><div class="rhead"><span>'+T("reg."+r[0])+'</span><em>'+nwNum(arr.length)+'</em></div>';
     html+=arr.slice(0,14).map(function(i){return itemHTML(i,cmap[i.key]||1)}).join("");
     if(arr.length>14)html+='<div class="status">+'+toAr(arr.length-14)+' كمان</div>';
     html+='</div>';
   });
   var cached=(typeof items!=="undefined"&&items)?Object.keys(items).length:0;
-  $("#regions").innerHTML=html||('<div class="status">'+(cached===0?"بنجيب الأخبار…":"مفيش حاجة في الفترة دي. جرّب مدى زمني أطول.")+'</div>');
-  $("#newscount").textContent=toAr(list.length)+" خبر";
+  $("#regions").innerHTML=html||('<div class="status">'+(cached===0?T("loading.news"):T("empty.window"))+'</div>');
+  $("#newscount").textContent=nwNum(list.length)+" "+T("unit.story");
   var cf=$("#cfilter");
   if(state.country){
     var g=GBY[state.country];
@@ -965,11 +1062,11 @@ function scoreList(list){
 }
 function renderCountries(list){
   var rows=scoreList(list).slice(0,14);
-  if(!rows.length){$("#countries").innerHTML='<div class="status">No placed stories in this window.</div>';return}
+  if(!rows.length){$("#countries").innerHTML='<div class="status">'+T("empty.placed")+'</div>';return}
   $("#countries").innerHTML=rows.map(function(r){
     var tr=r.tr==null?'<span class="tr fl">-</span>':(r.tr>0?'<span class="tr up">+'+r.tr+'</span>':(r.tr<0?'<span class="tr dn">-'+Math.abs(r.tr)+'</span>':'<span class="tr fl">0</span>'));
     return '<div class="crow'+(state.country===r.en?" on":"")+'" data-c="'+esc(r.en)+'">'+
-      '<div class="cname">'+esc(r.en.toUpperCase())+' <span style="color:var(--dim2);font-size:8px">'+r.n+'s</span></div>'+
+      '<div class="cname">'+esc(nwIsEn()?r.en.toUpperCase():nwCountry(GBY[r.en]))+' <span style="color:var(--dim2);font-size:8px">'+nwNum(r.n)+' '+T("unit.story")+'</span></div>'+
       '<div class="cbar'+(r.sev>0?" hot":"")+'"><i style="width:'+r.score+'%"></i></div>'+
       '<div class="cval">'+r.score+tr+'</div></div>';
   }).join("");
@@ -1032,8 +1129,8 @@ function renderStatus(list){
   var pubs={};list.forEach(function(i){pubs[i.src]=1});
   var ok=FEEDS.filter(function(f){return statusMap[f.id]==="ok"}).length;
   var ar=FEEDS.filter(function(f){return statusMap[f.id]==="ok"&&f.lang==="ar"}).length;
-  $("#statusstrip").innerHTML='<span>المصادر <b>'+toAr(Object.keys(pubs).length)+'</b></span><span>الفيدات <b>'+ok+'/'+FEEDS.length+'</b> ('+toAr(ar)+' عربي)</span><span>الأخبار <b>'+toAr(list.length)+'</b></span><span>المدى <b>'+$("#winlabel").textContent+'</b></span><span>آخر تحديث <b id=lastup>–</b></span>';
-  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" فيد شغال · "+toAr(Object.keys(items).length)+" خبر محفوظ · <b id=lastup>آخر تحديث –</b> · بيتجدد كل دقيقة";
+  $("#statusstrip").innerHTML='<span>'+T("st.pubs")+' <b>'+nwNum(Object.keys(pubs).length)+'</b></span><span>'+T("st.feeds")+' <b>'+ok+'/'+FEEDS.length+'</b> ('+nwNum(ar)+' '+T("st.arabic")+')</span><span>'+T("st.stories")+' <b>'+nwNum(list.length)+'</b></span><span>'+T("st.window")+' <b>'+$("#winlabel").textContent+'</b></span><span>'+T("st.updated")+' <b id=lastup>–</b></span>';
+  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" "+T("fst.feeds")+' · '+nwNum(Object.keys(items).length)+' '+T("fst.saved")+' · <b id=lastup>'+T("st.updated")+' –</b> · '+T("fst.refresh");
 }
 function renderAll(){
   var list=winList();
@@ -1142,7 +1239,7 @@ function buildSrcBar(){
 
 /* ---------- refresh ---------- */
 var lastUpdate=0;
-function agoWord(s){return s<60?"من "+toAr(s)+" ثانية":(s<3600?"من "+toAr(Math.floor(s/60))+" دقيقة":"من "+toAr(Math.floor(s/3600))+" ساعة")}
+function agoWord(s){var n=s<60?[s,T("unit.sec")]:(s<3600?[Math.floor(s/60),T("unit.min")]:[Math.floor(s/3600),T("unit.hr")]);return T("ago.pre")+" "+nwNum(n[0])+" "+n[1]}
 function tickAgo(){var e=document.getElementById("lastup");if(!e)return;if(!lastUpdate){e.textContent="-";return}e.textContent=agoWord(Math.max(0,Math.floor((Date.now()-lastUpdate)/1000)))}
 function refresh(){
   Promise.all(FEEDS.map(loadFeed)).then(function(){
@@ -2768,8 +2865,10 @@ function muLoad() {
   if (muState.busy) return;
   muState.busy = true; muState.err = ""; renderMusic();
   Promise.all(MU_FEEDS.map(function (f) {
-    return fetch(MU_BASE + f[0] + "&t=" + Date.now())
-      .then(function (r) { if (!r.ok) throw new Error(f[1] + " " + r.status); return r.text(); })
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var to = ctl ? setTimeout(function () { ctl.abort(); }, 12000) : null;
+    return fetch(MU_BASE + f[0] + "&t=" + Date.now(), { signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (to) clearTimeout(to); if (!r.ok) throw new Error(f[1] + " " + r.status); return r.text(); })
       .then(function (t) { return { name: f[1], key: f[0], xml: t }; })
       .catch(function (e) { return { name: f[1], key: f[0], err: String(e && e.message || e) }; });
   })).then(function (res) {
@@ -2800,11 +2899,11 @@ function renderMusic() {
   }).join("");
   var h = '<div class="iahead">🎧 أخبار الموسيقى <span>من فيدات المجلات نفسها</span></div>'
     + '<div class="muf">' + chips + '</div>';
-  if (muState.busy) h += '<div class="status">بيجيب آخر الأخبار…</div>';
+  if (muState.busy && !muState.items.length) h += '<div class="status">بيجيب آخر الأخبار…</div>';
   else if (!muState.items.length) h += '<div class="status">' + (muState.err ? 'مقدرتش أجيب الفيدات (' + muEsc(muState.err) + '). جرّب تاني بعد شوية.' : 'لسه مفيش أخبار محمّلة.') + '</div>';
   else {
     var list = muState.items.filter(function (i) { return muState.src === "all" || i.k === muState.src; }).slice(0, 60);
-    h += '<div class="iacount">' + list.length + ' خبر · آخر تحديث ' + (muState.at ? stampHtml(muState.at, 1) : "?") + '</div>';
+    h += '<div class="iacount">' + list.length + ' خبر · آخر تحديث ' + (muState.at ? stampHtml(muState.at, 1) : "?") + (muState.busy ? ' · بيتحدّث…' : '') + '</div>';
     h += '<div class="muli">' + list.map(function (i) {
       return '<div class="mui">'
         + '<div class="muh" dir="auto">' + muEsc(i.t) + '</div>'
@@ -2819,11 +2918,12 @@ function renderMusic() {
   box.innerHTML = h;
   $$("#mu button[data-m]").forEach(function (b) { b.onclick = function () { muState.src = b.dataset.m; renderMusic(); }; });
 }
+window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoad(); };
 (function () {
   var ra = renderAll; renderAll = function () { ra(); try { renderMusic(); } catch (e) {} };
   document.addEventListener("click", function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button[data-t="music"]') : null;
-    if (b && !muState.loaded && !muState.busy) muLoad();
+    if (b) window.nwMusicEnsure();
   }, true);
 })();
 /* ---------- section nav: five sections, each with its own sub-tab row ---------- */
@@ -2861,13 +2961,14 @@ function renderMusic() {
     } else {
       var el = document.getElementById("t-" + t); if (el) el.classList.add("on");
     }
+    if (t === "music" && window.nwMusicEnsure) { try { window.nwMusicEnsure(); } catch (e) {} }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function paint() {
     var nav = document.getElementById("nav");
     if (nav) {
       nav.innerHTML = SECTIONS.map(function (s) {
-        return '<button data-sec="' + s.k + '" class="' + (s.k === curSec ? "on" : "") + '">' + esc(s.ar) + '</button>';
+        return '<button data-sec="' + s.k + '" class="' + (s.k === curSec ? "on" : "") + '">' + esc(nwIsEn() ? s.en : s.ar) + '</button>';
       }).join("");
       nav.querySelectorAll("button").forEach(function (b) {
         b.onclick = function () { openSec(b.getAttribute("data-sec")); };
@@ -2877,8 +2978,8 @@ function renderMusic() {
     if (box) {
       var s = byKey(curSec);
       box.innerHTML = s.tabs.map(function (t) {
-        if (t[0] === "dl") return '<button data-dl="1">' + esc(t[1]) + '</button>';
-        return '<button data-t="' + t[0] + '" class="' + (t[0] === curTab ? "on" : "") + '">' + esc(t[1]) + '</button>';
+        if (t[0] === "dl") return '<button data-dl="1">' + esc(nwIsEn() ? t[2] : t[1]) + '</button>';
+        return '<button data-t="' + t[0] + '" class="' + (t[0] === curTab ? "on" : "") + '">' + esc(nwIsEn() ? t[2] : t[1]) + '</button>';
       }).join("");
       box.querySelectorAll("button[data-t]").forEach(function (b) {
         b.onclick = function () { openTab(b.getAttribute("data-t")); };
@@ -2898,6 +2999,7 @@ function renderMusic() {
     curTab = t; lastIn[k] = t;
     showTab(t); paint();
   }
+  window.nwPaintNav = paint;
   window.nwOpenTab = openTab;
   window.nwOpenSec = openSec;
 

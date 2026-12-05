@@ -444,8 +444,9 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 <body>
 <header id="top">
   <div class="brand">NIGHTWAVE<span>MONITOR</span></div>
-  <div class="live"><i></i>مباشر</div>
+  <div class="live"><i></i><span data-i18n="live">مباشر</span></div>
   <input id="q" type="search" placeholder="دوّر في الأخبار" autocomplete="off">
+  <button id="langbtn" type="button" style="display:none;background:none;border:1px solid #24304a;color:var(--cy);font:600 10px/1 inherit;letter-spacing:.06em;padding:4px 8px;border-radius:3px;cursor:pointer;margin-inline-end:6px">EN</button>
   <div id="clock">--:--:-- UTC</div>
 </header>
 <nav id="nav"></nav>
@@ -457,9 +458,9 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
       <div class="mktnote" id="mktnote"></div>
     </div>
     <div id="subnav">
-      <button data-s="map" class="on">خريطة</button>
-      <button data-s="news">أخبار</button>
-      <button data-s="ins">تحليلات</button>
+      <button data-s="map" class="on" data-i18n="sub.map">خريطة</button>
+      <button data-s="news" data-i18n="sub.news">أخبار</button>
+      <button data-s="ins" data-i18n="sub.ins">تحليلات</button>
     </div>
     <div id="grid3" data-sub="map">
       <div class="col col-map">

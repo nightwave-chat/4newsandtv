@@ -31,11 +31,11 @@ function scoreList(list){
 }
 function renderCountries(list){
   var rows=scoreList(list).slice(0,14);
-  if(!rows.length){$("#countries").innerHTML='<div class="status">No placed stories in this window.</div>';return}
+  if(!rows.length){$("#countries").innerHTML='<div class="status">'+T("empty.placed")+'</div>';return}
   $("#countries").innerHTML=rows.map(function(r){
     var tr=r.tr==null?'<span class="tr fl">-</span>':(r.tr>0?'<span class="tr up">+'+r.tr+'</span>':(r.tr<0?'<span class="tr dn">-'+Math.abs(r.tr)+'</span>':'<span class="tr fl">0</span>'));
     return '<div class="crow'+(state.country===r.en?" on":"")+'" data-c="'+esc(r.en)+'">'+
-      '<div class="cname">'+esc(r.en.toUpperCase())+' <span style="color:var(--dim2);font-size:8px">'+r.n+'s</span></div>'+
+      '<div class="cname">'+esc(nwIsEn()?r.en.toUpperCase():nwCountry(GBY[r.en]))+' <span style="color:var(--dim2);font-size:8px">'+nwNum(r.n)+' '+T("unit.story")+'</span></div>'+
       '<div class="cbar'+(r.sev>0?" hot":"")+'"><i style="width:'+r.score+'%"></i></div>'+
       '<div class="cval">'+r.score+tr+'</div></div>';
   }).join("");
@@ -98,8 +98,8 @@ function renderStatus(list){
   var pubs={};list.forEach(function(i){pubs[i.src]=1});
   var ok=FEEDS.filter(function(f){return statusMap[f.id]==="ok"}).length;
   var ar=FEEDS.filter(function(f){return statusMap[f.id]==="ok"&&f.lang==="ar"}).length;
-  $("#statusstrip").innerHTML='<span>المصادر <b>'+toAr(Object.keys(pubs).length)+'</b></span><span>الفيدات <b>'+ok+'/'+FEEDS.length+'</b> ('+toAr(ar)+' عربي)</span><span>الأخبار <b>'+toAr(list.length)+'</b></span><span>المدى <b>'+$("#winlabel").textContent+'</b></span><span>آخر تحديث <b id=lastup>–</b></span>';
-  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" فيد شغال · "+toAr(Object.keys(items).length)+" خبر محفوظ · <b id=lastup>آخر تحديث –</b> · بيتجدد كل دقيقة";
+  $("#statusstrip").innerHTML='<span>'+T("st.pubs")+' <b>'+nwNum(Object.keys(pubs).length)+'</b></span><span>'+T("st.feeds")+' <b>'+ok+'/'+FEEDS.length+'</b> ('+nwNum(ar)+' '+T("st.arabic")+')</span><span>'+T("st.stories")+' <b>'+nwNum(list.length)+'</b></span><span>'+T("st.window")+' <b>'+$("#winlabel").textContent+'</b></span><span>'+T("st.updated")+' <b id=lastup>–</b></span>';
+  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" "+T("fst.feeds")+' · '+nwNum(Object.keys(items).length)+' '+T("fst.saved")+' · <b id=lastup>'+T("st.updated")+' –</b> · '+T("fst.refresh");
 }
 function renderAll(){
   var list=winList();
