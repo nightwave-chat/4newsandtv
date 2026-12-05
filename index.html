@@ -414,12 +414,12 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 </main>
 <footer>Headlines come from each publisher's own RSS feed and refresh every minute; publishers post every few minutes, so this is near-live, not instant. Earthquakes: USGS public feed, M2.5+ drawn, filtered by the selected window. Weather: Open-Meteo. Markets: crypto, metals and currencies from free public APIs; index and oil quotes need a paid data key, so they are not shown. Country score is our own calculation, not World Monitor's index. Nothing here is scraped from a paper's PDF or reposted from a file-sharing copy.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612051849"></script>
-<script src="secnews.js?v=202612051849"></script>
-<script src="pagannews.js?v=202612051849"></script>
-<script src="haltaalam.js?v=202612051849"></script>
-<script src="trends.js?v=202612051849"></script>
-<script src="adab.js?v=202612051849"></script>
+<script src="events.js?v=202612051850"></script>
+<script src="secnews.js?v=202612051850"></script>
+<script src="pagannews.js?v=202612051850"></script>
+<script src="haltaalam.js?v=202612051850"></script>
+<script src="trends.js?v=202612051850"></script>
+<script src="adab.js?v=202612051850"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1948,7 +1948,7 @@ function sitBuild(){
     var strong=hits(txt(f),STRONG);
     if(cat==="conflict")p+=2+(strong>=2?2:0);
     if(g.items.some(function(i){return SIT_DEATH.test(i.title)}))p+=2;
-    var dis=g.items.some(function(i){return i.dis});
+    var dis=cat!=="conflict"&&g.items.some(function(i){return i.dis});
     if(dis){cat="disaster";p+=1}
     if(g.ns<2&&cat!=="conflict"&&!dis)return;
     var best=g.items.slice().sort(function(a,b){return (b.desc||"").length-(a.desc||"").length})[0];
@@ -1967,7 +1967,7 @@ function sitPlace(c){
   if(c.place){var m=c.place.split(", ");return esc(m[m.length-1])}
   return "Global";
 }
-function openSit(idx){
+window.openSit=function(idx){
   var c=sitCards[idx];if(!c)return;var T=SIT_T[c.tier];
   $("#pv").classList.add("on");
   $("#pv").innerHTML='<div class="pvh"><span>'+T[2]+' '+T[0]+' · '+T[1]+'</span><span style="color:var(--dim2)">'+esc(SIT_C[c.cat]||c.cat)+' · '+ago(c.ts)+'</span><button id="pvx" aria-label="close">✕</button></div>'+
@@ -1977,7 +1977,7 @@ function openSit(idx){
    (c.items.length?'<div class="pvd" style="margin-top:12px;color:var(--dim2)">'+c.items.map(function(i){return '📡 <b>'+esc(names()[i.src]||i.src)+'</b>: <span dir="auto">'+esc(i.title)+'</span>'}).join('<br>')+'</div>':'')+
    '<div class="pvn">The importance tier and category are computed on this page from how many outlets carry the story and its wording. They are not an official rating. The full articles stay on each outlet\'s own site.</div></div>';
   $("#pvx").onclick=closePreview;
-}
+};
 function renderSit(){
   var box=$("#sit");if(!box)return;
   sitCards=sitBuild();
