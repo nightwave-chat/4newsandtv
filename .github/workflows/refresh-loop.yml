@@ -1,10 +1,12 @@
-# NOT ACTIVE. Fallback if GitHub's cron stays much slower than 5 minutes.
-# To use it: copy to .github/workflows/refresh-loop.yml (and disable refresh-live.yml).
+# ACTIVE: refresh loop (replaces the */5 cron workflow, which GitHub delivered about hourly).
 # One job loops for ~5.5 h, refreshing every 5 minutes on its own clock, then starts a fresh copy of itself
 # (workflow_dispatch started with the default token is allowed). The hourly cron below is only a restarter in case the chain breaks.
 # No account or extra secret needed. Caveat: it keeps one runner busy all the time; fine on a public repo, but it is a long-running poll.
 name: refresh-loop
 on:
+  push:
+    paths:
+      - .github/workflows/refresh-loop.yml
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -29,12 +31,17 @@ jobs:
           end=$(( $(date +%s) + 330*60 ))
           while [ $(date +%s) -lt $end ]; do
             start=$(date +%s)
+            curl -sf -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
+              "https://api.github.com/repos/${{ github.repository }}/contents/live.json?ref=data" -o /tmp/last_live.json || true
+            rm -f /tmp/live.json
             python3 tools/refresh_live.py || true
             git add secnews.js trends.js haltaalam.js pagannews.js status.json
             git diff --cached --quiet || (git commit -qm "refresh" && git pull --rebase -q && git push -q) || true
+            if [ -s /tmp/live.json ]; then
             rm -rf /tmp/pub && mkdir /tmp/pub && cp /tmp/live.json /tmp/pub/live.json
             (cd /tmp/pub && git init -q -b data && git add live.json && git commit -qm "live data" \
               && git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data) || true
+            fi
             left=$(( 300 - ($(date +%s) - start) ))
             [ $left -gt 0 ] && sleep $left
           done
