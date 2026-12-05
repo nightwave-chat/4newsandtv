@@ -41,7 +41,7 @@ var TVX=[
  {n:"المجد", direct:"https://hugh.cdn.rumble.cloud/live/t34ch9px/live-hls/euu7-upbk/chunklist_i0.m3u8", page:"https://elmajd.tv/live"},
  {n:"الأنبا مقار", direct:"https://ctv.icopts.app/ElmaqarTVHD/index.m3u8", page:"https://coptic.tv/"},
  {n:"سبيستون", direct:"https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/r9p2hjipmw2kl.m3u8", page:"https://spacetoon.com/ar/tv-programs-new"},
- {n:"المعجزة", direct:"https://live.miracleonline.org/hls/miracle1.m3u8", page:"https://miracleonline.org/live/"}
+ {n:"المعجزة", fjs:1, direct:"https://live.miracleonline.org/hls/miracle1.m3u8", page:"https://miracleonline.org/live/"}
 ];
 var TVALL=TV.concat(TVX), TVX_START=TV.length;
 
@@ -61,11 +61,11 @@ function mkBar(sel,list,fn){
   });
 }
 var tvMode="direct",tvPref=null,curTV=0;
-function hlsPlay(box,url,onFail){
+function hlsPlay(box,url,onFail,forceJs){
   if(window.__hls){try{window.__hls.destroy()}catch(e){}window.__hls=null}
   box.innerHTML='<video id="vw" muted playsinline autoplay controls></video>';
   var v=box.querySelector("#vw");
-  if(v.canPlayType("application/vnd.apple.mpegurl")){v.src=url;v.play().catch(function(){});return}
+  if(!forceJs&&v.canPlayType("application/vnd.apple.mpegurl")){v.src=url;v.play().catch(function(){});return}
   if(window.Hls&&window.Hls.isSupported()){
     var h=new window.Hls({enableWorker:true,lowLatencyMode:false});window.__hls=h;
     h.on(window.Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})});
@@ -84,7 +84,7 @@ function playTV(i,mode){
   if(mode)tvPref=mode;
   tvMode=(tvPref==="yt"&&c.direct)?"yt":(c.direct?"direct":"yt");
   var box=$("#tvframe");
-  if(tvMode==="yt")ytPlay(box,c.yt);else hlsPlay(box,c.direct);
+  if(tvMode==="yt")ytPlay(box,c.yt);else hlsPlay(box,c.direct,null,c.fjs);
   $("#tvname").innerHTML="<b>"+esc(c.n)+"</b>";
   $("#tvlink").href=c.page;
   $("#tvbar").querySelectorAll(".chip").forEach(function(x,k){x.classList.toggle("on",+x.dataset.i===i)});
