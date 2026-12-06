@@ -374,6 +374,8 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 #t-ia .ialay{display:grid;direction:ltr;grid-template-columns:214px minmax(0,1fr);gap:8px;padding:0 10px 10px;align-items:start}
 #t-ia .iafpanel,#t-ia .iamain{direction:rtl}
 body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t-ia .iamain{direction:ltr;text-align:left}
+#t-ia .iafpanel:empty{display:none}
+#t-ia .ialay:has(.iafpanel:empty){grid-template-columns:minmax(0,1fr)}
 #t-ia .iafpanel{position:sticky;top:6px;max-height:calc(100vh - 16px);overflow:auto;background:#0b1220;border:1px solid var(--line);border-radius:3px;padding:7px 8px;scrollbar-width:thin}
 #t-ia .iafhead{font-size:10px;color:var(--cy);padding:1px 0 6px;border-bottom:1px solid var(--line);margin-bottom:6px}
 #t-ia .iafnone{font-size:9.5px;color:var(--dim2);padding:2px 0}
@@ -631,13 +633,13 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 
 <footer></footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060438"></script>
-<script src="secnews.js?v=202612060438"></script>
-<script src="pagannews.js?v=202612060438"></script>
-<script src="haltaalam.js?v=202612060438"></script>
-<script src="trends.js?v=202612060438"></script>
-<script src="keywords.js?v=202612060438"></script>
-<script src="adab.js?v=202612060438"></script>
+<script src="events.js?v=202612060440"></script>
+<script src="secnews.js?v=202612060440"></script>
+<script src="pagannews.js?v=202612060440"></script>
+<script src="haltaalam.js?v=202612060440"></script>
+<script src="trends.js?v=202612060440"></script>
+<script src="keywords.js?v=202612060440"></script>
+<script src="adab.js?v=202612060440"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
