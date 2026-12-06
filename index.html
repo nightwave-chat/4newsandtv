@@ -492,6 +492,26 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 .snapbar b{color:#ffcf7a;font-weight:600}
 .snapbar[hidden]{display:none}
 @media(max-width:430px){#top{gap:5px;padding:0 8px}}
+/* Proverbs wheel */
+#prvhub{background:var(--pan);padding:10px 10px 14px;font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif}
+.pvw{display:flex;flex-direction:column;align-items:center;gap:9px}
+.pvstage{position:relative;width:100%;max-width:330px;aspect-ratio:1/1}
+.pvstage canvas{width:100%;height:100%;display:block;border-radius:50%}
+.pvptr{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:15px solid var(--gold);filter:drop-shadow(0 2px 4px #000c);z-index:2}
+.pvrow{display:flex;gap:8px;width:100%;max-width:330px}
+.pvbtn{flex:1;background:#0d1a2a;border:1px solid #1d4a50;color:var(--cy);font:inherit;font-size:12px;letter-spacing:.05em;padding:11px 8px;border-radius:3px;cursor:pointer}
+.pvbtn.main{background:#12303c;border-color:#2a7b85;color:#eafcff;font-weight:700;font-size:13px}
+.pvbtn:disabled{opacity:.45;cursor:default}
+.pvcard{width:100%;max-width:340px;background:#0b1220;border:1px solid #22314a;border-radius:4px;padding:13px 14px 12px}
+.pvcard .ref{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:10px;letter-spacing:.1em;color:var(--gold);margin-bottom:8px}
+.pvcard .ref i{font-style:normal;color:var(--dim2);font-size:9px;letter-spacing:.04em}
+.pvcard .txt{font-size:16px;line-height:1.95;color:#e8eef8}
+.pvcard .pos{font-size:9px;color:var(--dim2);margin-top:9px;letter-spacing:.06em}
+.pvcard.empty .txt{font-size:11.5px;line-height:1.8;color:var(--dim)}
+.pvcard.empty .txt b{color:var(--cy);font-weight:600}
+.pvmeta{font-size:9px;color:var(--dim2);text-align:center;line-height:1.75;max-width:340px}
+.pvmeta b{color:var(--dim);font-weight:600}
+.pvclr{background:none;border:0;color:var(--dim2);font:inherit;font-size:9px;text-decoration:underline;cursor:pointer;padding:2px}
 #langhub .evh,#langhub .evt,#langhub .evm,#langhub .evl,#calhub .evh,#calhub .evt,#calhub .evm,#calhub .evl,#tarothub .evh,#tarothub .evt,#tarothub .evm,#tarothub .evl,#dailyhub .evh,#dailyhub .evt,#dailyhub .evm,#dailyhub .evl{font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif}
 </style>
 </head>
@@ -596,6 +616,9 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
   <section id="t-daily">
     <div id="dailyhub"></div>
   </section>
+  <section id="t-prv">
+    <div id="prvhub"></div>
+  </section>
   <section id="t-sp">
     <div id="sports"></div>
   </section>
@@ -654,6 +677,7 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 <script src="trends.js?v=202612060440"></script>
 <script src="keywords.js?v=202612060440"></script>
 <script src="adab.js?v=202612060440"></script>
+<script src="prv.js?v=202612062340"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -3237,7 +3261,8 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       ["music", "موسيقى", "Music"], ["halt", "هل تعلم", "Did you know"], ["lang", "تعلم لغات", "Learn languages"],
       ["cal", "التقويم الفرعوني", "Egyptian calendar"],
       ["tarot", "التاروت الفرعوني", "Egyptian tarot"],
-      ["daily", "قراءة اليوم", "Daily reading"]] }
+      ["daily", "قراءة اليوم", "Daily reading"],
+      ["prv", "آية الأمثال", "Proverbs verse"]] }
   ];
   var DL_URL = "/nightwave-dl/";
   var curTab = "mon", curSec = "news";
@@ -3264,6 +3289,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
     if (t === "cal" && window.nwCalHub) { try { window.nwCalHub(); } catch (e) {} }
     if (t === "tarot" && window.nwTarotHub) { try { window.nwTarotHub(); } catch (e) {} }
     if (t === "daily" && window.nwDailyHub) { try { window.nwDailyHub(); } catch (e) {} }
+    if (t === "prv" && window.nwPrvHub) { try { window.nwPrvHub(); } catch (e) {} }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function paint() {
@@ -3311,6 +3337,153 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
   curTab = initial; curSec = secOf(initial); lastIn[curSec] = initial;
   showTab(initial); paint();
 })();
+
+/* ---------- آية الأمثال : عجلة ٤٠ آية من سفر الأمثال، بتتغير كل يوم ---------- */
+window.nwPrvHub = function () {
+  var box = document.getElementById("prvhub");
+  if (!box || box.getAttribute("data-ready") === "1") return;
+  box.setAttribute("data-ready", "1");
+  var TOTAL = 915, CHUNK = 40, NCH = Math.ceil(TOTAL / CHUNK);
+  var FONT = 'system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif';
+  var PAL = ["#0d2530", "#123846", "#0b1e2e", "#16323f", "#0f2a2b", "#132a44"];
+  var ARI = "٠١٢٣٤٥٦٧٨٩";
+  var WD = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  var MO = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return ARI[+d]; }); }
+  function h(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  box.innerHTML = '<div class="evh">آية الأمثال<span>سفر الأمثال · فان دايك</span></div>' +
+    '<div class="pvw">' +
+      '<div class="pvstage"><div class="pvptr"></div><canvas id="pvcv"></canvas></div>' +
+      '<div class="pvrow"><button class="pvbtn main" id="pvspin">سبين</button><button class="pvbtn" id="pvdraw">اسحب آية</button></div>' +
+      '<div class="pvcard empty" id="pvcard"><div class="txt" id="pvnote">دوس <b>سبين</b> تلف العجلة وتقف على آية من أربعين آية بتوع النهاردة، أو <b>اسحب آية</b> تجيب لك آية من السفر كله.</div></div>' +
+      '<div class="pvmeta" id="pvmeta"></div>' +
+      '<button class="pvclr" id="pvclr">امسح سجل الآيات اللي وصلتك</button>' +
+    '</div>';
+  var cv = document.getElementById("pvcv"), card = document.getElementById("pvcard"), meta = document.getElementById("pvmeta");
+  var spinBtn = document.getElementById("pvspin"), drawBtn = document.getElementById("pvdraw"), clrBtn = document.getElementById("pvclr");
+  if (typeof PRV === "undefined" || !PRV.chapters || !PRV.chapters.length) {
+    document.getElementById("pvnote").innerHTML = "تعذر تحميل نص السفر (prv.js).";
+    spinBtn.disabled = true; drawBtn.disabled = true;
+    return;
+  }
+  var FLAT = [];
+  PRV.chapters.forEach(function (ch, ci) { ch.forEach(function (t, vi) { FLAT.push({ c: ci + 1, v: vi + 1, t: t }); }); });
+  var rot = -Math.PI / 2, winIdx = -1, spinning = false, set = null;
+  var RKEY = "nwPrvRecentV1", recent = loadRecent();
+  function loadRecent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }).slice(-80) : []; } catch (e) { return []; } }
+  function saveRecent() { try { localStorage.setItem(RKEY, JSON.stringify(recent.slice(-80))); } catch (e) {} }
+  function remember(k) { if (recent.indexOf(k) < 0) recent.push(k); if (recent.length > 80) recent = recent.slice(-80); saveRecent(); }
+  function rnd(n) { var lim = Math.floor(4294967296 / n) * n, a = new Uint32Array(1), c = window.crypto || window.msCrypto; do { c.getRandomValues(a); } while (a[0] >= lim); return a[0] % n; }
+  function today() {
+    var q = null; try { q = new URLSearchParams(location.search).get("d"); } catch (e) {}
+    if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) { var a = q.split("-"); return { y: +a[0], m: +a[1], d: +a[2] }; }
+    var p = {}, f = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    for (var i = 0; i < f.length; i++) p[f[i].type] = f[i].value;
+    return { y: +p.year, m: +p.month, d: +p.day };
+  }
+  function daySet(t) {
+    var dn = Math.floor(Date.UTC(t.y, t.m - 1, t.d) / 86400000);
+    var cyc = Math.floor(dn / NCH), k = ((dn % NCH) + NCH) % NCH, off = ((cyc * 293) % TOTAL + TOTAL) % TOTAL, idx = [];
+    for (var i = 0; i < CHUNK; i++) idx.push((off + k * CHUNK + i) % TOTAL);
+    return { dn: dn, cyc: cyc, k: k, off: off, idx: idx, y: t.y, m: t.m, d: t.d };
+  }
+  function rangeText(s) {
+    var a = s.off + s.k * CHUNK, b = a + CHUNK - 1;
+    if (b < TOTAL) return "الآيات " + ar(a + 1) + "–" + ar(b + 1) + " من " + ar(TOTAL);
+    return "الآيات " + ar(a + 1) + "–" + ar(TOTAL) + " و١–" + ar(b - TOTAL + 1) + " من " + ar(TOTAL);
+  }
+  function paintMeta() {
+    var wd = new Date(Date.UTC(set.y, set.m - 1, set.d)).getUTCDay();
+    meta.innerHTML = '<b>' + WD[wd] + " " + ar(set.d) + " " + MO[set.m - 1] + " " + ar(set.y) + "</b> · " + rangeText(set) +
+      "<br>" + ar(CHUNK) + " آية النهاردة · المجموعة " + ar(set.k + 1) + " من " + ar(NCH) + " · كل " + ar(NCH) + " يوم بتلف السفر كله · " + ar(TOTAL) + " آية في " + ar(PRV.chapters.length) + " إصحاح";
+  }
+  function paint() {
+    var W = cv.clientWidth || 0;
+    if (W < 50) { W = cv.parentNode ? cv.parentNode.clientWidth : 0; }
+    if (W < 50) { setTimeout(paint, 120); return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), S = Math.round(W * dpr);
+    if (cv.width !== S) { cv.width = S; cv.height = S; }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, S, S);
+    var cx = S / 2, cy = S / 2, R = S / 2 - 3 * dpr, n = CHUNK, seg = 2 * Math.PI / n;
+    for (var i = 0; i < n; i++) {
+      var a0 = rot + i * seg, a1 = a0 + seg, win = (i === winIdx);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath();
+      ctx.fillStyle = win ? "#e0b34a" : PAL[i % PAL.length]; ctx.fill();
+      ctx.strokeStyle = "#05080f"; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
+      var f = FLAT[set.idx[i]], lab = ar(f.c) + ":" + ar(f.v), mid = a0 + seg / 2;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(mid);
+      ctx.font = (win ? "700 " : "600 ") + (9.5 * dpr) + "px " + FONT;
+      ctx.fillStyle = win ? "#1a1204" : "#a8d8de"; ctx.textBaseline = "middle";
+      if (Math.cos(mid) < 0) { ctx.translate(R * 0.92, 0); ctx.rotate(Math.PI); ctx.textAlign = "left"; ctx.fillText(lab, 0, 0); }
+      else { ctx.textAlign = "right"; ctx.fillText(lab, R * 0.92, 0); }
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.29, 0, 2 * Math.PI); ctx.fillStyle = "#05080f"; ctx.fill();
+    ctx.strokeStyle = "#1d4a50"; ctx.lineWidth = 2 * dpr; ctx.stroke();
+    ctx.fillStyle = "#3ad7e0"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "700 " + (11 * dpr) + "px " + FONT;
+    ctx.fillText("الأمثال", cx, cy);
+    cv.setAttribute("data-rot", rot.toFixed(6));
+    cv.setAttribute("data-win", String(winIdx));
+    cv.setAttribute("data-n", String(n));
+  }
+  function show(f, kind, pos) {
+    card.className = "pvcard";
+    card.innerHTML = '<div class="ref"><span>سفر الأمثال ' + ar(f.c) + ":" + ar(f.v) + "</span><i>" + h(kind) + "</i></div>" +
+      '<div class="txt">' + h(f.t) + "</div>" +
+      '<div class="pos">الآية ' + ar(pos) + " من " + ar(TOTAL) + " في السفر</div>";
+  }
+  function spin() {
+    if (spinning || !set) return;
+    var n = CHUNK, i = rnd(n), seg = 2 * Math.PI / n, pointer = -Math.PI / 2;
+    var target = pointer - (i * seg + seg / 2), delta = target - rot;
+    delta = ((delta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    var turns = 5 + rnd(3), end = rot + delta + turns * 2 * Math.PI;
+    var start = rot, t0 = performance.now(), dur = 4000 + rnd(700);
+    spinning = true; winIdx = -1; spinBtn.disabled = true; drawBtn.disabled = true;
+    function frame(ts) {
+      var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+      rot = start + (end - start) * e; paint();
+      if (p < 1) { requestAnimationFrame(frame); return; }
+      spinning = false; rot = rot % (2 * Math.PI); winIdx = i; paint();
+      spinBtn.disabled = false; drawBtn.disabled = false;
+      var f = FLAT[set.idx[i]];
+      remember(f.c + ":" + f.v);
+      show(f, "آية العجلة", set.idx[i] + 1);
+    }
+    requestAnimationFrame(frame);
+  }
+  function drawVerse() {
+    if (spinning) return;
+    var pool = [], i;
+    for (i = 0; i < FLAT.length; i++) { var f = FLAT[i]; if (recent.indexOf(f.c + ":" + f.v) < 0) pool.push(i); }
+    if (!pool.length) { recent = []; saveRecent(); for (i = 0; i < FLAT.length; i++) pool.push(i); }
+    var pick = pool[rnd(pool.length)], v = FLAT[pick];
+    remember(v.c + ":" + v.v);
+    show(v, "آية مسحوبة", pick + 1);
+  }
+  function refreshDay() {
+    var s = daySet(today());
+    if (set && s.dn === set.dn) return;
+    set = s; winIdx = -1; rot = -Math.PI / 2;
+    box.setAttribute("data-day", String(s.dn));
+    box.setAttribute("data-k", String(s.k));
+    box.setAttribute("data-cyc", String(s.cyc));
+    box.setAttribute("data-set", s.idx.join("-"));
+    paintMeta(); paint();
+  }
+  spinBtn.onclick = spin;
+  drawBtn.onclick = drawVerse;
+  clrBtn.onclick = function () {
+    recent = []; saveRecent();
+    card.className = "pvcard empty";
+    card.innerHTML = '<div class="txt">السجل اتمسح. اسحب آية تبدأ من جديد.</div>';
+  };
+  refreshDay();
+  setInterval(refreshDay, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshDay(); });
+};
 
 /* ---------- التقويم الفرعوني : the Egyptian calendar site ---------- */
 window.nwCalHub = function () {
