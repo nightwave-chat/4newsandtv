@@ -492,7 +492,7 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 .snapbar b{color:#ffcf7a;font-weight:600}
 .snapbar[hidden]{display:none}
 @media(max-width:430px){#top{gap:5px;padding:0 8px}}
-#langhub .evh,#langhub .evt,#langhub .evm,#langhub .evl,#calhub .evh,#calhub .evt,#calhub .evm,#calhub .evl{font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif}
+#langhub .evh,#langhub .evt,#langhub .evm,#langhub .evl,#calhub .evh,#calhub .evt,#calhub .evm,#calhub .evl,#tarothub .evh,#tarothub .evt,#tarothub .evm,#tarothub .evl{font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif}
 </style>
 </head>
 <body>
@@ -589,6 +589,9 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
   </section>
   <section id="t-cal">
     <div id="calhub"></div>
+  </section>
+  <section id="t-tarot">
+    <div id="tarothub"></div>
   </section>
   <section id="t-sp">
     <div id="sports"></div>
@@ -3229,7 +3232,8 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       ["ia", "أرشيف", "Archive"], ["comic", "كوميكس", "Comics"]] },
     { k: "fun", ar: "ترفيه", en: "Fun", tabs: [
       ["music", "موسيقى", "Music"], ["halt", "هل تعلم", "Did you know"], ["lang", "تعلم لغات", "Learn languages"],
-      ["cal", "التقويم الفرعوني", "Egyptian calendar"]] }
+      ["cal", "التقويم الفرعوني", "Egyptian calendar"],
+      ["tarot", "التاروت الفرعوني", "Egyptian tarot"]] }
   ];
   var DL_URL = "/nightwave-dl/";
   var curTab = "mon", curSec = "news";
@@ -3254,6 +3258,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
     if (t === "music" && window.nwMusicEnsure) { try { window.nwMusicEnsure(); } catch (e) {} }
     if (t === "lang" && window.nwLangHub) { try { window.nwLangHub(); } catch (e) {} }
     if (t === "cal" && window.nwCalHub) { try { window.nwCalHub(); } catch (e) {} }
+    if (t === "tarot" && window.nwTarotHub) { try { window.nwTarotHub(); } catch (e) {} }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function paint() {
@@ -3312,6 +3317,22 @@ window.nwCalHub = function () {
       '<div class="ev">' +
         '<div class="evt">التقويم المصري القديم</div>' +
         '<div class="evm">التاريخ المدني اليوم محسوباً لحظة الفتح، الفصول الثلاثة، أعياد الشهر، سماء الإسكندرية الليلة، والسنة كاملة بأيام النسئ</div>' +
+        '<a class="evl" href="' + url + '" target="_blank" rel="noopener">افتح القاعة &#8599;</a>' +
+      '</div>' +
+    '</div>';
+  box.setAttribute("data-ready", "1");
+};
+
+/* ---------- التاروت الفرعوني : the Egyptian tarot site ---------- */
+window.nwTarotHub = function () {
+  var box = document.getElementById("tarothub");
+  if (!box || box.getAttribute("data-ready") === "1") return;
+  var url = "https://nightwave-chat.github.io/tarot/";
+  box.innerHTML = '<div class="evh">التاروت الفرعوني<span>موقع مستقل</span></div>' +
+    '<div class="evlist">' +
+      '<div class="ev">' +
+        '<div class="evt">التاروت الفرعوني</div>' +
+        '<div class="evm">قاعة الدخول، 78 ورقة بصور مرسومة، سبعة فروش من ذاتك إلى شجرة الحياة، ومعنى مكتوب لكل ورقة في وضعها المستقيم والمقلوب</div>' +
         '<a class="evl" href="' + url + '" target="_blank" rel="noopener">افتح القاعة &#8599;</a>' +
       '</div>' +
     '</div>';
