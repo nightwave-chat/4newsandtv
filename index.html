@@ -492,7 +492,7 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 .snapbar b{color:#ffcf7a;font-weight:600}
 .snapbar[hidden]{display:none}
 @media(max-width:430px){#top{gap:5px;padding:0 8px}}
-#langhub .evh,#langhub .evt,#langhub .evm,#langhub .evl{font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif}
+#langhub .evh,#langhub .evt,#langhub .evm,#langhub .evl,#calhub .evh,#calhub .evt,#calhub .evm,#calhub .evl{font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif}
 </style>
 </head>
 <body>
@@ -586,6 +586,9 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
   </section>
   <section id="t-lang">
     <div id="langhub"></div>
+  </section>
+  <section id="t-cal">
+    <div id="calhub"></div>
   </section>
   <section id="t-sp">
     <div id="sports"></div>
@@ -3225,7 +3228,8 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
     { k: "lib", ar: "مكتبة", en: "Library", tabs: [
       ["ia", "أرشيف", "Archive"], ["comic", "كوميكس", "Comics"]] },
     { k: "fun", ar: "ترفيه", en: "Fun", tabs: [
-      ["music", "موسيقى", "Music"], ["halt", "هل تعلم", "Did you know"], ["lang", "تعلم لغات", "Learn languages"]] }
+      ["music", "موسيقى", "Music"], ["halt", "هل تعلم", "Did you know"], ["lang", "تعلم لغات", "Learn languages"],
+      ["cal", "التقويم الفرعوني", "Egyptian calendar"]] }
   ];
   var DL_URL = "/nightwave-dl/";
   var curTab = "mon", curSec = "news";
@@ -3249,6 +3253,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
     }
     if (t === "music" && window.nwMusicEnsure) { try { window.nwMusicEnsure(); } catch (e) {} }
     if (t === "lang" && window.nwLangHub) { try { window.nwLangHub(); } catch (e) {} }
+    if (t === "cal" && window.nwCalHub) { try { window.nwCalHub(); } catch (e) {} }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function paint() {
@@ -3296,6 +3301,22 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
   curTab = initial; curSec = secOf(initial); lastIn[curSec] = initial;
   showTab(initial); paint();
 })();
+
+/* ---------- التقويم الفرعوني : the Egyptian calendar site ---------- */
+window.nwCalHub = function () {
+  var box = document.getElementById("calhub");
+  if (!box || box.getAttribute("data-ready") === "1") return;
+  var url = "https://nightwave-chat.github.io/calendar/";
+  box.innerHTML = '<div class="evh">التقويم الفرعوني<span>موقع مستقل</span></div>' +
+    '<div class="evlist">' +
+      '<div class="ev">' +
+        '<div class="evt">التقويم المصري القديم</div>' +
+        '<div class="evm">التاريخ المدني اليوم محسوباً لحظة الفتح، الفصول الثلاثة، أعياد الشهر، سماء الإسكندرية الليلة، والسنة كاملة بأيام النسئ</div>' +
+        '<a class="evl" href="' + url + '" target="_blank" rel="noopener">افتح القاعة &#8599;</a>' +
+      '</div>' +
+    '</div>';
+  box.setAttribute("data-ready", "1");
+};
 
 /* ---------- تعلم لغات : the four language sites ---------- */
 window.nwLangHub = function () {
