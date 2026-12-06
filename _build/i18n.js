@@ -141,6 +141,7 @@ function nwApply() {
   try { if (typeof renderBrief === "function" && typeof lastGroups !== "undefined" && lastGroups) renderBrief(lastGroups); } catch (e) {}
   try { if (typeof nwSnapRepaint === "function") nwSnapRepaint(); } catch (e) {}
   try { if (typeof window.nwComicsPaint === "function") window.nwComicsPaint(); } catch (e) {}
+  try { if (typeof renderPapers === "function") renderPapers(); } catch (e) {}
   try { if (typeof renderTimeChips === "function") renderTimeChips(); } catch (e) {}
   try { if (typeof liveFoot === "function") liveFoot(); } catch (e) {}
   try { var _r = document.getElementById("rfbtn"); if (_r) { _r.title = T("ui.refreshall"); var _rb = _r.querySelector("b"); if (_rb) _rb.textContent = T("ui.refresh"); } } catch (e) {}
