@@ -25,7 +25,7 @@ function statusLabel(st) {
 function renderSports() {
   var box = $("#sports");
   if (!box) return;
-  var html = '<div class="evh">مباريات اليوم <span>بتوقيت القاهرة · ESPN</span></div>';
+  var html = '<div class="evh">' + T("ev.matches") + ' <span>' + T("ev.cairo") + ' · ESPN</span></div>';
   html += '<div class="secn" id="sportnote">' + (sportTimer ? "" : "بيتم التحميل…") + '</div>';
   var groups = SPORTS.map(function (lg) {
     var d = sportCache[lg.id];

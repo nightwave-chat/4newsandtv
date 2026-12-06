@@ -18,7 +18,7 @@ function renderHalt() {
   var box = $("#halt");
   if (!box) return;
   var list = (window.HALTAALAM || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
-  var head = '<div class="evh">هل تعلم <span>' + (list.length ? list.length + " موضوع · haltaalam.info" : "مفيش مواضيع") + '</span></div>';
+  var head = '<div class="evh">' + T("ev.halt") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.topic") + " · haltaalam.info" : T("unit.none.topics")) + '</span></div>';
   var note = '<div class="secn">آخر تحديث ' + stampHtml(window.HALTSTAMP, 1) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openHalt(' + idx + ')" role="button" tabindex="0">' +

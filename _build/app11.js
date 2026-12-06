@@ -28,7 +28,7 @@ function openSec(idx){
 function renderSec(){
   var box=$("#seclist");if(!box)return;
   var list=(window.SECNEWS||[]).slice().sort(function(a,b){return (b.ts||"").localeCompare(a.ts||"")});
-  var head='<div class="evh">أمن سيبراني <span>'+(list.length?list.length+" خبر · The Hacker News":"مفيش أخبار")+'</span></div>';
+  var head='<div class="evh">'+T("ev.cyber")+' <span>'+(list.length?nwNum(list.length)+" "+T("unit.story")+" · The Hacker News":T("unit.none.stories"))+'</span></div>';
   var note='<div class="secn">آخر تحديث '+stampHtml(window.SECSTAMP, 1)+'</div>';
   var body=list.map(function(i,idx){
     return '<div class="sec" onclick="openSec('+idx+')" role="button" tabindex="0">'+

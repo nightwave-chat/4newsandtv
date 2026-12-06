@@ -23,7 +23,7 @@ function renderAdab() {
   var box = $("#adab");
   if (!box) return;
   var list = (window.ADAB || []).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
-  var head = '<div class="evh">أخبار الأدب <span>' + (list.length ? list.length + " مقال · akhbarelyom.com" : "مفيش مقالات") + '</span></div>';
+  var head = '<div class="evh">' + T("ev.adab") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.article") + " · akhbarelyom.com" : T("unit.none.articles")) + '</span></div>';
   var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">تحديث ↻</button></div>';
   var note = '<div class="secn">آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + '</div>';
   var body = list.map(function (i, idx) {

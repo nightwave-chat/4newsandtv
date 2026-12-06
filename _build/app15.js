@@ -21,27 +21,27 @@ function renderSky() {
   var moonRS = riseSet("moon", ms0, SKY_LON, SKY_LAT, 0.125);
   var night = ms0 + 20 * 3600000; /* 20:00 Cairo */
   var planets = [
-    { id: "mercury", ar: "عطارد" },
-    { id: "venus", ar: "الزهرة" },
-    { id: "mars", ar: "المريخ" },
-    { id: "jupiter", ar: "المشتري" },
-    { id: "saturn", ar: "زحل" }
+    { id: "mercury", ar: "عطارد", en: "Mercury" },
+    { id: "venus", ar: "الزهرة", en: "Venus" },
+    { id: "mars", ar: "المريخ", en: "Mars" },
+    { id: "jupiter", ar: "المشتري", en: "Jupiter" },
+    { id: "saturn", ar: "زحل", en: "Saturn" }
   ].map(function (p) {
     var rs = riseSet(p.id, ms0, SKY_LON, SKY_LAT, -0.583);
     var alt = skyAltAt(p.id, night);
-    return { ar: p.ar, rise: rs.rise, set: rs.set, alt: alt };
+    return { ar: p.ar, name: ((typeof nwIsEn === "function" && nwIsEn()) ? p.en : p.ar), rise: rs.rise, set: rs.set, alt: alt };
   });
   var upTonight = planets.filter(function (p) { return p.alt > 5; });
-  var head = '<div class="evh">سماء الإسكندرية الليلة <span>محسوبة في الصفحة · مش من صورة جاهزة</span></div>';
-  var sunRow = '<div class="skrow"><b>الشمس</b><span>شروق ' + skyHM(sunRS.rise) + ' · غروب ' + skyHM(sunRS.set) + '</span></div>';
-  var moonRow = '<div class="skrow"><b>القمر</b><span>شروق ' + skyHM(moonRS.rise) + ' · غروب ' + skyHM(moonRS.set) + '</span></div>';
+  var head = '<div class="evh">' + T("sky.head") + '</div>';
+  var sunRow = '<div class="skrow"><b>' + T("sky.sun") + '</b><span>' + T("sky.rise") + ' ' + skyHM(sunRS.rise) + ' · ' + T("sky.set") + ' ' + skyHM(sunRS.set) + '</span></div>';
+  var moonRow = '<div class="skrow"><b>' + T("sky.moon") + '</b><span>' + T("sky.rise") + ' ' + skyHM(moonRS.rise) + ' · ' + T("sky.set") + ' ' + skyHM(moonRS.set) + '</span></div>';
   var rows = planets.map(function (p) {
     var vis = p.alt > 5;
-    return '<div class="skrow"><b>' + esc(p.ar) + '</b><span>يشرق ' + skyHM(p.rise) + ' · يغرب ' + skyHM(p.set) +
-      '</span><i class="' + (vis ? "on" : "off") + '">' + (vis ? "ظاهر ٨ م" : "تحت الأفق ٨ م") + '</i></div>';
+    return '<div class="skrow"><b>' + esc(p.name || p.ar) + '</b><span>' + T("sky.pr") + ' ' + skyHM(p.rise) + ' · ' + T("sky.ps") + ' ' + skyHM(p.set) +
+      '</span><i class="' + (vis ? "on" : "off") + '">' + (vis ? T("sky.up") : T("sky.down")) + '</i></div>';
   }).join("");
   var summary = '<div class="sksum">' + (upTonight.length
-    ? "ظاهر فوق الأفق الساعة ٨ بالليل: " + upTonight.map(function (p) { return p.ar; }).join(" · ")
-    : "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.") + '</div>';
-  box.innerHTML = head + sunRow + moonRow + '<div class="sklg">الكواكب</div>' + rows + summary;
+    ? T("sky.sum") + upTonight.map(function (p) { return p.name || p.ar; }).join(" · ")
+    : T("sky.sum.none")) + '</div>';
+  box.innerHTML = head + sunRow + moonRow + '<div class="sklg">' + T("sky.planets") + '</div>' + rows + summary;
 }

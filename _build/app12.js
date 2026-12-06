@@ -9,7 +9,9 @@ function moonAge(ts) {
 }
 function moonName(p) {
   var i = Math.floor(p * 8 + 0.5) % 8;
-  return ["محاق", "هلال متزايد", "تربيع أول", "أحدب متزايد", "بدر", "أحدب متناقص", "تربيع أخير", "هلال متناقص"][i];
+  var _ar = ["محاق", "هلال متزايد", "تربيع أول", "أحدب متزايد", "بدر", "أحدب متناقص", "تربيع أخير", "هلال متناقص"];
+  var _en = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"];
+  return ((typeof nwIsEn === "function" && nwIsEn()) ? _en : _ar)[i];
 }
 function moonInfo(ts) {
   var p = moonAge(ts) / SYN;
@@ -35,21 +37,22 @@ function moonWhen(ts) {
   var d = new Date(ts);
   var days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
   var mo = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  try { return new Intl.DateTimeFormat((typeof nwIsEn === "function" && nwIsEn()) ? "en-GB" : "ar-EG", {weekday:"long", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"}).format(d); } catch (e) {}
   return days[d.getDay()] + " " + d.getDate() + " " + mo[d.getMonth()] + " · " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
 }
 function renderMoon() {
   var box = $("#moon");
   if (!box) return;
   var now = Date.now(), m = moonInfo(now);
-  var head = '<div class="evh">القمر <span>' + esc(m.name) + ' · ' + m.illum + '% مضيء</span></div>';
+  var head = '<div class="evh">' + T("tab.moon") + ' <span>' + esc(m.name) + ' · ' + m.illum + '% ' + T("ev.lit") + '</span></div>';
   var card = '<div class="mcard">' +
     '<div class="mdisc">' + moonDisc(132, m.p, now) + '</div>' +
     '<div class="mmeta">' +
       '<div class="mpn">' + esc(m.name) + '</div>' +
       '<div class="mbig">' + m.illum + '<span>%</span></div>' +
-      '<div class="mrow"><b>القمر الجديد الجاي</b><span>' + esc(moonWhen(m.newAt)) + '</span></div>' +
-      '<div class="mrow"><b>البدر الجاي</b><span>' + esc(moonWhen(m.fullAt)) + '</span></div>' +
-      '<div class="mrow"><b>عمر القمر</b><span>' + m.p.toFixed(2) + ' من الدورة</span></div>' +
+      '<div class="mrow"><b>' + T("moon.new") + '</b><span>' + esc(moonWhen(m.newAt)) + '</span></div>' +
+      '<div class="mrow"><b>' + T("moon.full") + '</b><span>' + esc(moonWhen(m.fullAt)) + '</span></div>' +
+      '<div class="mrow"><b>' + T("moon.age") + '</b><span>' + m.p.toFixed(2) + ' ' + T("moon.cycle") + '</span></div>' +
     '</div></div>';
 
   var d = new Date();
@@ -58,7 +61,7 @@ function renderMoon() {
   var startDow = first.getDay();
   var dim = new Date(y, mo + 1, 0).getDate();
   var todayNum = d.getDate();
-  var wd = ["أحد", "اثن", "ثلا", "أرب", "خمي", "جمع", "سبت"];
+  var wd = (function(){ try { var f = new Intl.DateTimeFormat((typeof nwIsEn === "function" && nwIsEn()) ? "en-GB" : "ar-EG", {weekday:"short"}); var a = []; for (var k = 0; k < 7; k++) a.push(f.format(new Date(2024, 0, 7 + k))); return a; } catch (e) { return ["أحد", "اثن", "ثلا", "أرب", "خمي", "جمع", "سبت"]; } })();
   var cells = "";
   for (var i = 0; i < startDow; i++) cells += '<div class="mcell pad"></div>';
   for (var day = 1; day <= dim; day++) {
@@ -68,7 +71,7 @@ function renderMoon() {
     cells += '<div class="mcell' + (isToday ? " today" : "") + '">' +
       '<div class="mdn">' + day + '</div>' + moonDisc(30, p, ts) + '</div>';
   }
-  var cal = '<div class="mcalh">تقويم القمر · ' + ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][mo] + ' ' + y + '</div>' +
+  var cal = '<div class="mcalh">' + T("moon.cal") + ' · ' + (function(){ try { return new Intl.DateTimeFormat((typeof nwIsEn === "function" && nwIsEn()) ? "en-GB" : "ar-EG", {month:"long"}).format(new Date(y, mo, 1)); } catch (e) { return ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][mo]; } })() + ' ' + y + '</div>' +
     '<div class="mcal">' + wd.map(function (w) { return '<div class="mwd">' + w + '</div>'; }).join("") + cells + '</div>';
 
   box.innerHTML = head + card + cal;

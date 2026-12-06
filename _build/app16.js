@@ -9,7 +9,7 @@ function renderTrends() {
   var xs = (window.XTRENDS || []).slice();
   var gs = (window.GTRENDS || []).slice().sort(function (a, b) { return trNum(b.v) - trNum(a.v); });
   var stamp = window.TRENDSTAMP || "";
-  var head = '<div class="evh">تريند مصر <span>لقطة محفوظة · ' + stampHtml(stamp, 1) + '</span></div>';
+  var head = '<div class="evh">' + T("ev.trend") + ' <span>' + T("ev.snapshot") + ' · ' + stampHtml(stamp, 1) + '</span></div>';
   var bar = '<div class="evch"><button class="evchip" onclick="refreshTrends()">تحديث ↻</button></div>';
 
   var xBlock = '<div class="trh">الأكثر تداولًا على X في مصر <small>' + stampHtml(window.XSTAMP || stamp, 1) + '</small></div>' +

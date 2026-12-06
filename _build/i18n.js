@@ -112,6 +112,39 @@ var NW_T = {
   "ui.refresh":    { ar: "تحديث", en: "REFRESH" },
   "ui.refreshall": { ar: "تحديث كل المصادر", en: "refresh every source" },
   "foot.note": { ar: "العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.", en: "Headlines come from each publisher's own feed and refresh every minute; publishers post every few minutes, so the site is close to the moment but not live. Earthquakes from USGS, magnitude 2.5 and up, filtered by the chosen range. Weather from Open-Meteo. Markets cover crypto, metals and currencies; stock indices and oil prices are not shown. Country scores are our own calculation, not World Monitor's index. Nothing here is copied from a newspaper PDF or reposted from a file-sharing copy." },
+  "ev.cyber":   { ar: "أمن سيبراني", en: "Cyber security" },
+  "ev.halt":    { ar: "هل تعلم", en: "Did you know" },
+  "ev.matches": { ar: "مباريات اليوم", en: "Today's matches" },
+  "ev.trend":   { ar: "تريند مصر", en: "Egypt trends" },
+  "ev.snapshot":{ ar: "لقطة محفوظة", en: "saved snapshot" },
+  "ev.adab":    { ar: "أخبار الأدب", en: "Literature" },
+  "ev.alex":    { ar: "فعاليات إسكندرية", en: "Alexandria events" },
+  "ev.cairo":   { ar: "بتوقيت القاهرة", en: "Cairo time" },
+  "ev.lit":     { ar: "مضيء", en: "lit" },
+  "unit.topic": { ar: "موضوع", en: "topics" },
+  "unit.article":{ ar: "مقال", en: "articles" },
+  "unit.event": { ar: "فعالية", en: "events" },
+  "unit.none.stories": { ar: "مفيش أخبار", en: "no stories yet" },
+  "unit.none.topics":  { ar: "مفيش مواضيع", en: "no topics yet" },
+  "unit.none.articles":{ ar: "مفيش مقالات", en: "no articles yet" },
+  "unit.none.events":  { ar: "مفيش فعاليات متسجلة", en: "no events listed" },
+  "moon.new":   { ar: "القمر الجديد الجاي", en: "Next new moon" },
+  "moon.full":  { ar: "البدر الجاي", en: "Next full moon" },
+  "moon.age":   { ar: "عمر القمر", en: "Moon age" },
+  "moon.cycle": { ar: "من الدورة", en: "of the cycle" },
+  "moon.cal":   { ar: "تقويم القمر", en: "Moon calendar" },
+  "sky.head":   { ar: "سماء الإسكندرية الليلة", en: "Alexandria sky tonight" },
+  "sky.sun":    { ar: "الشمس", en: "Sun" },
+  "sky.moon":   { ar: "القمر", en: "Moon" },
+  "sky.planets":{ ar: "الكواكب", en: "Planets" },
+  "sky.rise":   { ar: "شروق", en: "rise" },
+  "sky.set":    { ar: "غروب", en: "set" },
+  "sky.pr":     { ar: "يشرق", en: "rises" },
+  "sky.ps":     { ar: "يغرب", en: "sets" },
+  "sky.up":     { ar: "ظاهر ٨ م", en: "up at 8 PM" },
+  "sky.down":   { ar: "تحت الأفق ٨ م", en: "below horizon at 8 PM" },
+  "sky.sum":    { ar: "ظاهر فوق الأفق الساعة ٨ بالليل: ", en: "Above the horizon at 8 PM: " },
+  "sky.sum.none":{ ar: "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.", en: "None of the five planets is above the horizon at 8 PM." },
 };
 var NW_LANG = "ar";
 try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
@@ -142,6 +175,14 @@ function nwApply() {
   try { if (typeof nwSnapRepaint === "function") nwSnapRepaint(); } catch (e) {}
   try { if (typeof window.nwComicsPaint === "function") window.nwComicsPaint(); } catch (e) {}
   try { if (typeof renderPapers === "function") renderPapers(); } catch (e) {}
+  try { if (typeof renderSec === "function") renderSec(); } catch (e) {}
+  try { if (typeof renderHalt === "function") renderHalt(); } catch (e) {}
+  try { if (typeof renderSports === "function") renderSports(); } catch (e) {}
+  try { if (typeof renderTrends === "function") renderTrends(); } catch (e) {}
+  try { if (typeof renderAdab === "function") renderAdab(); } catch (e) {}
+  try { if (typeof renderEvents === "function") renderEvents(); } catch (e) {}
+  try { if (typeof renderMoon === "function") renderMoon(); } catch (e) {}
+  try { if (typeof renderSky === "function") renderSky(); } catch (e) {}
   try { if (typeof renderTimeChips === "function") renderTimeChips(); } catch (e) {}
   try { if (typeof liveFoot === "function") liveFoot(); } catch (e) {}
   try { var _r = document.getElementById("rfbtn"); if (_r) { _r.title = T("ui.refreshall"); var _rb = _r.querySelector("b"); if (_rb) _rb.textContent = T("ui.refresh"); } } catch (e) {}

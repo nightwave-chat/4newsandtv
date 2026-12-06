@@ -630,13 +630,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 
 <footer></footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060359"></script>
-<script src="secnews.js?v=202612060359"></script>
-<script src="pagannews.js?v=202612060359"></script>
-<script src="haltaalam.js?v=202612060359"></script>
-<script src="trends.js?v=202612060359"></script>
-<script src="keywords.js?v=202612060359"></script>
-<script src="adab.js?v=202612060359"></script>
+<script src="events.js?v=202612060430"></script>
+<script src="secnews.js?v=202612060430"></script>
+<script src="pagannews.js?v=202612060430"></script>
+<script src="haltaalam.js?v=202612060430"></script>
+<script src="trends.js?v=202612060430"></script>
+<script src="keywords.js?v=202612060430"></script>
+<script src="adab.js?v=202612060430"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -853,6 +853,39 @@ var NW_T = {
   "ui.refresh":    { ar: "تحديث", en: "REFRESH" },
   "ui.refreshall": { ar: "تحديث كل المصادر", en: "refresh every source" },
   "foot.note": { ar: "العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.", en: "Headlines come from each publisher's own feed and refresh every minute; publishers post every few minutes, so the site is close to the moment but not live. Earthquakes from USGS, magnitude 2.5 and up, filtered by the chosen range. Weather from Open-Meteo. Markets cover crypto, metals and currencies; stock indices and oil prices are not shown. Country scores are our own calculation, not World Monitor's index. Nothing here is copied from a newspaper PDF or reposted from a file-sharing copy." },
+  "ev.cyber":   { ar: "أمن سيبراني", en: "Cyber security" },
+  "ev.halt":    { ar: "هل تعلم", en: "Did you know" },
+  "ev.matches": { ar: "مباريات اليوم", en: "Today's matches" },
+  "ev.trend":   { ar: "تريند مصر", en: "Egypt trends" },
+  "ev.snapshot":{ ar: "لقطة محفوظة", en: "saved snapshot" },
+  "ev.adab":    { ar: "أخبار الأدب", en: "Literature" },
+  "ev.alex":    { ar: "فعاليات إسكندرية", en: "Alexandria events" },
+  "ev.cairo":   { ar: "بتوقيت القاهرة", en: "Cairo time" },
+  "ev.lit":     { ar: "مضيء", en: "lit" },
+  "unit.topic": { ar: "موضوع", en: "topics" },
+  "unit.article":{ ar: "مقال", en: "articles" },
+  "unit.event": { ar: "فعالية", en: "events" },
+  "unit.none.stories": { ar: "مفيش أخبار", en: "no stories yet" },
+  "unit.none.topics":  { ar: "مفيش مواضيع", en: "no topics yet" },
+  "unit.none.articles":{ ar: "مفيش مقالات", en: "no articles yet" },
+  "unit.none.events":  { ar: "مفيش فعاليات متسجلة", en: "no events listed" },
+  "moon.new":   { ar: "القمر الجديد الجاي", en: "Next new moon" },
+  "moon.full":  { ar: "البدر الجاي", en: "Next full moon" },
+  "moon.age":   { ar: "عمر القمر", en: "Moon age" },
+  "moon.cycle": { ar: "من الدورة", en: "of the cycle" },
+  "moon.cal":   { ar: "تقويم القمر", en: "Moon calendar" },
+  "sky.head":   { ar: "سماء الإسكندرية الليلة", en: "Alexandria sky tonight" },
+  "sky.sun":    { ar: "الشمس", en: "Sun" },
+  "sky.moon":   { ar: "القمر", en: "Moon" },
+  "sky.planets":{ ar: "الكواكب", en: "Planets" },
+  "sky.rise":   { ar: "شروق", en: "rise" },
+  "sky.set":    { ar: "غروب", en: "set" },
+  "sky.pr":     { ar: "يشرق", en: "rises" },
+  "sky.ps":     { ar: "يغرب", en: "sets" },
+  "sky.up":     { ar: "ظاهر ٨ م", en: "up at 8 PM" },
+  "sky.down":   { ar: "تحت الأفق ٨ م", en: "below horizon at 8 PM" },
+  "sky.sum":    { ar: "ظاهر فوق الأفق الساعة ٨ بالليل: ", en: "Above the horizon at 8 PM: " },
+  "sky.sum.none":{ ar: "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.", en: "None of the five planets is above the horizon at 8 PM." },
 };
 var NW_LANG = "ar";
 try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
@@ -883,6 +916,14 @@ function nwApply() {
   try { if (typeof nwSnapRepaint === "function") nwSnapRepaint(); } catch (e) {}
   try { if (typeof window.nwComicsPaint === "function") window.nwComicsPaint(); } catch (e) {}
   try { if (typeof renderPapers === "function") renderPapers(); } catch (e) {}
+  try { if (typeof renderSec === "function") renderSec(); } catch (e) {}
+  try { if (typeof renderHalt === "function") renderHalt(); } catch (e) {}
+  try { if (typeof renderSports === "function") renderSports(); } catch (e) {}
+  try { if (typeof renderTrends === "function") renderTrends(); } catch (e) {}
+  try { if (typeof renderAdab === "function") renderAdab(); } catch (e) {}
+  try { if (typeof renderEvents === "function") renderEvents(); } catch (e) {}
+  try { if (typeof renderMoon === "function") renderMoon(); } catch (e) {}
+  try { if (typeof renderSky === "function") renderSky(); } catch (e) {}
   try { if (typeof renderTimeChips === "function") renderTimeChips(); } catch (e) {}
   try { if (typeof liveFoot === "function") liveFoot(); } catch (e) {}
   try { var _r = document.getElementById("rfbtn"); if (_r) { _r.title = T("ui.refreshall"); var _rb = _r.querySelector("b"); if (_rb) _rb.textContent = T("ui.refresh"); } } catch (e) {}
@@ -1607,7 +1648,7 @@ function renderEvents(){
   var list=all.filter(function(e){return e.date>=t0 && e.date<=t1;});
   var srcs=(window.EVENT_SOURCES||[]);
   var names={};srcs.forEach(function(s){names[s.id]=s.n});
-  var head='<div class="evh">فعاليات إسكندرية <span>'+(list.length?list.length+" فعالية":"مفيش فعاليات متسجلة")+'</span></div>';
+  var head='<div class="evh">'+T("ev.alex")+' <span>'+(list.length?nwNum(list.length)+" "+T("unit.event"):T("unit.none.events"))+'</span></div>';
   var chips=[["all","كل الفعاليات"],["7","الأسبوع الجاي"],["30","الشهر ده"]];
   var bar='<div class="evch">'+chips.map(function(c){
     return '<button class="evchip'+(evFilter===c[0]?" on":"")+'" onclick="evSetFilter(\''+c[0]+'\')">'+esc(c[1])+'</button>';
@@ -1676,7 +1717,7 @@ function openSec(idx){
 function renderSec(){
   var box=$("#seclist");if(!box)return;
   var list=(window.SECNEWS||[]).slice().sort(function(a,b){return (b.ts||"").localeCompare(a.ts||"")});
-  var head='<div class="evh">أمن سيبراني <span>'+(list.length?list.length+" خبر · The Hacker News":"مفيش أخبار")+'</span></div>';
+  var head='<div class="evh">'+T("ev.cyber")+' <span>'+(list.length?nwNum(list.length)+" "+T("unit.story")+" · The Hacker News":T("unit.none.stories"))+'</span></div>';
   var note='<div class="secn">آخر تحديث '+stampHtml(window.SECSTAMP, 1)+'</div>';
   var body=list.map(function(i,idx){
     return '<div class="sec" onclick="openSec('+idx+')" role="button" tabindex="0">'+
@@ -1794,7 +1835,9 @@ function moonAge(ts) {
 }
 function moonName(p) {
   var i = Math.floor(p * 8 + 0.5) % 8;
-  return ["محاق", "هلال متزايد", "تربيع أول", "أحدب متزايد", "بدر", "أحدب متناقص", "تربيع أخير", "هلال متناقص"][i];
+  var _ar = ["محاق", "هلال متزايد", "تربيع أول", "أحدب متزايد", "بدر", "أحدب متناقص", "تربيع أخير", "هلال متناقص"];
+  var _en = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"];
+  return ((typeof nwIsEn === "function" && nwIsEn()) ? _en : _ar)[i];
 }
 function moonInfo(ts) {
   var p = moonAge(ts) / SYN;
@@ -1820,21 +1863,22 @@ function moonWhen(ts) {
   var d = new Date(ts);
   var days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
   var mo = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  try { return new Intl.DateTimeFormat((typeof nwIsEn === "function" && nwIsEn()) ? "en-GB" : "ar-EG", {weekday:"long", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"}).format(d); } catch (e) {}
   return days[d.getDay()] + " " + d.getDate() + " " + mo[d.getMonth()] + " · " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
 }
 function renderMoon() {
   var box = $("#moon");
   if (!box) return;
   var now = Date.now(), m = moonInfo(now);
-  var head = '<div class="evh">القمر <span>' + esc(m.name) + ' · ' + m.illum + '% مضيء</span></div>';
+  var head = '<div class="evh">' + T("tab.moon") + ' <span>' + esc(m.name) + ' · ' + m.illum + '% ' + T("ev.lit") + '</span></div>';
   var card = '<div class="mcard">' +
     '<div class="mdisc">' + moonDisc(132, m.p, now) + '</div>' +
     '<div class="mmeta">' +
       '<div class="mpn">' + esc(m.name) + '</div>' +
       '<div class="mbig">' + m.illum + '<span>%</span></div>' +
-      '<div class="mrow"><b>القمر الجديد الجاي</b><span>' + esc(moonWhen(m.newAt)) + '</span></div>' +
-      '<div class="mrow"><b>البدر الجاي</b><span>' + esc(moonWhen(m.fullAt)) + '</span></div>' +
-      '<div class="mrow"><b>عمر القمر</b><span>' + m.p.toFixed(2) + ' من الدورة</span></div>' +
+      '<div class="mrow"><b>' + T("moon.new") + '</b><span>' + esc(moonWhen(m.newAt)) + '</span></div>' +
+      '<div class="mrow"><b>' + T("moon.full") + '</b><span>' + esc(moonWhen(m.fullAt)) + '</span></div>' +
+      '<div class="mrow"><b>' + T("moon.age") + '</b><span>' + m.p.toFixed(2) + ' ' + T("moon.cycle") + '</span></div>' +
     '</div></div>';
 
   var d = new Date();
@@ -1843,7 +1887,7 @@ function renderMoon() {
   var startDow = first.getDay();
   var dim = new Date(y, mo + 1, 0).getDate();
   var todayNum = d.getDate();
-  var wd = ["أحد", "اثن", "ثلا", "أرب", "خمي", "جمع", "سبت"];
+  var wd = (function(){ try { var f = new Intl.DateTimeFormat((typeof nwIsEn === "function" && nwIsEn()) ? "en-GB" : "ar-EG", {weekday:"short"}); var a = []; for (var k = 0; k < 7; k++) a.push(f.format(new Date(2024, 0, 7 + k))); return a; } catch (e) { return ["أحد", "اثن", "ثلا", "أرب", "خمي", "جمع", "سبت"]; } })();
   var cells = "";
   for (var i = 0; i < startDow; i++) cells += '<div class="mcell pad"></div>';
   for (var day = 1; day <= dim; day++) {
@@ -1853,7 +1897,7 @@ function renderMoon() {
     cells += '<div class="mcell' + (isToday ? " today" : "") + '">' +
       '<div class="mdn">' + day + '</div>' + moonDisc(30, p, ts) + '</div>';
   }
-  var cal = '<div class="mcalh">تقويم القمر · ' + ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][mo] + ' ' + y + '</div>' +
+  var cal = '<div class="mcalh">' + T("moon.cal") + ' · ' + (function(){ try { return new Intl.DateTimeFormat((typeof nwIsEn === "function" && nwIsEn()) ? "en-GB" : "ar-EG", {month:"long"}).format(new Date(y, mo, 1)); } catch (e) { return ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][mo]; } })() + ' ' + y + '</div>' +
     '<div class="mcal">' + wd.map(function (w) { return '<div class="mwd">' + w + '</div>'; }).join("") + cells + '</div>';
 
   box.innerHTML = head + card + cal;
@@ -1905,7 +1949,7 @@ function renderHalt() {
   var box = $("#halt");
   if (!box) return;
   var list = (window.HALTAALAM || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
-  var head = '<div class="evh">هل تعلم <span>' + (list.length ? list.length + " موضوع · haltaalam.info" : "مفيش مواضيع") + '</span></div>';
+  var head = '<div class="evh">' + T("ev.halt") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.topic") + " · haltaalam.info" : T("unit.none.topics")) + '</span></div>';
   var note = '<div class="secn">آخر تحديث ' + stampHtml(window.HALTSTAMP, 1) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openHalt(' + idx + ')" role="button" tabindex="0">' +
@@ -1943,7 +1987,7 @@ function statusLabel(st) {
 function renderSports() {
   var box = $("#sports");
   if (!box) return;
-  var html = '<div class="evh">مباريات اليوم <span>بتوقيت القاهرة · ESPN</span></div>';
+  var html = '<div class="evh">' + T("ev.matches") + ' <span>' + T("ev.cairo") + ' · ESPN</span></div>';
   html += '<div class="secn" id="sportnote">' + (sportTimer ? "" : "بيتم التحميل…") + '</div>';
   var groups = SPORTS.map(function (lg) {
     var d = sportCache[lg.id];
@@ -2157,29 +2201,29 @@ function renderSky() {
   var moonRS = riseSet("moon", ms0, SKY_LON, SKY_LAT, 0.125);
   var night = ms0 + 20 * 3600000; /* 20:00 Cairo */
   var planets = [
-    { id: "mercury", ar: "عطارد" },
-    { id: "venus", ar: "الزهرة" },
-    { id: "mars", ar: "المريخ" },
-    { id: "jupiter", ar: "المشتري" },
-    { id: "saturn", ar: "زحل" }
+    { id: "mercury", ar: "عطارد", en: "Mercury" },
+    { id: "venus", ar: "الزهرة", en: "Venus" },
+    { id: "mars", ar: "المريخ", en: "Mars" },
+    { id: "jupiter", ar: "المشتري", en: "Jupiter" },
+    { id: "saturn", ar: "زحل", en: "Saturn" }
   ].map(function (p) {
     var rs = riseSet(p.id, ms0, SKY_LON, SKY_LAT, -0.583);
     var alt = skyAltAt(p.id, night);
-    return { ar: p.ar, rise: rs.rise, set: rs.set, alt: alt };
+    return { ar: p.ar, name: ((typeof nwIsEn === "function" && nwIsEn()) ? p.en : p.ar), rise: rs.rise, set: rs.set, alt: alt };
   });
   var upTonight = planets.filter(function (p) { return p.alt > 5; });
-  var head = '<div class="evh">سماء الإسكندرية الليلة <span>محسوبة في الصفحة · مش من صورة جاهزة</span></div>';
-  var sunRow = '<div class="skrow"><b>الشمس</b><span>شروق ' + skyHM(sunRS.rise) + ' · غروب ' + skyHM(sunRS.set) + '</span></div>';
-  var moonRow = '<div class="skrow"><b>القمر</b><span>شروق ' + skyHM(moonRS.rise) + ' · غروب ' + skyHM(moonRS.set) + '</span></div>';
+  var head = '<div class="evh">' + T("sky.head") + '</div>';
+  var sunRow = '<div class="skrow"><b>' + T("sky.sun") + '</b><span>' + T("sky.rise") + ' ' + skyHM(sunRS.rise) + ' · ' + T("sky.set") + ' ' + skyHM(sunRS.set) + '</span></div>';
+  var moonRow = '<div class="skrow"><b>' + T("sky.moon") + '</b><span>' + T("sky.rise") + ' ' + skyHM(moonRS.rise) + ' · ' + T("sky.set") + ' ' + skyHM(moonRS.set) + '</span></div>';
   var rows = planets.map(function (p) {
     var vis = p.alt > 5;
-    return '<div class="skrow"><b>' + esc(p.ar) + '</b><span>يشرق ' + skyHM(p.rise) + ' · يغرب ' + skyHM(p.set) +
-      '</span><i class="' + (vis ? "on" : "off") + '">' + (vis ? "ظاهر ٨ م" : "تحت الأفق ٨ م") + '</i></div>';
+    return '<div class="skrow"><b>' + esc(p.name || p.ar) + '</b><span>' + T("sky.pr") + ' ' + skyHM(p.rise) + ' · ' + T("sky.ps") + ' ' + skyHM(p.set) +
+      '</span><i class="' + (vis ? "on" : "off") + '">' + (vis ? T("sky.up") : T("sky.down")) + '</i></div>';
   }).join("");
   var summary = '<div class="sksum">' + (upTonight.length
-    ? "ظاهر فوق الأفق الساعة ٨ بالليل: " + upTonight.map(function (p) { return p.ar; }).join(" · ")
-    : "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.") + '</div>';
-  box.innerHTML = head + sunRow + moonRow + '<div class="sklg">الكواكب</div>' + rows + summary;
+    ? T("sky.sum") + upTonight.map(function (p) { return p.name || p.ar; }).join(" · ")
+    : T("sky.sum.none")) + '</div>';
+  box.innerHTML = head + sunRow + moonRow + '<div class="sklg">' + T("sky.planets") + '</div>' + rows + summary;
 }
 /* ---------- تريند مصر : X trends + Google searches (baked snapshots) ---------- */
 function trNum(v) {
@@ -2192,7 +2236,7 @@ function renderTrends() {
   var xs = (window.XTRENDS || []).slice();
   var gs = (window.GTRENDS || []).slice().sort(function (a, b) { return trNum(b.v) - trNum(a.v); });
   var stamp = window.TRENDSTAMP || "";
-  var head = '<div class="evh">تريند مصر <span>لقطة محفوظة · ' + stampHtml(stamp, 1) + '</span></div>';
+  var head = '<div class="evh">' + T("ev.trend") + ' <span>' + T("ev.snapshot") + ' · ' + stampHtml(stamp, 1) + '</span></div>';
   var bar = '<div class="evch"><button class="evchip" onclick="refreshTrends()">تحديث ↻</button></div>';
 
   var xBlock = '<div class="trh">الأكثر تداولًا على X في مصر <small>' + stampHtml(window.XSTAMP || stamp, 1) + '</small></div>' +
@@ -2241,7 +2285,7 @@ function renderAdab() {
   var box = $("#adab");
   if (!box) return;
   var list = (window.ADAB || []).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
-  var head = '<div class="evh">أخبار الأدب <span>' + (list.length ? list.length + " مقال · akhbarelyom.com" : "مفيش مقالات") + '</span></div>';
+  var head = '<div class="evh">' + T("ev.adab") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.article") + " · akhbarelyom.com" : T("unit.none.articles")) + '</span></div>';
   var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">تحديث ↻</button></div>';
   var note = '<div class="secn">آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + '</div>';
   var body = list.map(function (i, idx) {
