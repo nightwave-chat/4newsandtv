@@ -631,15 +631,15 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   </div>
 </div>
 
-<footer>العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
+<footer data-i18n="foot.note">العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060304"></script>
-<script src="secnews.js?v=202612060304"></script>
-<script src="pagannews.js?v=202612060304"></script>
-<script src="haltaalam.js?v=202612060304"></script>
-<script src="trends.js?v=202612060304"></script>
-<script src="keywords.js?v=202612060304"></script>
-<script src="adab.js?v=202612060304"></script>
+<script src="events.js?v=202612060306"></script>
+<script src="secnews.js?v=202612060306"></script>
+<script src="pagannews.js?v=202612060306"></script>
+<script src="haltaalam.js?v=202612060306"></script>
+<script src="trends.js?v=202612060306"></script>
+<script src="keywords.js?v=202612060306"></script>
+<script src="adab.js?v=202612060306"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -855,6 +855,7 @@ var NW_T = {
   "head.global":   { ar: "الوضع العالمي", en: "GLOBAL SITUATION" },
   "ui.refresh":    { ar: "تحديث", en: "REFRESH" },
   "ui.refreshall": { ar: "تحديث كل المصادر", en: "refresh every source" },
+  "foot.note": { ar: "العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.", en: "Headlines come from each publisher's own feed and refresh every minute; publishers post every few minutes, so the site is close to the moment but not live. Earthquakes from USGS, magnitude 2.5 and up, filtered by the chosen range. Weather from Open-Meteo. Markets cover crypto, metals and currencies; stock indices and oil prices are not shown. Country scores are our own calculation, not World Monitor's index. Nothing here is copied from a newspaper PDF or reposted from a file-sharing copy." },
 };
 var NW_LANG = "ar";
 try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
@@ -883,6 +884,9 @@ function nwApply() {
   try { if (typeof renderMarkets === "function") renderMarkets(); } catch (e) {}
   try { if (typeof renderBrief === "function" && typeof lastGroups !== "undefined" && lastGroups) renderBrief(lastGroups); } catch (e) {}
   try { if (typeof nwSnapRepaint === "function") nwSnapRepaint(); } catch (e) {}
+  try { if (typeof renderTimeChips === "function") renderTimeChips(); } catch (e) {}
+  try { if (typeof liveFoot === "function") liveFoot(); } catch (e) {}
+  try { var _r = document.getElementById("rfbtn"); if (_r) { _r.title = T("ui.refreshall"); var _rb = _r.querySelector("b"); if (_rb) _rb.textContent = T("ui.refresh"); } } catch (e) {}
 }
 function nwSetLang(l) {
   NW_LANG = (l === "en") ? "en" : "ar";
