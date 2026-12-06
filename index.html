@@ -373,6 +373,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 }
 #t-ia .ialay{display:grid;direction:ltr;grid-template-columns:214px minmax(0,1fr);gap:8px;padding:0 10px 10px;align-items:start}
 #t-ia .iafpanel,#t-ia .iamain{direction:rtl}
+body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t-ia .iamain{direction:ltr;text-align:left}
 #t-ia .iafpanel{position:sticky;top:6px;max-height:calc(100vh - 16px);overflow:auto;background:#0b1220;border:1px solid var(--line);border-radius:3px;padding:7px 8px;scrollbar-width:thin}
 #t-ia .iafhead{font-size:10px;color:var(--cy);padding:1px 0 6px;border-bottom:1px solid var(--line);margin-bottom:6px}
 #t-ia .iafnone{font-size:9.5px;color:var(--dim2);padding:2px 0}
@@ -864,7 +865,7 @@ var NW_T = {
   "ev.lit":     { ar: "مضيء", en: "lit" },
   "unit.topic": { ar: "موضوع", en: "topics" },
   "unit.article":{ ar: "مقال", en: "articles" },
-  "unit.event": { ar: "فعالية", en: "events" },
+  "unit.event": { ar: "فعالية", en: "event" },
   "unit.none.stories": { ar: "مفيش أخبار", en: "no stories yet" },
   "unit.none.topics":  { ar: "مفيش مواضيع", en: "no topics yet" },
   "unit.none.articles":{ ar: "مفيش مقالات", en: "no articles yet" },
@@ -930,6 +931,7 @@ function nwCountry(g) {
 }
 function nwApply() {
   document.documentElement.setAttribute("lang", NW_LANG === "en" ? "en" : "ar");
+  try { if (document.body) document.body.classList.toggle("ltr", NW_LANG === "en"); } catch (e) {}
   var q = document.getElementById("q"); if (q) q.placeholder = T("search.ph");
   var lv = document.querySelector(".live"); if (lv) lv.innerHTML = "<i></i>" + T("live");
   if (window.nwPaintNav) window.nwPaintNav();
@@ -965,6 +967,8 @@ function nwApply() {
 function nwSetLang(l) {
   NW_LANG = (l === "en") ? "en" : "ar";
   try { localStorage.setItem("nwlang", NW_LANG); } catch (e) {}
+  try { document.documentElement.lang = NW_LANG; } catch (e) {}
+  try { document.body.classList.toggle("ltr", NW_LANG === "en"); } catch (e) {}
   nwApply();
 }
 function nwToggleLang() { nwSetLang(NW_LANG === "en" ? "ar" : "en"); }

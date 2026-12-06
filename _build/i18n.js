@@ -123,7 +123,7 @@ var NW_T = {
   "ev.lit":     { ar: "مضيء", en: "lit" },
   "unit.topic": { ar: "موضوع", en: "topics" },
   "unit.article":{ ar: "مقال", en: "articles" },
-  "unit.event": { ar: "فعالية", en: "events" },
+  "unit.event": { ar: "فعالية", en: "event" },
   "unit.none.stories": { ar: "مفيش أخبار", en: "no stories yet" },
   "unit.none.topics":  { ar: "مفيش مواضيع", en: "no topics yet" },
   "unit.none.articles":{ ar: "مفيش مقالات", en: "no articles yet" },
@@ -189,6 +189,7 @@ function nwCountry(g) {
 }
 function nwApply() {
   document.documentElement.setAttribute("lang", NW_LANG === "en" ? "en" : "ar");
+  try { if (document.body) document.body.classList.toggle("ltr", NW_LANG === "en"); } catch (e) {}
   var q = document.getElementById("q"); if (q) q.placeholder = T("search.ph");
   var lv = document.querySelector(".live"); if (lv) lv.innerHTML = "<i></i>" + T("live");
   if (window.nwPaintNav) window.nwPaintNav();
@@ -224,6 +225,8 @@ function nwApply() {
 function nwSetLang(l) {
   NW_LANG = (l === "en") ? "en" : "ar";
   try { localStorage.setItem("nwlang", NW_LANG); } catch (e) {}
+  try { document.documentElement.lang = NW_LANG; } catch (e) {}
+  try { document.body.classList.toggle("ltr", NW_LANG === "en"); } catch (e) {}
   nwApply();
 }
 function nwToggleLang() { nwSetLang(NW_LANG === "en" ? "ar" : "en"); }
