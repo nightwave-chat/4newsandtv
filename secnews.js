@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-06 19:17 UTC";
+var SECSTAMP="2026-12-06 20:19 UTC";
 var SECNEWS=[
 {"t": "OpenAI and Anthropic Confirm Internet Cryptography Weaknesses Found During AI Model Testing", "d": "Researchers at OpenAI and Anthropic separately found the cryptography weaknesses behind this week's U.S. government warning, the two companies said today. The flaws, uncovered in recent months during tests of unreleased AI models, sit in some of the cryptography the internet relies on. \"The weaknesses are in the…", "u": "https://thehackernews.com/2026/12/openai-and-anthropic-confirm.html", "ts": "2026-12-05T18:12:30Z", "c": ""},
 {"t": "FBI Warns Hackers Are Using Autonomous AI to Attack Government and Critical Infrastructure", "d": "Hackers are using autonomous artificial intelligence (AI) frameworks to attack government, law enforcement, and critical infrastructure organizations around the world, the U.S. Federal Bureau of Investigation (FBI) warned today. The campaigns have been running since at least October. The tools automate intrusion…", "u": "https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html", "ts": "2026-12-05T17:28:53Z", "c": ""},
