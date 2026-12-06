@@ -89,9 +89,9 @@
     { k: "horror", ar: "رعب وخيال", en: "Horror & sci-fi", items: [
       { id: "tales-from-the-crypt-17", ar: "حكايات من القبو #١٧", en: "Tales from the Crypt #17", y: 1950 },
       { id: "AtomicWar002195212", ar: "الحرب الذرية #٢", en: "Atomic War! #2", y: 1952 },
-      { id: "CreaturesOfTheAbyss", ar: "مخلوقات الهاوية", en: "Creatures of the Abyss", y: 1961 },
-      { id: "woman-from-another-planet-frank-belknap-long", ar: "امرأة من كوكب آخر", en: "Woman From Another Planet", y: 1960 },
-      { id: "high-heels-in-the-heavens", ar: "كعب عالٍ في السما", en: "High Heels in the Heavens", y: 1955 }
+      { id: "high-heels-in-the-heavens", ar: "كعب عالٍ في السما", en: "High Heels in the Heavens", y: 1955 },
+      { id: "CityOfTheLivingDead1952", ar: "مدينة الموتى الأحياء", en: "City of the Living Dead", y: 1952 },
+      { id: "strange-terrors-6", ar: "أهوال غريبة #٦", en: "Strange Terrors #6", y: 1953 }
     ] },
     { k: "heroes", ar: "أبطال ومغامرات", en: "Heroes & adventure", items: [
       { id: "ShadowComicsV102", ar: "كوميكس الظل", en: "Shadow Comics", y: 1940 },
@@ -108,7 +108,9 @@
       { id: "rocket-to-the-moon-nn-avon-1951", ar: "صاروخ للقمر", en: "Rocket to the Moon (Avon)", y: 1951 }
     ] },
     { k: "edu", ar: "كتب مصورة", en: "Illustrated books", items: [
-      { id: "GeneralElectricCompanyAdventuresInsideTheAtom1948", ar: "مغامرات جوّه الذرة", en: "Adventures Inside the Atom", y: 1948 }
+      { id: "GeneralElectricCompanyAdventuresInsideTheAtom1948", ar: "مغامرات جوّه الذرة", en: "Adventures Inside the Atom", y: 1948 },
+      { id: "CreaturesOfTheAbyss", ar: "مخلوقات الهاوية (كتاب)", en: "Creatures of the Abyss (book)", y: 1961 },
+      { id: "woman-from-another-planet-frank-belknap-long", ar: "امرأة من كوكب آخر (كتاب)", en: "Woman From Another Planet (book)", y: 1960 }
     ] }
   ];
   var cur = SECTIONS[0].k;
