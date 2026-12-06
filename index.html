@@ -633,13 +633,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 
 <footer data-i18n="foot.note">العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060309"></script>
-<script src="secnews.js?v=202612060309"></script>
-<script src="pagannews.js?v=202612060309"></script>
-<script src="haltaalam.js?v=202612060309"></script>
-<script src="trends.js?v=202612060309"></script>
-<script src="keywords.js?v=202612060309"></script>
-<script src="adab.js?v=202612060309"></script>
+<script src="events.js?v=202612060311"></script>
+<script src="secnews.js?v=202612060311"></script>
+<script src="pagannews.js?v=202612060311"></script>
+<script src="haltaalam.js?v=202612060311"></script>
+<script src="trends.js?v=202612060311"></script>
+<script src="keywords.js?v=202612060311"></script>
+<script src="adab.js?v=202612060311"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -3249,10 +3249,16 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
 
   function L(ar, en) { return (typeof nwIsEn === "function" && nwIsEn()) ? en : ar; }
   function num(n) { return (typeof nwNum === "function") ? nwNum(n) : String(n); }
+  function fmtTitle(t) {
+    var m = /^(.*?)\s*#\s*([^\s#]+)\s*$/.exec(t || "");
+    if (!m) return t;
+    return m[1] + ' <bdi dir="ltr">#' + m[2] + "</bdi>";
+  }
   function key(id) { return "nwc.cm." + id; }
   function savedPage(id) { try { var v = parseInt(localStorage.getItem(key(id)) || "0", 10); return isNaN(v) || v < 0 ? 0 : v; } catch (e) { return 0; } }
   function savePage(id, p) { try { localStorage.setItem(key(id), String(p)); } catch (e) {} }
-  function cover(it, w) { return CDN + it.id + "/page/n0_w" + (w || 400) + ".jpg"; }
+  function cover(it) { return "https://archive.org/services/img/" + it.id; }
+  function coverFallback(it) { return CDN + it.id + "/page/n0_w400.jpg"; }
   function pageURL(it, p, w) { return CDN + it.id + "/page/n" + p + "_w" + (w || 800) + ".jpg"; }
 
   function paintSecs() {
@@ -3279,8 +3285,8 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       var sp = savedPage(it.id);
       var badge = sp > 0 ? '<span class="pg">' + L("كمّلت " + num(sp + 1) + " صفحة", "page " + (sp + 1)) + '</span>' : '';
       return '<button class="cmcard" data-id="' + it.id + '">' +
-        '<span class="cv"><img loading="lazy" src="' + cover(it) + '" alt=""><span class="pg">' + num(it.y) + '</span>' + badge + '</span>' +
-        '<span class="tx"><span class="nm">' + t + '</span></span></button>';
+        '<span class="cv"><img loading="lazy" src="' + cover(it) + '" alt="" onerror="this.onerror=null;this.src=\'' + coverFallback(it) + '\'"><span class="pg">' + num(it.y) + '</span>' + badge + '</span>' +
+        '<span class="tx"><span class="nm">' + fmtTitle(t) + '</span></span></button>';
     }).join("");
     box.querySelectorAll(".cmcard").forEach(function (b) {
       b.onclick = function () { open(find(b.getAttribute("data-id"))); };
@@ -3300,7 +3306,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
     var rd = document.getElementById("cmReader");
     rd.classList.remove("hidden");
     document.body.style.overflow = "hidden";
-    document.getElementById("cmTitle").textContent = (typeof nwIsEn === "function" && nwIsEn()) ? it.en : it.ar;
+    document.getElementById("cmTitle").innerHTML = fmtTitle((typeof nwIsEn === "function" && nwIsEn()) ? it.en : it.ar);
     show();
   }
 

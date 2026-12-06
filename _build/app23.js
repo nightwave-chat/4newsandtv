@@ -116,10 +116,16 @@
 
   function L(ar, en) { return (typeof nwIsEn === "function" && nwIsEn()) ? en : ar; }
   function num(n) { return (typeof nwNum === "function") ? nwNum(n) : String(n); }
+  function fmtTitle(t) {
+    var m = /^(.*?)\s*#\s*([^\s#]+)\s*$/.exec(t || "");
+    if (!m) return t;
+    return m[1] + ' <bdi dir="ltr">#' + m[2] + "</bdi>";
+  }
   function key(id) { return "nwc.cm." + id; }
   function savedPage(id) { try { var v = parseInt(localStorage.getItem(key(id)) || "0", 10); return isNaN(v) || v < 0 ? 0 : v; } catch (e) { return 0; } }
   function savePage(id, p) { try { localStorage.setItem(key(id), String(p)); } catch (e) {} }
-  function cover(it, w) { return CDN + it.id + "/page/n0_w" + (w || 400) + ".jpg"; }
+  function cover(it) { return "https://archive.org/services/img/" + it.id; }
+  function coverFallback(it) { return CDN + it.id + "/page/n0_w400.jpg"; }
   function pageURL(it, p, w) { return CDN + it.id + "/page/n" + p + "_w" + (w || 800) + ".jpg"; }
 
   function paintSecs() {
@@ -146,8 +152,8 @@
       var sp = savedPage(it.id);
       var badge = sp > 0 ? '<span class="pg">' + L("كمّلت " + num(sp + 1) + " صفحة", "page " + (sp + 1)) + '</span>' : '';
       return '<button class="cmcard" data-id="' + it.id + '">' +
-        '<span class="cv"><img loading="lazy" src="' + cover(it) + '" alt=""><span class="pg">' + num(it.y) + '</span>' + badge + '</span>' +
-        '<span class="tx"><span class="nm">' + t + '</span></span></button>';
+        '<span class="cv"><img loading="lazy" src="' + cover(it) + '" alt="" onerror="this.onerror=null;this.src=\'' + coverFallback(it) + '\'"><span class="pg">' + num(it.y) + '</span>' + badge + '</span>' +
+        '<span class="tx"><span class="nm">' + fmtTitle(t) + '</span></span></button>';
     }).join("");
     box.querySelectorAll(".cmcard").forEach(function (b) {
       b.onclick = function () { open(find(b.getAttribute("data-id"))); };
@@ -167,7 +173,7 @@
     var rd = document.getElementById("cmReader");
     rd.classList.remove("hidden");
     document.body.style.overflow = "hidden";
-    document.getElementById("cmTitle").textContent = (typeof nwIsEn === "function" && nwIsEn()) ? it.en : it.ar;
+    document.getElementById("cmTitle").innerHTML = fmtTitle((typeof nwIsEn === "function" && nwIsEn()) ? it.en : it.ar);
     show();
   }
 
