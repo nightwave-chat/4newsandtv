@@ -3397,11 +3397,22 @@ window.nwPrvHub = function () {
     for (var i = 0; i < f.length; i++) p[f[i].type] = f[i].value;
     return { y: +p.year, m: +p.month, d: +p.day };
   }
+  var permCache = { cyc: -1, arr: null };
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function permFor(cyc) {
+    if (permCache.cyc === cyc && permCache.arr) return permCache.arr;
+    var r = mulberry32(((cyc + 1) * 0x9E3779B1) >>> 0), a = new Uint32Array(TOTAL), i, j, t;
+    for (i = 0; i < TOTAL; i++) a[i] = i;
+    for (i = TOTAL - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
+    permCache = { cyc: cyc, arr: a };
+    return a;
+  }
   function daySet(t) {
     var dn = Math.floor(Date.UTC(t.y, t.m - 1, t.d) / 86400000);
-    var cyc = Math.floor(dn / NCH), k = ((dn % NCH) + NCH) % NCH, off = ((cyc * 293) % TOTAL + TOTAL) % TOTAL, idx = [];
-    for (var i = 0; i < CHUNK; i++) idx.push((off + k * CHUNK + i) % TOTAL);
-    return { dn: dn, cyc: cyc, k: k, off: off, idx: idx, y: t.y, m: t.m, d: t.d };
+    var cyc = Math.floor(dn / NCH), k = ((dn % NCH) + NCH) % NCH;
+    var perm = permFor(cyc), start = k * CHUNK, end = Math.min(start + CHUNK, TOTAL), idx = [];
+    for (var i = start; i < end; i++) idx.push(perm[i]);
+    return { dn: dn, cyc: cyc, k: k, off: start, idx: idx, y: t.y, m: t.m, d: t.d };
   }
   function bookOf(gi) { var lo = 0, hi = BSTART.length - 1; while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (BSTART[mid] <= gi) lo = mid; else hi = mid - 1; } return lo; }
   function refOf(gi) {
@@ -3434,11 +3445,10 @@ window.nwPrvHub = function () {
       return;
     }
     var wd = new Date(Date.UTC(set.y, set.m - 1, set.d)).getUTCDay();
-    var a = set.off + set.k * CHUNK, b = a + CHUNK - 1, range;
-    if (b < TOTAL) range = "الآيات " + ar(a + 1) + "–" + ar(b + 1) + " من " + ar(TOTAL);
-    else range = "الآيات " + ar(a + 1) + "–" + ar(TOTAL) + " و١–" + ar(b - TOTAL + 1) + " من " + ar(TOTAL);
-    meta.innerHTML = '<b>' + WD[wd] + " " + ar(set.d) + " " + MO[set.m - 1] + " " + ar(set.y) + "</b> · " + range +
-      "<br>" + ar(CHUNK) + " آية النهاردة · المجموعة " + ar(set.k + 1) + " من " + ar(NCH) + " · كل " + ar(NCH) + " يوم بتلف الكتاب كله · " + ar(TOTAL) + " آية في " + ar(IDX.ch) + " إصحاح و" + ar(IDX.books.length) + " سفر";
+    var nb = {}, ot = 0, nt = 0, i, rr;
+    for (i = 0; i < wheel.length; i++) { rr = refOf(wheel[i]); nb[rr.b] = 1; if (rr.b <= 39) ot++; else nt++; }
+    meta.innerHTML = "<b>" + WD[wd] + " " + ar(set.d) + " " + MO[set.m - 1] + " " + ar(set.y) + "</b> · " + ar(wheel.length) + " آية من " + ar(Object.keys(nb).length) + " سفر · العهد القديم " + ar(ot) + " والجديد " + ar(nt) +
+      "<br>المجموعة " + ar(set.k + 1) + " من " + ar(NCH) + " · الدورة الكاملة كل " + ar(NCH) + " يوم، وبتعدي على " + ar(TOTAL) + " آية مرة واحدة · " + ar(IDX.ch) + " إصحاح في " + ar(IDX.books.length) + " سفر";
   }
   function paint() {
     var W = cv.clientWidth || 0;
@@ -3613,7 +3623,6 @@ window.nwPrvHub = function () {
   pickBtn.onclick = function () {
     booksEl.classList.toggle("on");
     pickBtn.textContent = booksEl.classList.contains("on") ? "اقفل القايمة ▴" : "اختار سفر وأسحب منه ▾";
-    if (booksEl.classList.contains("on")) { try { booksEl.scrollIntoView({ block: "nearest" }); } catch (e) {} }
   };
   clrBtn.onclick = function () {
     recent = []; saveRecent();
