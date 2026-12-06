@@ -30,7 +30,7 @@ function renderEvents(){
   var list=all.filter(function(e){return e.date>=t0 && e.date<=t1;});
   var srcs=(window.EVENT_SOURCES||[]);
   var names={};srcs.forEach(function(s){names[s.id]=s.n});
-  var head='<div class="evh">'+T("ev.alex")+' <span>'+(list.length?nwNum(list.length)+" "+T("unit.event"):T("unit.none.events"))+'</span></div>';
+  var head='<div class="evh">'+T("ev.alex")+' <span>'+(list.length?nwNum(list.length)+" "+T(list.length===1?"unit.event":"unit.events"):T("unit.none.events"))+'</span></div>';
   var chips=[["all",T("ev.f.all")],["7",T("ev.f.week")],["30",T("ev.f.month")]];
   var bar='<div class="evch">'+chips.map(function(c){
     return '<button class="evchip'+(evFilter===c[0]?" on":"")+'" onclick="evSetFilter(\''+c[0]+'\')">'+esc(c[1])+'</button>';
