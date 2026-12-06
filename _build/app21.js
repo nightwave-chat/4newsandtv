@@ -283,13 +283,13 @@ function renderIaFacets() {
 }
 function renderIa() {
   var box = document.getElementById("ia"); if (!box) return;
-  var sorts = [["relevance", "الأقرب"], ["downloads", "الأكثر تحميلًا"], ["newest", "الأحدث"]].map(function (s) {
+  var sorts = [["relevance", T("ar.relevance")], ["downloads", T("ar.downloads")], ["newest", T("ar.newest")]].map(function (s) {
     return '<button data-s="' + s[0] + '" class="' + (iaSort === s[0] ? "on" : "") + '">' + s[1] + '</button>';
   }).join("");
   var nsel = iaSelCount();
-  var h = '<div class="iahead">📚 بحث في أرشيف الإنترنت <span>archive.org</span></div>'
-    + '<div class="iabar"><input id="iaq" type="search" placeholder="اكتب كلمة أو عبارة… مثال: old cairo photos" value="' + iaEsc(iaQ) + '" autocomplete="off" spellcheck="false"><button id="iago">ابحث</button></div>'
-    + '<div class="iasort">ترتيب: ' + sorts + '</div>'
+  var h = '<div class="iahead">'+T("ar.head")+' <span>archive.org</span></div>'
+    + '<div class="iabar"><input id="iaq" type="search" placeholder="'+T("ar.ph")+'" value="' + iaEsc(iaQ) + '" autocomplete="off" spellcheck="false"><button id="iago">'+T("ui.search")+'</button></div>'
+    + '<div class="iasort">' + T("ui.sortby") + ' ' + sorts + '</div>'
     + '<div class="ialay">'
     + '<aside class="iafpanel' + (iaFacOpen ? " on" : "") + '" id="iafpanel"></aside>'
     + '<div class="iamain">'
@@ -297,7 +297,7 @@ function renderIa() {
   var hasDocs = !!(iaState.docs && iaState.docs.length);
   if (iaState.loading) h += '<div class="status">' + (hasDocs ? 'بيجيب الصفحة اللي بعدها…' : 'بيدوّر في archive.org…') + (iaState.slow ? ' البحث بياخد وقت أكتر من المعتاد، سيب الصفحة مفتوحة شوية.' : '') + '</div>';
   if (iaState.err) h += '<div class="status">البحث ما اشتغلش (' + iaEsc(iaState.err) + '). جرّب تاني بعد شوية.</div>';
-  else if (!hasDocs && !iaState.loading) h += '<div class="status">' + (iaState.q ? "مفيش نتايج للبحث ده" + (nsel ? " بالفلاتر المختارة" : "") + ". جرّب كلمة أوسع أو شيل بعض الفلاتر." : "اكتب كلمة فوق وابدأ البحث.") + '</div>';
+  else if (!hasDocs && !iaState.loading) h += '<div class="status">' + (iaState.q ? T("ar.nores") + (nsel ? " " + T("ar.withfilters") : "") + ". " + T("ar.trywider") : T("ar.start")) + '</div>';
   if (hasDocs) {
     var reach = Math.min(iaState.found, IA_MAX);
     var pages = Math.max(1, Math.ceil(reach / iaRows));

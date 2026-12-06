@@ -630,13 +630,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 
 <footer></footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060431"></script>
-<script src="secnews.js?v=202612060431"></script>
-<script src="pagannews.js?v=202612060431"></script>
-<script src="haltaalam.js?v=202612060431"></script>
-<script src="trends.js?v=202612060431"></script>
-<script src="keywords.js?v=202612060431"></script>
-<script src="adab.js?v=202612060431"></script>
+<script src="events.js?v=202612060434"></script>
+<script src="secnews.js?v=202612060434"></script>
+<script src="pagannews.js?v=202612060434"></script>
+<script src="haltaalam.js?v=202612060434"></script>
+<script src="trends.js?v=202612060434"></script>
+<script src="keywords.js?v=202612060434"></script>
+<script src="adab.js?v=202612060434"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -887,6 +887,35 @@ var NW_T = {
   "sky.sum":    { ar: "ظاهر فوق الأفق الساعة ٨ بالليل: ", en: "Above the horizon at 8 PM: " },
   "sky.sum.none":{ ar: "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.", en: "None of the five planets is above the horizon at 8 PM." },
   "ev.pagan":   { ar: "بيجن وويتش كرافت", en: "Pagan & witchcraft" },
+  "ui.refreshing": { ar: "بيتم التحديث…", en: "refreshing…" },
+  "ui.refreshfail":{ ar: "التحديث فشل ↻", en: "refresh failed ↻" },
+  "tr.x":       { ar: "الأكثر تداولًا على X في مصر", en: "Trending on X in Egypt" },
+  "tr.g":       { ar: "الأكثر بحثًا في مصر على جوجل", en: "Most searched in Egypt on Google" },
+  "tv.live":    { ar: "قنوات مباشرة", en: "Live channels" },
+  "ev.f.all":   { ar: "كل الفعاليات", en: "All events" },
+  "ev.f.week":  { ar: "الأسبوع الجاي", en: "Next week" },
+  "ev.f.month": { ar: "الشهر ده", en: "This month" },
+  "ui.all":     { ar: "الكل", en: "All" },
+  "ui.loading": { ar: "بيتم التحميل…", en: "loading…" },
+  "ui.search":  { ar: "ابحث", en: "Search" },
+  "ui.sortby":  { ar: "ترتيب:", en: "Sort:" },
+  "unit.events":{ ar: "فعاليات", en: "events" },
+  "unit.day":   { ar: "يوم", en: "days" },
+  "ev.tba":     { ar: "الوقت مش معلن", en: "time TBA" },
+  "ev.none":    { ar: "مفيش فعاليات في الفترة دي.", en: "No events in this period." },
+  "ev.page":    { ar: "صفحة الفعالية", en: "Event page" },
+  "top.one":    { ar: "بلد واحد", en: "One country" },
+  "top.all":    { ar: "كل البلدان", en: "All countries" },
+  "ar.head":    { ar: "📚 بحث في أرشيف الإنترنت", en: "📚 Search the Internet Archive" },
+  "ar.ph":      { ar: "اكتب كلمة أو عبارة… مثال: old cairo photos", en: "Type a word or phrase… e.g. old cairo photos" },
+  "ar.relevance":{ ar: "الأقرب", en: "Relevance" },
+  "ar.downloads":{ ar: "الأكثر تحميلًا", en: "Most downloaded" },
+  "ar.newest":  { ar: "الأحدث", en: "Newest" },
+  "sp.none":    { ar: "مفيش مباريات النهاردة", en: "No matches today" },
+  "ar.nores":   { ar: "مفيش نتايج للبحث ده", en: "No results for this search" },
+  "ar.withfilters":{ ar: "بالفلاتر المختارة", en: "with the selected filters" },
+  "ar.trywider":{ ar: "جرّب كلمة أوسع أو شيل بعض الفلاتر.", en: "Try a broader word or clear some filters." },
+  "ar.start":   { ar: "اكتب كلمة فوق وابدأ البحث.", en: "Type a word above to start searching." },
 };
 var NW_LANG = "ar";
 try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
@@ -906,6 +935,8 @@ function nwApply() {
   try { if (typeof renderAll === "function") renderAll(); } catch (e) {}
   try { if (typeof renderMusic === "function") renderMusic(); } catch (e) {}
   try { if (typeof renderIa === "function") renderIa(); } catch (e) {}
+  try { if (typeof renderSit === "function") renderSit(); } catch (e) {}
+  try { if (typeof buildTVBar === "function") buildTVBar(); } catch (e) {}
   document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = T(el.getAttribute("data-i18n")); });
   var b = document.getElementById("langbtn");
   if (b) { b.textContent = T("lang.toggle"); b.title = T("lang.title"); b.style.display = "inline-block"; b.onclick = function () { nwToggleLang(); }; }
@@ -1564,7 +1595,7 @@ function playJer(i){
 function buildTVBar(){
   var b=$("#tvbar");b.innerHTML="";
   TVALL.forEach(function(c,i){
-    if(i===TVX_START){var s=document.createElement("span");s.className="tvgrp";s.textContent="قنوات مباشرة";b.appendChild(s);}
+    if(i===TVX_START){var s=document.createElement("span");s.className="tvgrp";s.textContent=T("tv.live");b.appendChild(s);}
     var e=document.createElement("button");e.className="chip";e.dataset.i=i;e.textContent=c.n;
     e.onclick=function(){playTV(i)};b.appendChild(e);
   });
@@ -1623,7 +1654,7 @@ var evFilter="all";
 function evDate(d){
   if(!d)return "";
   var p=d.split("-");
-  var days=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var days=nwIsEn()?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   var dt=new Date(+p[0],+p[1]-1,+p[2]);
   return days[dt.getDay()]+" "+p[2]+"/"+p[1];
 }
@@ -1651,26 +1682,26 @@ function renderEvents(){
   var srcs=(window.EVENT_SOURCES||[]);
   var names={};srcs.forEach(function(s){names[s.id]=s.n});
   var head='<div class="evh">'+T("ev.alex")+' <span>'+(list.length?nwNum(list.length)+" "+T("unit.event"):T("unit.none.events"))+'</span></div>';
-  var chips=[["all","كل الفعاليات"],["7","الأسبوع الجاي"],["30","الشهر ده"]];
+  var chips=[["all",T("ev.f.all")],["7",T("ev.f.week")],["30",T("ev.f.month")]];
   var bar='<div class="evch">'+chips.map(function(c){
     return '<button class="evchip'+(evFilter===c[0]?" on":"")+'" onclick="evSetFilter(\''+c[0]+'\')">'+esc(c[1])+'</button>';
-  }).join("")+'<button class="evchip" onclick="refreshEvents()">تحديث ↻</button></div>';
+  }).join("")+'<button class="evchip" onclick="refreshEvents()">'+T("ui.refresh")+' ↻</button></div>';
   var html="",lastDate="";
   list.forEach(function(e){
     if(e.date!==lastDate){
       var n=list.filter(function(x){return x.date===e.date}).length;
-      html+='<div class="evg"><b>'+esc(evDate(e.date))+'</b><i>'+n+(n===1?" فعالية":" فعاليات")+'</i></div>';
+      html+='<div class="evg"><b>'+esc(evDate(e.date))+'</b><i>'+nwNum(n)+' '+T(n===1?"unit.event":"unit.events")+'</i></div>';
       lastDate=e.date;
     }
-    html+='<div class="ev"><div class="evd">'+(e.time?esc(e.time):"الوقت مش معلن")+'</div>'+
+    html+='<div class="ev"><div class="evd">'+(e.time?esc(e.time):T("ev.tba"))+'</div>'+
       '<div class="evt">'+esc(e.ar||e.t)+'</div>'+
       '<div class="evm">'+esc(e.venue||names[e.src]||"")+(e.price?' · '+esc(e.price):"")+'</div>'+
       (e.desc?'<div class="evs" dir="auto">'+esc(e.desc)+'</div>':'')+
-      (e.link?'<a class="evl" href="'+esc(e.link)+'" target="_blank" rel="noopener">صفحة الفعالية ↗</a>':'')+
+      (e.link?'<a class="evl" href="'+esc(e.link)+'" target="_blank" rel="noopener">'+T("ev.page")+' ↗</a>':'')+
       '</div>';
   });
   var foot='<div class="evf">المصادر: '+srcs.map(function(s){return esc(s.n)+(s.state==="ok"?"":" (لسه متقراش)")}).join(" · ")+'</div>';
-  box.innerHTML=head+bar+'<div class="evlist">'+(html||'<div class="status">مفيش فعاليات في الفترة دي.</div>')+'</div>'+foot;
+  box.innerHTML=head+bar+'<div class="evlist">'+(html||'<div class="status">'+T("ev.none")+'</div>')+'</div>'+foot;
 }
 
 /* force a fresh copy of events.js, bypassing any cached copy */
@@ -1991,7 +2022,7 @@ function renderSports() {
   var box = $("#sports");
   if (!box) return;
   var html = '<div class="evh">' + T("ev.matches") + ' <span>' + T("ev.cairo") + ' · ESPN</span></div>';
-  html += '<div class="secn" id="sportnote">' + (sportTimer ? "" : "بيتم التحميل…") + '</div>';
+  html += '<div class="secn" id="sportnote">' + (sportTimer ? "" : T("ui.loading")) + '</div>';
   var groups = SPORTS.map(function (lg) {
     var d = sportCache[lg.id];
     var evs = (d && d.events) || [];
@@ -2013,7 +2044,7 @@ function renderSports() {
       return;
     }
     if (!rest.length && !g.evs.length) {
-      out += '<div class="lgrow"><b>' + esc(g.lg.ar) + '</b><span class="none">مفيش مباريات النهاردة</span></div>';
+      out += '<div class="lgrow"><b>' + esc(g.lg.ar) + '</b><span class="none">'+T("sp.none")+'</span></div>';
       return;
     }
     if (!rest.length) return;
@@ -2240,15 +2271,15 @@ function renderTrends() {
   var gs = (window.GTRENDS || []).slice().sort(function (a, b) { return trNum(b.v) - trNum(a.v); });
   var stamp = window.TRENDSTAMP || "";
   var head = '<div class="evh">' + T("ev.trend") + ' <span>' + T("ev.snapshot") + ' · ' + stampHtml(stamp, 1) + '</span></div>';
-  var bar = '<div class="evch"><button class="evchip" onclick="refreshTrends()">تحديث ↻</button></div>';
+  var bar = '<div class="evch"><button class="evchip" onclick="refreshTrends()">' + T("ui.refresh") + ' ↻</button></div>';
 
-  var xBlock = '<div class="trh">الأكثر تداولًا على X في مصر <small>' + stampHtml(window.XSTAMP || stamp, 1) + '</small></div>' +
+  var xBlock = '<div class="trh">' + T("tr.x") + ' <small>' + stampHtml(window.XSTAMP || stamp, 1) + '</small></div>' +
     (xs.length ? xs.map(function (i, n) {
       return '<div class="trrow"><i>' + (n + 1) + '</i><b>' + esc(i.t) + '</b>' +
         (i.v ? '<span>' + esc(i.v) + '</span>' : '') + '</div>';
     }).join("") : '<div class="trnone">مقدرتش أجيب تريندات X في آخر تحديث. آخر لقطة ناجحة: ' + esc(stamp) + '</div>');
 
-  var gBlock = '<div class="trh">الأكثر بحثًا في مصر على جوجل <small>' + stampHtml(window.GSTAMP || stamp, 1) + '</small></div>' +
+  var gBlock = '<div class="trh">' + T("tr.g") + ' <small>' + stampHtml(window.GSTAMP || stamp, 1) + '</small></div>' +
     (gs.length ? gs.map(function (i, n) {
       return '<div class="trrow"><i>' + (n + 1) + '</i><b>' + esc(i.t) + '</b>' +
         (i.v ? '<span>' + esc(i.v) + ' بحث</span>' : '') + '</div>';
@@ -2258,10 +2289,10 @@ function renderTrends() {
 }
 function refreshTrends() {
   var btn = document.querySelector("#trends .evchip");
-  if (btn) btn.textContent = "بيتم التحديث…";
+  if (btn) btn.textContent = T("ui.refreshing");
   fetch("trends.js?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); })
     .then(function (t) { (0, eval)(t); renderTrends(); })
-    .catch(function () { if (btn) btn.textContent = "التحديث فشل ↻"; });
+    .catch(function () { if (btn) btn.textContent = T("ui.refreshfail"); });
 }
 /* ---------- أخبار الأدب : akhbarelyom.com/adab ---------- */
 function adabDate(i) {
@@ -2289,8 +2320,8 @@ function renderAdab() {
   if (!box) return;
   var list = (window.ADAB || []).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
   var head = '<div class="evh">' + T("ev.adab") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.article") + " · akhbarelyom.com" : T("unit.none.articles")) + '</span></div>';
-  var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">تحديث ↻</button></div>';
-  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + '</div>';
+  var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">' + T("ui.refresh") + ' ↻</button></div>';
+  var note = '<div class="secn">' + T("st.updated") + ' ' + stampHtml(window.ADABSTAMP,36) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openAdab(' + idx + ')" role="button" tabindex="0">' +
       (i.img ? '<img class="himg" src="' + esc(i.img) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +
@@ -2303,10 +2334,10 @@ function renderAdab() {
 }
 function refreshAdab() {
   var btn = document.querySelector("#adab .evchip");
-  if (btn) btn.textContent = "بيتم التحديث…";
+  if (btn) btn.textContent = T("ui.refreshing");
   fetch("adab.js?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); })
     .then(function (t) { (0, eval)(t); renderAdab(); })
-    .catch(function () { if (btn) btn.textContent = "التحديث فشل ↻"; });
+    .catch(function () { if (btn) btn.textContent = T("ui.refreshfail"); });
 }
 
 /* ---------- manual refresh: same loaders the automatic cycle uses, with a per-source report ---------- */
@@ -2467,7 +2498,7 @@ function renderSit(){
   var box=$("#sit");if(!box)return;
   sitCards=sitBuild();
   var cats=["all","conflict","politics","energy","technology","sports","economy","disaster","quake"];
-  var chips='<div class="sitc">'+cats.map(function(k){return '<button data-k="'+k+'" class="'+(sitCat===k?"on":"")+'">'+esc(k==="all"?"الكل":(SIT_C[k]||k))+'</button>'}).join("")+'</div>';
+  var chips='<div class="sitc">'+cats.map(function(k){return '<button data-k="'+k+'" class="'+(sitCat===k?"on":"")+'">'+esc(k==="all"?T("ui.all"):(SIT_C[k]||k))+'</button>'}).join("")+'</div>';
   var body=sitCards.map(function(c,idx){
     if(sitCat!=="all"&&c.cat!==sitCat)return "";
     var T=SIT_T[c.tier];
@@ -2638,7 +2669,7 @@ function renderTop(){
   function chips(list){
     return list.map(function(c){ return '<button data-g="'+esc(c.g)+'" class="'+(topGeo===c.g?"on":"")+'">'+esc(c.n)+' <i class="gc">'+esc(c.g)+'</i></button>'; }).join("");
   }
-  var h='<div class="tbar"><button data-m="one" class="'+(topMode==="one"?"on":"")+'">بلد واحد</button><button data-m="all" class="'+(topMode==="all"?"on":"")+'">كل البلدان ('+C.length+')</button></div>';
+  var h='<div class="tbar"><button data-m="one" class="'+(topMode==="one"?"on":"")+'">'+T("top.one")+'</button><button data-m="all" class="'+(topMode==="all"?"on":"")+'">'+T("top.all")+' ('+C.length+')</button></div>';
   if(topMode==="all"){
     h+='<div class="cgrid">'+C.map(topCard).join("")+'</div>';
   }else{
@@ -2942,13 +2973,13 @@ function renderIaFacets() {
 }
 function renderIa() {
   var box = document.getElementById("ia"); if (!box) return;
-  var sorts = [["relevance", "الأقرب"], ["downloads", "الأكثر تحميلًا"], ["newest", "الأحدث"]].map(function (s) {
+  var sorts = [["relevance", T("ar.relevance")], ["downloads", T("ar.downloads")], ["newest", T("ar.newest")]].map(function (s) {
     return '<button data-s="' + s[0] + '" class="' + (iaSort === s[0] ? "on" : "") + '">' + s[1] + '</button>';
   }).join("");
   var nsel = iaSelCount();
-  var h = '<div class="iahead">📚 بحث في أرشيف الإنترنت <span>archive.org</span></div>'
-    + '<div class="iabar"><input id="iaq" type="search" placeholder="اكتب كلمة أو عبارة… مثال: old cairo photos" value="' + iaEsc(iaQ) + '" autocomplete="off" spellcheck="false"><button id="iago">ابحث</button></div>'
-    + '<div class="iasort">ترتيب: ' + sorts + '</div>'
+  var h = '<div class="iahead">'+T("ar.head")+' <span>archive.org</span></div>'
+    + '<div class="iabar"><input id="iaq" type="search" placeholder="'+T("ar.ph")+'" value="' + iaEsc(iaQ) + '" autocomplete="off" spellcheck="false"><button id="iago">'+T("ui.search")+'</button></div>'
+    + '<div class="iasort">' + T("ui.sortby") + ' ' + sorts + '</div>'
     + '<div class="ialay">'
     + '<aside class="iafpanel' + (iaFacOpen ? " on" : "") + '" id="iafpanel"></aside>'
     + '<div class="iamain">'
@@ -2956,7 +2987,7 @@ function renderIa() {
   var hasDocs = !!(iaState.docs && iaState.docs.length);
   if (iaState.loading) h += '<div class="status">' + (hasDocs ? 'بيجيب الصفحة اللي بعدها…' : 'بيدوّر في archive.org…') + (iaState.slow ? ' البحث بياخد وقت أكتر من المعتاد، سيب الصفحة مفتوحة شوية.' : '') + '</div>';
   if (iaState.err) h += '<div class="status">البحث ما اشتغلش (' + iaEsc(iaState.err) + '). جرّب تاني بعد شوية.</div>';
-  else if (!hasDocs && !iaState.loading) h += '<div class="status">' + (iaState.q ? "مفيش نتايج للبحث ده" + (nsel ? " بالفلاتر المختارة" : "") + ". جرّب كلمة أوسع أو شيل بعض الفلاتر." : "اكتب كلمة فوق وابدأ البحث.") + '</div>';
+  else if (!hasDocs && !iaState.loading) h += '<div class="status">' + (iaState.q ? T("ar.nores") + (nsel ? " " + T("ar.withfilters") : "") + ". " + T("ar.trywider") : T("ar.start")) + '</div>';
   if (hasDocs) {
     var reach = Math.min(iaState.found, IA_MAX);
     var pages = Math.max(1, Math.ceil(reach / iaRows));
@@ -3101,10 +3132,10 @@ function muAgo(ts) {
   if (!ts) return "";
   var m = Math.round((Date.now() - ts) / 60000);
   if (m < 1) return "الآن";
-  if (m < 60) return "من " + m + " دقيقة";
+  if (m < 60) return nwIsEn() ? m + " min ago" : "من " + m + " دقيقة";
   var h = Math.round(m / 60);
-  if (h < 24) return "من " + h + " ساعة";
-  return "من " + Math.round(h / 24) + " يوم";
+  if (h < 24) return nwIsEn() ? h + " hr ago" : "من " + h + " ساعة";
+  return nwIsEn() ? Math.round(h/24) + " days ago" : "من " + Math.round(h / 24) + " يوم";
 }
 function muLoad() {
   if (muState.busy) return;
@@ -3139,7 +3170,7 @@ function muLoad() {
 }
 function renderMusic() {
   var box = document.getElementById("mu"); if (!box) return;
-  var chips = [["all", "الكل"]].concat(MU_FEEDS.map(function (f) { return [f[0], f[1]]; })).map(function (c) {
+  var chips = [["all", T("ui.all")]].concat(MU_FEEDS.map(function (f) { return [f[0], f[1]]; })).map(function (c) {
     return '<button data-m="' + c[0] + '" class="' + (muState.src === c[0] ? "on" : "") + '">' + muEsc(c[1]) + '</button>';
   }).join("");
   var h = '<div class="muf">' + chips + '</div>';
@@ -3147,7 +3178,7 @@ function renderMusic() {
   else if (!muState.items.length) h += '<div class="status">' + (muState.err ? 'مقدرتش أجيب الفيدات (' + muEsc(muState.err) + '). جرّب تاني بعد شوية.' : 'لسه مفيش أخبار محمّلة.') + '</div>';
   else {
     var list = muState.items.filter(function (i) { return muState.src === "all" || i.k === muState.src; }).slice(0, 60);
-    h += '<div class="iacount">' + list.length + ' خبر · آخر تحديث ' + (muState.at ? stampHtml(muState.at, 1) : "?") + (muState.busy ? ' · بيتحدّث…' : '') + '</div>';
+    h += '<div class="iacount">' + list.length + ' '+T("unit.story")+' · '+T("st.updated")+' ' + (muState.at ? stampHtml(muState.at, 1) : "?") + (muState.busy ? ' · '+T("ui.refreshing") : '') + '</div>';
     h += '<div class="muli">' + list.map(function (i) {
       return '<div class="mui">'
         + '<div class="muh" dir="auto">' + muEsc(i.t) + '</div>'

@@ -24,8 +24,8 @@ function renderAdab() {
   if (!box) return;
   var list = (window.ADAB || []).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
   var head = '<div class="evh">' + T("ev.adab") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.article") + " · akhbarelyom.com" : T("unit.none.articles")) + '</span></div>';
-  var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">تحديث ↻</button></div>';
-  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + '</div>';
+  var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">' + T("ui.refresh") + ' ↻</button></div>';
+  var note = '<div class="secn">' + T("st.updated") + ' ' + stampHtml(window.ADABSTAMP,36) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openAdab(' + idx + ')" role="button" tabindex="0">' +
       (i.img ? '<img class="himg" src="' + esc(i.img) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +
@@ -38,8 +38,8 @@ function renderAdab() {
 }
 function refreshAdab() {
   var btn = document.querySelector("#adab .evchip");
-  if (btn) btn.textContent = "بيتم التحديث…";
+  if (btn) btn.textContent = T("ui.refreshing");
   fetch("adab.js?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); })
     .then(function (t) { (0, eval)(t); renderAdab(); })
-    .catch(function () { if (btn) btn.textContent = "التحديث فشل ↻"; });
+    .catch(function () { if (btn) btn.textContent = T("ui.refreshfail"); });
 }

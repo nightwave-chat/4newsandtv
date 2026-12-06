@@ -8,10 +8,10 @@ function muAgo(ts) {
   if (!ts) return "";
   var m = Math.round((Date.now() - ts) / 60000);
   if (m < 1) return "الآن";
-  if (m < 60) return "من " + m + " دقيقة";
+  if (m < 60) return nwIsEn() ? m + " min ago" : "من " + m + " دقيقة";
   var h = Math.round(m / 60);
-  if (h < 24) return "من " + h + " ساعة";
-  return "من " + Math.round(h / 24) + " يوم";
+  if (h < 24) return nwIsEn() ? h + " hr ago" : "من " + h + " ساعة";
+  return nwIsEn() ? Math.round(h/24) + " days ago" : "من " + Math.round(h / 24) + " يوم";
 }
 function muLoad() {
   if (muState.busy) return;
@@ -46,7 +46,7 @@ function muLoad() {
 }
 function renderMusic() {
   var box = document.getElementById("mu"); if (!box) return;
-  var chips = [["all", "الكل"]].concat(MU_FEEDS.map(function (f) { return [f[0], f[1]]; })).map(function (c) {
+  var chips = [["all", T("ui.all")]].concat(MU_FEEDS.map(function (f) { return [f[0], f[1]]; })).map(function (c) {
     return '<button data-m="' + c[0] + '" class="' + (muState.src === c[0] ? "on" : "") + '">' + muEsc(c[1]) + '</button>';
   }).join("");
   var h = '<div class="muf">' + chips + '</div>';
@@ -54,7 +54,7 @@ function renderMusic() {
   else if (!muState.items.length) h += '<div class="status">' + (muState.err ? 'مقدرتش أجيب الفيدات (' + muEsc(muState.err) + '). جرّب تاني بعد شوية.' : 'لسه مفيش أخبار محمّلة.') + '</div>';
   else {
     var list = muState.items.filter(function (i) { return muState.src === "all" || i.k === muState.src; }).slice(0, 60);
-    h += '<div class="iacount">' + list.length + ' خبر · آخر تحديث ' + (muState.at ? stampHtml(muState.at, 1) : "?") + (muState.busy ? ' · بيتحدّث…' : '') + '</div>';
+    h += '<div class="iacount">' + list.length + ' '+T("unit.story")+' · '+T("st.updated")+' ' + (muState.at ? stampHtml(muState.at, 1) : "?") + (muState.busy ? ' · '+T("ui.refreshing") : '') + '</div>';
     h += '<div class="muli">' + list.map(function (i) {
       return '<div class="mui">'
         + '<div class="muh" dir="auto">' + muEsc(i.t) + '</div>'

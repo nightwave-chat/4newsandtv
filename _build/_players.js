@@ -104,7 +104,7 @@ function playJer(i){
 function buildTVBar(){
   var b=$("#tvbar");b.innerHTML="";
   TVALL.forEach(function(c,i){
-    if(i===TVX_START){var s=document.createElement("span");s.className="tvgrp";s.textContent="قنوات مباشرة";b.appendChild(s);}
+    if(i===TVX_START){var s=document.createElement("span");s.className="tvgrp";s.textContent=T("tv.live");b.appendChild(s);}
     var e=document.createElement("button");e.className="chip";e.dataset.i=i;e.textContent=c.n;
     e.onclick=function(){playTV(i)};b.appendChild(e);
   });

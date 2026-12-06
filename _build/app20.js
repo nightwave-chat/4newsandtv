@@ -77,7 +77,7 @@ function renderTop(){
   function chips(list){
     return list.map(function(c){ return '<button data-g="'+esc(c.g)+'" class="'+(topGeo===c.g?"on":"")+'">'+esc(c.n)+' <i class="gc">'+esc(c.g)+'</i></button>'; }).join("");
   }
-  var h='<div class="tbar"><button data-m="one" class="'+(topMode==="one"?"on":"")+'">بلد واحد</button><button data-m="all" class="'+(topMode==="all"?"on":"")+'">كل البلدان ('+C.length+')</button></div>';
+  var h='<div class="tbar"><button data-m="one" class="'+(topMode==="one"?"on":"")+'">'+T("top.one")+'</button><button data-m="all" class="'+(topMode==="all"?"on":"")+'">'+T("top.all")+' ('+C.length+')</button></div>';
   if(topMode==="all"){
     h+='<div class="cgrid">'+C.map(topCard).join("")+'</div>';
   }else{

@@ -26,7 +26,7 @@ function renderSports() {
   var box = $("#sports");
   if (!box) return;
   var html = '<div class="evh">' + T("ev.matches") + ' <span>' + T("ev.cairo") + ' · ESPN</span></div>';
-  html += '<div class="secn" id="sportnote">' + (sportTimer ? "" : "بيتم التحميل…") + '</div>';
+  html += '<div class="secn" id="sportnote">' + (sportTimer ? "" : T("ui.loading")) + '</div>';
   var groups = SPORTS.map(function (lg) {
     var d = sportCache[lg.id];
     var evs = (d && d.events) || [];
@@ -48,7 +48,7 @@ function renderSports() {
       return;
     }
     if (!rest.length && !g.evs.length) {
-      out += '<div class="lgrow"><b>' + esc(g.lg.ar) + '</b><span class="none">مفيش مباريات النهاردة</span></div>';
+      out += '<div class="lgrow"><b>' + esc(g.lg.ar) + '</b><span class="none">'+T("sp.none")+'</span></div>';
       return;
     }
     if (!rest.length) return;

@@ -146,6 +146,35 @@ var NW_T = {
   "sky.sum":    { ar: "ظاهر فوق الأفق الساعة ٨ بالليل: ", en: "Above the horizon at 8 PM: " },
   "sky.sum.none":{ ar: "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.", en: "None of the five planets is above the horizon at 8 PM." },
   "ev.pagan":   { ar: "بيجن وويتش كرافت", en: "Pagan & witchcraft" },
+  "ui.refreshing": { ar: "بيتم التحديث…", en: "refreshing…" },
+  "ui.refreshfail":{ ar: "التحديث فشل ↻", en: "refresh failed ↻" },
+  "tr.x":       { ar: "الأكثر تداولًا على X في مصر", en: "Trending on X in Egypt" },
+  "tr.g":       { ar: "الأكثر بحثًا في مصر على جوجل", en: "Most searched in Egypt on Google" },
+  "tv.live":    { ar: "قنوات مباشرة", en: "Live channels" },
+  "ev.f.all":   { ar: "كل الفعاليات", en: "All events" },
+  "ev.f.week":  { ar: "الأسبوع الجاي", en: "Next week" },
+  "ev.f.month": { ar: "الشهر ده", en: "This month" },
+  "ui.all":     { ar: "الكل", en: "All" },
+  "ui.loading": { ar: "بيتم التحميل…", en: "loading…" },
+  "ui.search":  { ar: "ابحث", en: "Search" },
+  "ui.sortby":  { ar: "ترتيب:", en: "Sort:" },
+  "unit.events":{ ar: "فعاليات", en: "events" },
+  "unit.day":   { ar: "يوم", en: "days" },
+  "ev.tba":     { ar: "الوقت مش معلن", en: "time TBA" },
+  "ev.none":    { ar: "مفيش فعاليات في الفترة دي.", en: "No events in this period." },
+  "ev.page":    { ar: "صفحة الفعالية", en: "Event page" },
+  "top.one":    { ar: "بلد واحد", en: "One country" },
+  "top.all":    { ar: "كل البلدان", en: "All countries" },
+  "ar.head":    { ar: "📚 بحث في أرشيف الإنترنت", en: "📚 Search the Internet Archive" },
+  "ar.ph":      { ar: "اكتب كلمة أو عبارة… مثال: old cairo photos", en: "Type a word or phrase… e.g. old cairo photos" },
+  "ar.relevance":{ ar: "الأقرب", en: "Relevance" },
+  "ar.downloads":{ ar: "الأكثر تحميلًا", en: "Most downloaded" },
+  "ar.newest":  { ar: "الأحدث", en: "Newest" },
+  "sp.none":    { ar: "مفيش مباريات النهاردة", en: "No matches today" },
+  "ar.nores":   { ar: "مفيش نتايج للبحث ده", en: "No results for this search" },
+  "ar.withfilters":{ ar: "بالفلاتر المختارة", en: "with the selected filters" },
+  "ar.trywider":{ ar: "جرّب كلمة أوسع أو شيل بعض الفلاتر.", en: "Try a broader word or clear some filters." },
+  "ar.start":   { ar: "اكتب كلمة فوق وابدأ البحث.", en: "Type a word above to start searching." },
 };
 var NW_LANG = "ar";
 try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
@@ -165,6 +194,8 @@ function nwApply() {
   try { if (typeof renderAll === "function") renderAll(); } catch (e) {}
   try { if (typeof renderMusic === "function") renderMusic(); } catch (e) {}
   try { if (typeof renderIa === "function") renderIa(); } catch (e) {}
+  try { if (typeof renderSit === "function") renderSit(); } catch (e) {}
+  try { if (typeof buildTVBar === "function") buildTVBar(); } catch (e) {}
   document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = T(el.getAttribute("data-i18n")); });
   var b = document.getElementById("langbtn");
   if (b) { b.textContent = T("lang.toggle"); b.title = T("lang.title"); b.style.display = "inline-block"; b.onclick = function () { nwToggleLang(); }; }
