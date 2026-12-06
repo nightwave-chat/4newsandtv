@@ -524,7 +524,7 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
           <label><input type="checkbox" data-l="conflict" checked><span data-i18n="ly.conflict">CONFLICT ZONES</span><b id="lyc">0</b></label>
           <div class="legend" id="legend"></div>
         </div>
-        <div class="statusstrip" id="statusstrip" data-i18n="st.reading">reading feeds…</div>
+        <div class="statusstrip" id="statusstrip">بيقرا المصادر…</div>
       </div>
       <div class="col col-news">
         <div class="phead"><span data-i18n="head.worldnews">WORLD NEWS</span> <span id="newscount"></span></div>
@@ -633,13 +633,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 
 <footer data-i18n="foot.note">العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060306"></script>
-<script src="secnews.js?v=202612060306"></script>
-<script src="pagannews.js?v=202612060306"></script>
-<script src="haltaalam.js?v=202612060306"></script>
-<script src="trends.js?v=202612060306"></script>
-<script src="keywords.js?v=202612060306"></script>
-<script src="adab.js?v=202612060306"></script>
+<script src="events.js?v=202612060307"></script>
+<script src="secnews.js?v=202612060307"></script>
+<script src="pagannews.js?v=202612060307"></script>
+<script src="haltaalam.js?v=202612060307"></script>
+<script src="trends.js?v=202612060307"></script>
+<script src="keywords.js?v=202612060307"></script>
+<script src="adab.js?v=202612060307"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -2443,17 +2443,18 @@ function renderSit(){
 
 /* ---------- snapshot stamps: always shown in Cairo time; say so in Arabic when a snapshot is past its refresh window ---------- */
 function stampHtml(s, maxH){
-  if(!s) return '<b style="color:#ff9d5c">⚠️ مفيش تاريخ للّقطة دي</b>';
+  var en = (typeof nwIsEn === "function") && nwIsEn();
+  if(!s) return '<b style="color:#ff9d5c">⚠️ ' + (en ? "no timestamp for this snapshot" : "مفيش تاريخ للّقطة دي") + '</b>';
   var m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(String(s));
   if(!m) return esc(s);
   var d = new Date(Date.UTC(+m[1], +m[2]-1, +m[3], +m[4], +m[5]));
   var txt;
-  try{ txt = new Intl.DateTimeFormat("ar-EG", {timeZone:"Africa/Cairo", weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit"}).format(d) + " بتوقيت القاهرة"; }
+  try{ txt = new Intl.DateTimeFormat(en ? "en-GB" : "ar-EG", {timeZone:"Africa/Cairo", weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit"}).format(d) + (en ? " Cairo time" : " بتوقيت القاهرة"); }
   catch(e){ txt = esc(s); }
   var h = (Date.now() - d.getTime()) / 3600000;
   if(h > maxH){
-    var age = h >= 48 ? Math.floor(h/24) + " يوم" : Math.floor(h) + " ساعة";
-    return '<b style="color:#ff9d5c">⚠️ قديمة، آخر تحديث من ' + age + ' · ' + esc(txt) + '</b>';
+    var age = en ? (h >= 48 ? Math.floor(h/24) + " days" : Math.floor(h) + " hours") : (h >= 48 ? Math.floor(h/24) + " يوم" : Math.floor(h) + " ساعة");
+    return '<b style="color:#ff9d5c">⚠️ ' + (en ? "stale, last update " : "قديمة، آخر تحديث من ") + age + ' · ' + esc(txt) + '</b>';
   }
   return esc(txt);
 }
@@ -3278,7 +3279,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       var badge = sp > 0 ? '<span class="pg">' + L("كمّلت " + num(sp + 1) + " صفحة", "page " + (sp + 1)) + '</span>' : '';
       return '<button class="cmcard" data-id="' + it.id + '">' +
         '<span class="cv"><img loading="lazy" src="' + cover(it) + '" alt=""><span class="pg">' + num(it.y) + '</span>' + badge + '</span>' +
-        '<span class="tx"><span class="nm">' + t + '</span><span class="sb">' + it.en + '</span></span></button>';
+        '<span class="tx"><span class="nm">' + t + '</span></span></button>';
     }).join("");
     box.querySelectorAll(".cmcard").forEach(function (b) {
       b.onclick = function () { open(find(b.getAttribute("data-id"))); };

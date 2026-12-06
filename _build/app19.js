@@ -67,17 +67,18 @@ function renderSit(){
 
 /* ---------- snapshot stamps: always shown in Cairo time; say so in Arabic when a snapshot is past its refresh window ---------- */
 function stampHtml(s, maxH){
-  if(!s) return '<b style="color:#ff9d5c">⚠️ مفيش تاريخ للّقطة دي</b>';
+  var en = (typeof nwIsEn === "function") && nwIsEn();
+  if(!s) return '<b style="color:#ff9d5c">⚠️ ' + (en ? "no timestamp for this snapshot" : "مفيش تاريخ للّقطة دي") + '</b>';
   var m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(String(s));
   if(!m) return esc(s);
   var d = new Date(Date.UTC(+m[1], +m[2]-1, +m[3], +m[4], +m[5]));
   var txt;
-  try{ txt = new Intl.DateTimeFormat("ar-EG", {timeZone:"Africa/Cairo", weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit"}).format(d) + " بتوقيت القاهرة"; }
+  try{ txt = new Intl.DateTimeFormat(en ? "en-GB" : "ar-EG", {timeZone:"Africa/Cairo", weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit"}).format(d) + (en ? " Cairo time" : " بتوقيت القاهرة"); }
   catch(e){ txt = esc(s); }
   var h = (Date.now() - d.getTime()) / 3600000;
   if(h > maxH){
-    var age = h >= 48 ? Math.floor(h/24) + " يوم" : Math.floor(h) + " ساعة";
-    return '<b style="color:#ff9d5c">⚠️ قديمة، آخر تحديث من ' + age + ' · ' + esc(txt) + '</b>';
+    var age = en ? (h >= 48 ? Math.floor(h/24) + " days" : Math.floor(h) + " hours") : (h >= 48 ? Math.floor(h/24) + " يوم" : Math.floor(h) + " ساعة");
+    return '<b style="color:#ff9d5c">⚠️ ' + (en ? "stale, last update " : "قديمة، آخر تحديث من ") + age + ' · ' + esc(txt) + '</b>';
   }
   return esc(txt);
 }

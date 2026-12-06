@@ -147,7 +147,7 @@
       var badge = sp > 0 ? '<span class="pg">' + L("كمّلت " + num(sp + 1) + " صفحة", "page " + (sp + 1)) + '</span>' : '';
       return '<button class="cmcard" data-id="' + it.id + '">' +
         '<span class="cv"><img loading="lazy" src="' + cover(it) + '" alt=""><span class="pg">' + num(it.y) + '</span>' + badge + '</span>' +
-        '<span class="tx"><span class="nm">' + t + '</span><span class="sb">' + it.en + '</span></span></button>';
+        '<span class="tx"><span class="nm">' + t + '</span></span></button>';
     }).join("");
     box.querySelectorAll(".cmcard").forEach(function (b) {
       b.onclick = function () { open(find(b.getAttribute("data-id"))); };
