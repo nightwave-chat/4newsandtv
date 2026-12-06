@@ -293,7 +293,7 @@ function renderIa() {
     + '<div class="ialay">'
     + '<aside class="iafpanel' + (iaFacOpen ? " on" : "") + '" id="iafpanel"></aside>'
     + '<div class="iamain">'
-    + '<button class="iaftog" id="iaftog">الفلاتر' + (nsel ? ' <b>' + nsel + '</b>' : '') + '</button>';
+    + '<button class="iaftog" id="iaftog">'+T("ar.filters") + (nsel ? ' <b>' + nsel + '</b>' : '') + '</button>';
   var hasDocs = !!(iaState.docs && iaState.docs.length);
   if (iaState.loading) h += '<div class="status">' + (hasDocs ? 'بيجيب الصفحة اللي بعدها…' : 'بيدوّر في archive.org…') + (iaState.slow ? ' البحث بياخد وقت أكتر من المعتاد، سيب الصفحة مفتوحة شوية.' : '') + '</div>';
   if (iaState.err) h += '<div class="status">البحث ما اشتغلش (' + iaEsc(iaState.err) + '). جرّب تاني بعد شوية.</div>';

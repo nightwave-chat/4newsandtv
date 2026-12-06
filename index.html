@@ -630,13 +630,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 
 <footer></footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060434"></script>
-<script src="secnews.js?v=202612060434"></script>
-<script src="pagannews.js?v=202612060434"></script>
-<script src="haltaalam.js?v=202612060434"></script>
-<script src="trends.js?v=202612060434"></script>
-<script src="keywords.js?v=202612060434"></script>
-<script src="adab.js?v=202612060434"></script>
+<script src="events.js?v=202612060436"></script>
+<script src="secnews.js?v=202612060436"></script>
+<script src="pagannews.js?v=202612060436"></script>
+<script src="haltaalam.js?v=202612060436"></script>
+<script src="trends.js?v=202612060436"></script>
+<script src="keywords.js?v=202612060436"></script>
+<script src="adab.js?v=202612060436"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -916,6 +916,7 @@ var NW_T = {
   "ar.withfilters":{ ar: "بالفلاتر المختارة", en: "with the selected filters" },
   "ar.trywider":{ ar: "جرّب كلمة أوسع أو شيل بعض الفلاتر.", en: "Try a broader word or clear some filters." },
   "ar.start":   { ar: "اكتب كلمة فوق وابدأ البحث.", en: "Type a word above to start searching." },
+  "ar.filters": { ar: "الفلاتر", en: "Filters" },
 };
 var NW_LANG = "ar";
 try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
@@ -2983,7 +2984,7 @@ function renderIa() {
     + '<div class="ialay">'
     + '<aside class="iafpanel' + (iaFacOpen ? " on" : "") + '" id="iafpanel"></aside>'
     + '<div class="iamain">'
-    + '<button class="iaftog" id="iaftog">الفلاتر' + (nsel ? ' <b>' + nsel + '</b>' : '') + '</button>';
+    + '<button class="iaftog" id="iaftog">'+T("ar.filters") + (nsel ? ' <b>' + nsel + '</b>' : '') + '</button>';
   var hasDocs = !!(iaState.docs && iaState.docs.length);
   if (iaState.loading) h += '<div class="status">' + (hasDocs ? 'بيجيب الصفحة اللي بعدها…' : 'بيدوّر في archive.org…') + (iaState.slow ? ' البحث بياخد وقت أكتر من المعتاد، سيب الصفحة مفتوحة شوية.' : '') + '</div>';
   if (iaState.err) h += '<div class="status">البحث ما اشتغلش (' + iaEsc(iaState.err) + '). جرّب تاني بعد شوية.</div>';

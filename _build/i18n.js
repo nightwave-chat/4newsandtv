@@ -175,6 +175,7 @@ var NW_T = {
   "ar.withfilters":{ ar: "بالفلاتر المختارة", en: "with the selected filters" },
   "ar.trywider":{ ar: "جرّب كلمة أوسع أو شيل بعض الفلاتر.", en: "Try a broader word or clear some filters." },
   "ar.start":   { ar: "اكتب كلمة فوق وابدأ البحث.", en: "Type a word above to start searching." },
+  "ar.filters": { ar: "الفلاتر", en: "Filters" },
 };
 var NW_LANG = "ar";
 try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
