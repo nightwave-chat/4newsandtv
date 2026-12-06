@@ -480,6 +480,14 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .cmbar2{height:3px; background:#1a1d36}
 .cmbar2 i{display:block; height:100%; width:0; background:linear-gradient(90deg,#7c5cff,#ff7a45)}
 @media (max-width:520px){ .cmshelf{grid-template-columns:repeat(auto-fill,minmax(124px,1fr)); gap:10px} .cmcard .nm{font-size:13px} }
+
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#151a2c,#1e2440,#151a2c);background-size:200% 100%;animation:sk 1.2s linear infinite;margin:8px 0}
+.skel.w70{width:70%}.skel.w45{width:45%}.skel.w90{width:90%}
+@keyframes sk{0%{background-position:0 0}100%{background-position:-200% 0}}
+.stale{color:#8f95bb;font-size:12px}
+.snapbar{font-size:11px;color:#a8b6d8;background:#121a2e;border:1px solid #22304e;border-radius:4px;padding:6px 9px;margin:8px 0 6px;line-height:1.55}
+.snapbar b{color:#ffcf7a;font-weight:600}
+.snapbar[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -505,6 +513,6 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
     </div>
     <div id="grid3" data-sub="map">
       <div class="col col-map">
-        <div class="phead">الوضع العالمي <span id="winlabel">24H</span></div>
+        <div class="phead"><span data-i18n="head.global">الوضع العالمي</span> <span id="winlabel">24H</span></div>
         <div class="timechips" id="timechips"></div>
         <div class="mapbox" id="mapbox">

@@ -9,7 +9,7 @@
     { k: "world", ar: "العالم", en: "World", tabs: [
       ["sit", "الوضع العالمي", "Global situation"], ["sec", "أمن سيبراني", "Cyber security"], ["ev", "فعاليات", "Events"]] },
     { k: "lib", ar: "مكتبة", en: "Library", tabs: [
-      ["ia", "أرشيف", "Archive"], ["comic", "كوميكس", "Comics"], ["dl", "تحميل", "Downloader"]] },
+      ["ia", "أرشيف", "Archive"], ["comic", "كوميكس", "Comics"]] },
     { k: "fun", ar: "ترفيه", en: "Fun", tabs: [
       ["music", "موسيقى", "Music"], ["halt", "هل تعلم", "Did you know"]] }
   ];
@@ -236,8 +236,6 @@
       if (e.key === "+") zoom(0.3);
       if (e.key === "-") zoom(-0.3);
     });
-    var note = q("cmNote");
-    if (note) note.textContent = "كوميكس قديمة حقوقها انتهت، مفتوحة من أرشيف الإنترنت. بتفتح هنا في نفس الصفحة وبتفتكر آخر صفحة وصلت لها.";
     if (typeof window.nwSetLang === "function") {
       var old = window.nwSetLang;
       window.nwSetLang = function (l) { old(l); try { paintSecs(); paintShelf(); } catch (e) {} };

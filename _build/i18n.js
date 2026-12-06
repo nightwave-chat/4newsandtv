@@ -44,6 +44,18 @@ var NW_T = {
   "brief.h":         { ar: "ملخص · أهم الموضوعات في الفترة", en: "BRIEF · TOP CLUSTERS IN WINDOW" },
   "brief.short":     { ar: "ملخص", en: "BRIEF" },
   "loading":         { ar: "بيقرا الفيدات…", en: "Reading feeds…" },
+  "layers":        { ar: "الطبقات", en: "LAYERS" },
+  "ly.density":    { ar: "كثافة الأخبار", en: "NEWS DENSITY" },
+  "ly.quake":      { ar: "الزلازل", en: "EARTHQUAKES" },
+  "ly.conflict":   { ar: "مناطق الصراع", en: "CONFLICT ZONES" },
+  "head.worldnews":{ ar: "أخبار العالم", en: "WORLD NEWS" },
+  "head.insights": { ar: "تحليلات", en: "INSIGHTS" },
+  "head.brief":    { ar: "ملخص", en: "BRIEF" },
+  "head.cwatch":   { ar: "مراقبة الدول", en: "COUNTRY WATCH" },
+  "head.ourscore": { ar: "تقييمنا", en: "OUR SCORE" },
+  "st.reading":    { ar: "بيقرا المصادر…", en: "reading feeds…" },
+  "wx.loading":    { ar: "بيجيب الطقس…", en: "loading weather…" },
+  "cache.stale":   { ar: "معروض من آخر مرة فتحت الصفحة", en: "showing the last snapshot" },
   "loading.news":    { ar: "بنجيب الأخبار…", en: "Loading headlines…" },
   "empty.window":    { ar: "مفيش حاجة في الفترة دي. جرّب مدى زمني أطول.", en: "Nothing in this window yet. Try a longer time range." },
   "tier.wire":       { ar: "وكالة", en: "WIRE" },
@@ -63,7 +75,42 @@ var NW_T = {
   "unit.hr":         { ar: "ساعة", en: "hr ago" },
   "empty.placed":    { ar: "مفيش أخبار مرتبطة بمكان في الفترة دي.", en: "No placed stories in this window." },
   "lang.toggle":     { ar: "EN", en: "ع" },
-  "lang.title":      { ar: "English", en: "العربية" }
+  "lang.title":      { ar: "English", en: "العربية" },
+  "cat.all":       { ar: "الكل", en: "ALL" },
+  "cat.conflict":  { ar: "صراعات", en: "CONFLICT" },
+  "cat.politics":  { ar: "سياسة", en: "POLITICS" },
+  "cat.economy":   { ar: "اقتصاد", en: "ECONOMY" },
+  "cat.energy":    { ar: "طاقة", en: "ENERGY" },
+  "cat.technology":{ ar: "تكنولوجيا", en: "TECH" },
+  "cat.sports":    { ar: "رياضة", en: "SPORTS" },
+  "cat.culture":   { ar: "ثقافة", en: "CULTURE" },
+  "cat.me":        { ar: "الشرق الأوسط", en: "M. EAST" },
+  "legend.quake":  { ar: "زلزال M2.5+", en: "M2.5+ QUAKE" },
+  "legend.conflict":{ ar: "صراع", en: "CONFLICT" },
+  "wx.city":       { ar: "الإسكندرية", en: "ALEXANDRIA" },
+  "wx.feels":      { ar: "بيحس كأنه", en: "feels" },
+  "wx.hum":        { ar: "رطوبة", en: "humidity" },
+  "wx.wind":       { ar: "رياح", en: "wind" },
+  "wx.unavail":    { ar: "الطقس مش راضي يرد دلوقتي", en: "weather unavailable right now" },
+  "mk.gold":       { ar: "الدهب / أونصة", en: "GOLD /oz" },
+  "mk.silver":     { ar: "الفضة / أونصة", en: "SILVER /oz" },
+  "mk.spot":       { ar: "سعر فوري", en: "spot" },
+  "mk.note":       { ar: "المؤشرات (S&P 500 وناسداك وداكس) والنفط محتاجين مفتاح بيانات مدفوع، فمش معروضين. الكريبتو والمعادن والعملات اللي فوق لايف.", en: "Indices (S&P 500, Nasdaq, DAX) and oil need a paid data key, so they are not shown. Crypto, metals and currencies above are live." },
+  "mk.missing":    { ar: "مش راضي يرد دلوقتي: ", en: "Unavailable right now: " },
+  "mk.miss.crypto":{ ar: "الكريبتو", en: "crypto" },
+  "mk.miss.metals":{ ar: "المعادن", en: "metals" },
+  "mk.miss.fx":    { ar: "العملات", en: "currencies" },
+  "pv.nosum":      { ar: "الفيد ده مابيجيبش ملخص للخبر، افتح الأصل للنص الكامل.", en: "This feed carries no summary for this item. Open the original for the full story." },
+  "pv.open":       { ar: "افتح الأصل على ", en: "OPEN ORIGINAL AT " },
+  "pv.note":       { ar: "العنوان والمقتطف من فيد الناشر، والمقال الكامل على موقع الناشر.", en: "Headline and excerpt come from the publisher feed. The full article stays on the publisher's site." },
+  "note.score":    { ar: "التقييم ده حسابنا احنا، مش مؤشر World Monitor: كمية الأخبار في المدى الزمني، وقربها من دلوقتي، ونسبة اللي متوسّم صراع أو كارثة، وعدد المنصات المستقلة اللي ناقلاه، متحسب على ١٠٠. السهم بيقارن بالمدى اللي قبله بنفس الطول. اضغط على أي بلد تفلتر عمود الأخبار.", en: "Score is our own calculation, not World Monitor's index: story volume in the window, how recent they are, the share tagged conflict or disaster, and how many independent outlets carry them, scaled 0-100. The arrow compares the previous window of the same length. Tap a country to filter the news column." },
+  "live.cad.worker":{ ar: "بيتجدد كل ٥ دقايق", en: "refreshes every 5 min" },
+  "live.cad.gh":   { ar: "بيتجدد كل ١٥ دقيقة، ولو اتأخر ساعة هيتكتب إنه قديم", en: "refreshes every 15 min, flagged stale after an hour" },
+  "live.nofeed":   { ar: "النسخة المحفوظة هي المعروضة دلوقتي، والتحديث هيرجع لوحده.", en: "Showing the saved copy right now; the live update will come back on its own." },
+  "live.last":     { ar: "آخر تحديث", en: "last update" },
+  "head.global":   { ar: "الوضع العالمي", en: "GLOBAL SITUATION" },
+  "ui.refresh":    { ar: "تحديث", en: "REFRESH" },
+  "ui.refreshall": { ar: "تحديث كل المصادر", en: "refresh every source" },
 };
 var NW_LANG = "ar";
 try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
@@ -85,7 +132,13 @@ function nwApply() {
   try { if (typeof renderIa === "function") renderIa(); } catch (e) {}
   document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = T(el.getAttribute("data-i18n")); });
   var b = document.getElementById("langbtn");
-  if (b) { b.textContent = T("lang.toggle"); b.title = T("lang.title"); }
+  if (b) { b.textContent = T("lang.toggle"); b.title = T("lang.title"); b.style.display = "inline-block"; b.onclick = function () { nwToggleLang(); }; }
+  try { if (typeof buildCats === "function") buildCats(); } catch (e) {}
+  try { if (typeof buildSrcBar === "function") buildSrcBar(); } catch (e) {}
+  try { if (typeof renderWeather === "function") renderWeather(); } catch (e) {}
+  try { if (typeof renderMarkets === "function") renderMarkets(); } catch (e) {}
+  try { if (typeof renderBrief === "function" && typeof lastGroups !== "undefined" && lastGroups) renderBrief(lastGroups); } catch (e) {}
+  try { if (typeof nwSnapRepaint === "function") nwSnapRepaint(); } catch (e) {}
 }
 function nwSetLang(l) {
   NW_LANG = (l === "en") ? "en" : "ar";
@@ -93,4 +146,7 @@ function nwSetLang(l) {
   nwApply();
 }
 function nwToggleLang() { nwSetLang(NW_LANG === "en" ? "ar" : "en"); }
+window.T = T; window.nwNum = nwNum; window.nwIsEn = nwIsEn; window.nwApply = nwApply;
+window.nwSetLang = nwSetLang; window.nwToggleLang = nwToggleLang;
+try { var _b0 = document.getElementById("langbtn"); if (_b0) { _b0.onclick = function () { nwToggleLang(); }; } } catch (e) {}
 setTimeout(function () { try { nwApply(); } catch (e) {} }, 0);

@@ -80,10 +80,11 @@ function loadQuakes(){
 function renderTimeChips(){
   var b=$("#timechips");b.innerHTML="";
   WINS.forEach(function(w){
-    var e=document.createElement("button");e.textContent=w[0];
+    var e=document.createElement("button");e.textContent=(w[1]===Infinity)?T("cat.all"):w[0];
     if(state.win===w[1])e.className="on";
     e.onclick=function(){state.win=w[1];renderTimeChips();renderAll()};
     b.appendChild(e);
   });
-  $("#winlabel").textContent=WINS.filter(function(w){return w[1]===state.win})[0][0];
+  var _w=WINS.filter(function(w){return w[1]===state.win})[0];
+  $("#winlabel").textContent=(_w[1]===Infinity)?T("cat.all"):_w[0];
 }

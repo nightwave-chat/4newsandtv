@@ -111,15 +111,15 @@ function liveApply(d){
 }
 function liveCadence(){
   var s = String(liveInfo.src || "");
-  if(s.indexOf("Worker") >= 0) return "بيتجدد كل ٥ دقايق";
-  return "بيتجدد كل ١٥ دقيقة، ولو اتأخر ساعة هيتكتب إنه قديم";
+  if(s.indexOf("Worker") >= 0) return T("live.cad.worker");
+  return T("live.cad.gh");
 }
 function liveFoot(){
   var f = document.getElementById("livefoot");
   if(!f){ f = document.createElement("div"); f.id = "livefoot"; f.style.cssText = "font-size:10px;color:var(--dim2);padding:4px 10px;line-height:1.5"; var ft = document.querySelector("footer"); if(ft) ft.appendChild(f); }
   f.innerHTML = liveInfo.gen
-    ? 'آخر تحديث: ' + stampHtml(liveInfo.gen, 1) + ' · ' + liveCadence()
-    : 'النسخة المحفوظة هي المعروضة دلوقتي، والتحديث هيرجع لوحده.';
+    ? T("live.last") + ': ' + stampHtml(liveInfo.gen, 1) + ' · ' + liveCadence()
+    : T("live.nofeed");
 }
 function loadLive(){
   liveGet(LIVE_WORKER + "?t=" + Date.now())

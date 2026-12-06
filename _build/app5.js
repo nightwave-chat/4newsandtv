@@ -91,7 +91,7 @@ function renderMap(list){
     });
   }
   $("#lyd").textContent=nd;$("#lyq").textContent=nq;$("#lyc").textContent=nc;
-  $("#legend").innerHTML='<span><u style="background:#1d3350"></u>1-'+t2+'</span><span><u style="background:#2a5680"></u>'+t2+'-'+t3+'</span><span><u style="background:#3f86b8"></u>'+t3+'+</span><span><u style="background:#ffb020;border-radius:50%"></u>زلزال M2.5+</span><span><u style="background:#ff5a5a"></u>صراع</span>';
+  $("#legend").innerHTML='<span><u style="background:#1d3350"></u>1-'+t2+'</span><span><u style="background:#2a5680"></u>'+t2+'-'+t3+'</span><span><u style="background:#3f86b8"></u>'+t3+'+</span><span><u style="background:#ffb020;border-radius:50%"></u>'+T("legend.quake")+'</span><span><u style="background:#ff5a5a"></u>'+T("legend.conflict")+'</span>';
 }
 /* ---------- status + all ---------- */
 function renderStatus(list){
@@ -99,7 +99,7 @@ function renderStatus(list){
   var ok=FEEDS.filter(function(f){return statusMap[f.id]==="ok"}).length;
   var ar=FEEDS.filter(function(f){return statusMap[f.id]==="ok"&&f.lang==="ar"}).length;
   $("#statusstrip").innerHTML='<span>'+T("st.pubs")+' <b>'+nwNum(Object.keys(pubs).length)+'</b></span><span>'+T("st.feeds")+' <b>'+ok+'/'+FEEDS.length+'</b> ('+nwNum(ar)+' '+T("st.arabic")+')</span><span>'+T("st.stories")+' <b>'+nwNum(list.length)+'</b></span><span>'+T("st.window")+' <b>'+$("#winlabel").textContent+'</b></span><span>'+T("st.updated")+' <b id=lastup>–</b></span>';
-  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" "+T("fst.feeds")+' · '+nwNum(Object.keys(items).length)+' '+T("fst.saved")+' · <b id=lastup>'+T("st.updated")+' –</b> · '+T("fst.refresh");
+  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" "+T("fst.feeds")+' · '+nwNum(Object.keys(items).length)+' '+T("fst.saved")+' · '+T("fst.refresh");
 }
 function renderAll(){
   var list=winList();

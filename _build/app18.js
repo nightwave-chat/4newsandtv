@@ -103,7 +103,7 @@ function rfRun(){
   });
 }
 (function(){
-  var b=document.createElement("button");b.id="rfbtn";b.type="button";b.title="تحديث كل المصادر";b.innerHTML='<span>↻</span><b>تحديث</b>';
+  var b=document.createElement("button");b.id="rfbtn";b.type="button";b.title=T("ui.refreshall");b.innerHTML='<span>↻</span><b>'+T("ui.refresh")+'</b>';
   var top=$("#top"),clock=$("#clock");top.insertBefore(b,clock);
   var p=document.createElement("div");p.id="rfpanel";document.body.appendChild(p);
   b.onclick=rfRun;
