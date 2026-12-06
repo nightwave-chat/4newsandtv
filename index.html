@@ -582,6 +582,9 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
   <section id="t-halt">
     <div id="halt"></div>
   </section>
+  <section id="t-lang">
+    <div id="langhub"></div>
+  </section>
   <section id="t-sp">
     <div id="sports"></div>
   </section>
@@ -3220,7 +3223,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
     { k: "lib", ar: "مكتبة", en: "Library", tabs: [
       ["ia", "أرشيف", "Archive"], ["comic", "كوميكس", "Comics"]] },
     { k: "fun", ar: "ترفيه", en: "Fun", tabs: [
-      ["music", "موسيقى", "Music"], ["halt", "هل تعلم", "Did you know"]] }
+      ["music", "موسيقى", "Music"], ["halt", "هل تعلم", "Did you know"], ["lang", "تعلم لغات", "Learn languages"]] }
   ];
   var DL_URL = "/nightwave-dl/";
   var curTab = "mon", curSec = "news";
@@ -3243,6 +3246,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       var el = document.getElementById("t-" + t); if (el) el.classList.add("on");
     }
     if (t === "music" && window.nwMusicEnsure) { try { window.nwMusicEnsure(); } catch (e) {} }
+    if (t === "lang" && window.nwLangHub) { try { window.nwLangHub(); } catch (e) {} }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function paint() {
@@ -3290,6 +3294,30 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
   curTab = initial; curSec = secOf(initial); lastIn[curSec] = initial;
   showTab(initial); paint();
 })();
+
+/* ---------- تعلم لغات : the four language sites ---------- */
+window.nwLangHub = function () {
+  var box = document.getElementById("langhub");
+  if (!box || box.getAttribute("data-ready") === "1") return;
+  var sites = [
+    ["إنجليزي", "englizy", "مفردات وقواعد واستماع وبودكاست VOA"],
+    ["إسباني", "spanizy", "مفردات وقواعد واستماع وبودكاست"],
+    ["ألماني", "germanizy", "مفردات وتعبيرات واستماع وبودكاست"],
+    ["فرنساوي", "francizy", "مفردات وتعبيرات واستماع وبودكاست"]
+  ];
+  var html = '<div class="evh">تعلم لغات<span>' + sites.length + ' مواقع</span></div>' +
+    '<div class="evlist">';
+  sites.forEach(function (x) {
+    html += '<div class="ev">' +
+      '<div class="evt">' + esc(x[0]) + '</div>' +
+      '<div class="evm">' + esc(x[2]) + '</div>' +
+      '<a class="evl" href="https://nightwave-chat.github.io/' + x[1] + '/" target="_blank" rel="noopener">افتح الموقع ↗</a>' +
+      '</div>';
+  });
+  html += '</div>';
+  box.innerHTML = html;
+  box.setAttribute("data-ready", "1");
+};
 
 /* ---------- comics shelf + in-page reader ---------- */
 (function () {
