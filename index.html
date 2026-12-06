@@ -630,13 +630,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 
 <footer></footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060323"></script>
-<script src="secnews.js?v=202612060323"></script>
-<script src="pagannews.js?v=202612060323"></script>
-<script src="haltaalam.js?v=202612060323"></script>
-<script src="trends.js?v=202612060323"></script>
-<script src="keywords.js?v=202612060323"></script>
-<script src="adab.js?v=202612060323"></script>
+<script src="events.js?v=202612060359"></script>
+<script src="secnews.js?v=202612060359"></script>
+<script src="pagannews.js?v=202612060359"></script>
+<script src="haltaalam.js?v=202612060359"></script>
+<script src="trends.js?v=202612060359"></script>
+<script src="keywords.js?v=202612060359"></script>
+<script src="adab.js?v=202612060359"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1548,7 +1548,7 @@ function cairoNow(){
 function paperURL(p){var c=cairoNow();return p.pdf?p.pdf.replace("{dmy}",c.dmy).replace("{ymd}",c.ymd):p.url}
 function renderPapers(){
   var c=cairoNow();
-  $("#papers").innerHTML='<div class="pph">صحف اليوم · عدد '+c.d+"/"+c.m+"/"+c.y+' <span>ملفات الناشرين فقط، مفيش أي PDF مستضاف هنا</span></div>'+
+  $("#papers").innerHTML='<div class="pph">'+T("tab.pap")+' · '+c.d+"/"+c.m+"/"+c.y+'</div>'+
    '<div class="pgrid">'+PAPERS.map(function(p,i){
      var u=p.pdf?paperURL(p):"";
      return '<div class="ptile'+(p.pdf?"":" off")+'" data-i="'+i+'"><div class="pn">'+esc(p.n)+'</div><div class="ps">'+esc(p.sub)+'</div>'+

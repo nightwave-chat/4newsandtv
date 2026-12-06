@@ -18,7 +18,7 @@ function cairoNow(){
 function paperURL(p){var c=cairoNow();return p.pdf?p.pdf.replace("{dmy}",c.dmy).replace("{ymd}",c.ymd):p.url}
 function renderPapers(){
   var c=cairoNow();
-  $("#papers").innerHTML='<div class="pph">صحف اليوم · عدد '+c.d+"/"+c.m+"/"+c.y+' <span>ملفات الناشرين فقط، مفيش أي PDF مستضاف هنا</span></div>'+
+  $("#papers").innerHTML='<div class="pph">'+T("tab.pap")+' · '+c.d+"/"+c.m+"/"+c.y+'</div>'+
    '<div class="pgrid">'+PAPERS.map(function(p,i){
      var u=p.pdf?paperURL(p):"";
      return '<div class="ptile'+(p.pdf?"":" off")+'" data-i="'+i+'"><div class="pn">'+esc(p.n)+'</div><div class="ps">'+esc(p.sub)+'</div>'+
