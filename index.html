@@ -509,6 +509,16 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 .pvcard .pos{font-size:9px;color:var(--dim2);margin-top:9px;letter-spacing:.06em}
 .pvcard.empty .txt{font-size:11.5px;line-height:1.8;color:var(--dim)}
 .pvcard.empty .txt b{color:var(--cy);font-weight:600}
+.pvscope{display:flex;align-items:center;justify-content:center;gap:8px;min-height:14px;max-width:340px;font-size:10px;color:var(--dim);text-align:center}
+.pvscope b{color:var(--cy);font-weight:600}
+.pvscope button{background:none;border:1px solid #1d4a50;color:var(--cy);font:inherit;font-size:9px;padding:3px 7px;border-radius:2px;cursor:pointer;white-space:nowrap}
+.pvbooks{display:none;width:100%;max-width:340px;max-height:340px;overflow:auto;border:1px solid var(--line);background:#080d17;border-radius:3px}
+.pvbooks.on{display:block}
+.pvbg{font-size:9px;letter-spacing:.14em;color:var(--gold);padding:8px 10px 6px;background:#0b1220;position:sticky;top:0}
+.pvb{display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid #0e1a2e}
+.pvbn{flex:1;min-width:0;font-size:11.5px;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvbc{font-size:9px;color:var(--dim2);white-space:nowrap}
+.pvbs{background:#0d1a2a;border:1px solid #1d4a50;color:var(--cy);font:inherit;font-size:9.5px;padding:5px 9px;border-radius:2px;cursor:pointer}
 .pvmeta{font-size:9px;color:var(--dim2);text-align:center;line-height:1.75;max-width:340px}
 .pvmeta b{color:var(--dim);font-weight:600}
 .pvclr{background:none;border:0;color:var(--dim2);font:inherit;font-size:9px;text-decoration:underline;cursor:pointer;padding:2px}
@@ -677,7 +687,6 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 <script src="trends.js?v=202612060440"></script>
 <script src="keywords.js?v=202612060440"></script>
 <script src="adab.js?v=202612060440"></script>
-<script src="prv.js?v=202612062340"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -3262,7 +3271,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       ["cal", "التقويم الفرعوني", "Egyptian calendar"],
       ["tarot", "التاروت الفرعوني", "Egyptian tarot"],
       ["daily", "قراءة اليوم", "Daily reading"],
-      ["prv", "آية الأمثال", "Proverbs verse"]] }
+      ["prv", "آية الكتاب", "Bible verse"]] }
   ];
   var DL_URL = "/nightwave-dl/";
   var curTab = "mon", curSec = "news";
@@ -3338,41 +3347,48 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
   showTab(initial); paint();
 })();
 
-/* ---------- آية الأمثال : عجلة ٤٠ آية من سفر الأمثال، بتتغير كل يوم ---------- */
+/* ---------- آية الكتاب : عجلة آيات من الكتاب المقدس كله أو من سفر واحد ---------- */
 window.nwPrvHub = function () {
   var box = document.getElementById("prvhub");
   if (!box || box.getAttribute("data-ready") === "1") return;
   box.setAttribute("data-ready", "1");
-  var TOTAL = 915, CHUNK = 40, NCH = Math.ceil(TOTAL / CHUNK);
+  var CHUNK = 40, TOTAL = 0, NCH = 1, NSEG = CHUNK, wheel = [], scope = { mode: "all", bi: -1 };
   var FONT = 'system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif';
   var PAL = ["#0d2530", "#123846", "#0b1e2e", "#16323f", "#0f2a2b", "#132a44"];
   var ARI = "٠١٢٣٤٥٦٧٨٩";
   var WD = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
   var MO = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  var SHORT = { "1 صموئيل": "١ صموئيل", "2 صموئيل": "٢ صموئيل", "1 الملوك": "١ ملوك", "2 الملوك": "٢ ملوك",
+    "1 أخبار الأيام": "١ أخبار", "2 أخبار الأيام": "٢ أخبار", "نشيد الأنشاد": "نشيد", "مراثي إرميا": "مراثي",
+    "أعمال الرسل": "أعمال", "1 كورنثوس": "١ كورنثوس", "2 كورنثوس": "٢ كورنثوس", "1 تسالونيكي": "١ تسالونيكي",
+    "2 تسالونيكي": "٢ تسالونيكي", "1 تيموثاوس": "١ تيموثاوس", "2 تيموثاوس": "٢ تيموثاوس", "1 بطرس": "١ بطرس",
+    "2 بطرس": "٢ بطرس", "1 يوحنا": "١ يوحنا", "2 يوحنا": "٢ يوحنا", "3 يوحنا": "٣ يوحنا" };
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return ARI[+d]; }); }
   function h(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  box.innerHTML = '<div class="evh">آية الأمثال<span>سفر الأمثال · فان دايك</span></div>' +
+  box.innerHTML = '<div class="evh">آية الكتاب<span>الكتاب المقدس · فان دايك</span></div>' +
     '<div class="pvw">' +
+      '<div class="pvscope" id="pvscope"></div>' +
       '<div class="pvstage"><div class="pvptr"></div><canvas id="pvcv"></canvas></div>' +
       '<div class="pvrow"><button class="pvbtn main" id="pvspin">سبين</button><button class="pvbtn" id="pvdraw">اسحب آية</button></div>' +
-      '<div class="pvcard empty" id="pvcard"><div class="txt" id="pvnote">دوس <b>سبين</b> تلف العجلة وتقف على آية من أربعين آية بتوع النهاردة، أو <b>اسحب آية</b> تجيب لك آية من السفر كله.</div></div>' +
+      '<div class="pvload" id="pvload">بيجيب فهرس الكتاب…</div>' +
+      '<div class="pvcard empty" id="pvcard"><div class="txt" id="pvnote">دوس <b>سبين</b> تلف العجلة على أربعين آية من الكتاب كله، أو <b>اختار سفر</b> تحت وتدوس <b>سحب</b> جنبه تجيب آية من السفر ده بالذات.</div></div>' +
       '<div class="pvmeta" id="pvmeta"></div>' +
+      '<button class="pvclr" id="pvpick">اختار سفر وأسحب منه ▾</button>' +
+      '<div class="pvbooks" id="pvbooks"></div>' +
       '<button class="pvclr" id="pvclr">امسح سجل الآيات اللي وصلتك</button>' +
     '</div>';
   var cv = document.getElementById("pvcv"), card = document.getElementById("pvcard"), meta = document.getElementById("pvmeta");
   var spinBtn = document.getElementById("pvspin"), drawBtn = document.getElementById("pvdraw"), clrBtn = document.getElementById("pvclr");
-  if (typeof PRV === "undefined" || !PRV.chapters || !PRV.chapters.length) {
-    document.getElementById("pvnote").innerHTML = "تعذر تحميل نص السفر (prv.js).";
-    spinBtn.disabled = true; drawBtn.disabled = true;
-    return;
-  }
-  var FLAT = [];
-  PRV.chapters.forEach(function (ch, ci) { ch.forEach(function (t, vi) { FLAT.push({ c: ci + 1, v: vi + 1, t: t }); }); });
-  var rot = -Math.PI / 2, winIdx = -1, spinning = false, set = null;
-  var RKEY = "nwPrvRecentV1", recent = loadRecent();
-  function loadRecent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }).slice(-80) : []; } catch (e) { return []; } }
-  function saveRecent() { try { localStorage.setItem(RKEY, JSON.stringify(recent.slice(-80))); } catch (e) {} }
-  function remember(k) { if (recent.indexOf(k) < 0) recent.push(k); if (recent.length > 80) recent = recent.slice(-80); saveRecent(); }
+  var loadEl = document.getElementById("pvload"), scopeEl = document.getElementById("pvscope");
+  var pickBtn = document.getElementById("pvpick"), booksEl = document.getElementById("pvbooks");
+  spinBtn.disabled = true; drawBtn.disabled = true;
+  var IDX = null, BSTART = [], BC = [], CUM = [], cache = {}, set = null;
+  var rot = -Math.PI / 2, winIdx = -1, spinning = false, busy = false;
+  var RKEY = "nwBibleRecentV1", recent = loadRecent();
+
+  function loadRecent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }).slice(-100) : []; } catch (e) { return []; } }
+  function saveRecent() { try { localStorage.setItem(RKEY, JSON.stringify(recent.slice(-100))); } catch (e) {} }
+  function remember(k) { if (recent.indexOf(k) < 0) recent.push(k); if (recent.length > 100) recent = recent.slice(-100); saveRecent(); }
   function rnd(n) { var lim = Math.floor(4294967296 / n) * n, a = new Uint32Array(1), c = window.crypto || window.msCrypto; do { c.getRandomValues(a); } while (a[0] >= lim); return a[0] % n; }
   function today() {
     var q = null; try { q = new URLSearchParams(location.search).get("d"); } catch (e) {}
@@ -3387,15 +3403,42 @@ window.nwPrvHub = function () {
     for (var i = 0; i < CHUNK; i++) idx.push((off + k * CHUNK + i) % TOTAL);
     return { dn: dn, cyc: cyc, k: k, off: off, idx: idx, y: t.y, m: t.m, d: t.d };
   }
-  function rangeText(s) {
-    var a = s.off + s.k * CHUNK, b = a + CHUNK - 1;
-    if (b < TOTAL) return "الآيات " + ar(a + 1) + "–" + ar(b + 1) + " من " + ar(TOTAL);
-    return "الآيات " + ar(a + 1) + "–" + ar(TOTAL) + " و١–" + ar(b - TOTAL + 1) + " من " + ar(TOTAL);
+  function bookOf(gi) { var lo = 0, hi = BSTART.length - 1; while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (BSTART[mid] <= gi) lo = mid; else hi = mid - 1; } return lo; }
+  function refOf(gi) {
+    var bi = bookOf(gi), off = gi - BSTART[bi], co = CUM[bi], lo = 0, hi = co.length - 1;
+    while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (co[mid] <= off) lo = mid; else hi = mid - 1; }
+    var bk = IDX.books[bi], v = off - co[lo] + 1;
+    return { b: bk.b, name: bk.n, short: SHORT[bk.n] || bk.n, c: lo + 1, v: v, key: bk.b + ":" + (lo + 1) + ":" + v };
+  }
+  function bookUrl(b) { return "bible/" + (b < 10 ? "0" : "") + b + ".json"; }
+  function loadBook(b) {
+    if (cache[b]) return Promise.resolve(cache[b]);
+    return fetch(bookUrl(b), { cache: "force-cache" }).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (d) { cache[b] = d; return d; });
+  }
+  function verseText(ref) { var d = cache[ref.b]; if (!d) return null; var ch = d.c[ref.c - 1]; if (!ch) return null; var t = ch[ref.v - 1]; return (typeof t === "string" && t) ? t : null; }
+  function scopeText() {
+    if (scope.mode === "book") {
+      var bk = IDX.books[scope.bi];
+      scopeEl.innerHTML = '<span>سفر <b>' + h(bk.n) + "</b> · " + ar(BC[scope.bi]) + ' آية</span><button id="pvback">ارجع لكل الكتاب</button>';
+      var bb = document.getElementById("pvback");
+      if (bb) bb.onclick = function () { backToAll(); };
+    } else {
+      scopeEl.innerHTML = "<span>كل الكتاب · <b>" + ar(TOTAL) + "</b> آية في " + ar(IDX.books.length) + " سفر</span>";
+    }
   }
   function paintMeta() {
+    if (scope.mode === "book") {
+      var bk = IDX.books[scope.bi];
+      meta.innerHTML = "<b>سفر " + h(bk.n) + "</b> · العجلة من السفر ده بس · " + ar(NSEG) + " آية على العجلة من " + ar(BC[scope.bi]) + " في السفر";
+      return;
+    }
     var wd = new Date(Date.UTC(set.y, set.m - 1, set.d)).getUTCDay();
-    meta.innerHTML = '<b>' + WD[wd] + " " + ar(set.d) + " " + MO[set.m - 1] + " " + ar(set.y) + "</b> · " + rangeText(set) +
-      "<br>" + ar(CHUNK) + " آية النهاردة · المجموعة " + ar(set.k + 1) + " من " + ar(NCH) + " · كل " + ar(NCH) + " يوم بتلف السفر كله · " + ar(TOTAL) + " آية في " + ar(PRV.chapters.length) + " إصحاح";
+    var a = set.off + set.k * CHUNK, b = a + CHUNK - 1, range;
+    if (b < TOTAL) range = "الآيات " + ar(a + 1) + "–" + ar(b + 1) + " من " + ar(TOTAL);
+    else range = "الآيات " + ar(a + 1) + "–" + ar(TOTAL) + " و١–" + ar(b - TOTAL + 1) + " من " + ar(TOTAL);
+    meta.innerHTML = '<b>' + WD[wd] + " " + ar(set.d) + " " + MO[set.m - 1] + " " + ar(set.y) + "</b> · " + range +
+      "<br>" + ar(CHUNK) + " آية النهاردة · المجموعة " + ar(set.k + 1) + " من " + ar(NCH) + " · كل " + ar(NCH) + " يوم بتلف الكتاب كله · " + ar(TOTAL) + " آية في " + ar(IDX.ch) + " إصحاح و" + ar(IDX.books.length) + " سفر";
   }
   function paint() {
     var W = cv.clientWidth || 0;
@@ -3405,38 +3448,56 @@ window.nwPrvHub = function () {
     if (cv.width !== S) { cv.width = S; cv.height = S; }
     var ctx = cv.getContext("2d");
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, S, S);
-    var cx = S / 2, cy = S / 2, R = S / 2 - 3 * dpr, n = CHUNK, seg = 2 * Math.PI / n;
+    var cx = S / 2, cy = S / 2, R = S / 2 - 3 * dpr, n = NSEG, seg = 2 * Math.PI / n;
+    var big = n <= 20;
     for (var i = 0; i < n; i++) {
       var a0 = rot + i * seg, a1 = a0 + seg, win = (i === winIdx);
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath();
       ctx.fillStyle = win ? "#e0b34a" : PAL[i % PAL.length]; ctx.fill();
       ctx.strokeStyle = "#05080f"; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
-      var f = FLAT[set.idx[i]], lab = ar(f.c) + ":" + ar(f.v), mid = a0 + seg / 2;
+      var r = refOf(wheel[i]), lab = (scope.mode === "book" ? "" : r.short + " ") + ar(r.c) + ":" + ar(r.v), mid = a0 + seg / 2;
+      if (lab.length > 16) lab = lab.slice(0, 15) + "…";
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(mid);
-      ctx.font = (win ? "700 " : "600 ") + (9.5 * dpr) + "px " + FONT;
+      ctx.font = (win ? "700 " : "600 ") + ((big ? 11 : 8.5) * dpr) + "px " + FONT;
       ctx.fillStyle = win ? "#1a1204" : "#a8d8de"; ctx.textBaseline = "middle";
-      if (Math.cos(mid) < 0) { ctx.translate(R * 0.92, 0); ctx.rotate(Math.PI); ctx.textAlign = "left"; ctx.fillText(lab, 0, 0); }
-      else { ctx.textAlign = "right"; ctx.fillText(lab, R * 0.92, 0); }
+      if (Math.cos(mid) < 0) { ctx.translate(R * 0.94, 0); ctx.rotate(Math.PI); ctx.textAlign = "left"; ctx.fillText(lab, 0, 0); }
+      else { ctx.textAlign = "right"; ctx.fillText(lab, R * 0.94, 0); }
       ctx.restore();
     }
-    ctx.beginPath(); ctx.arc(cx, cy, R * 0.29, 0, 2 * Math.PI); ctx.fillStyle = "#05080f"; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.24, 0, 2 * Math.PI); ctx.fillStyle = "#05080f"; ctx.fill();
     ctx.strokeStyle = "#1d4a50"; ctx.lineWidth = 2 * dpr; ctx.stroke();
     ctx.fillStyle = "#3ad7e0"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = "700 " + (11 * dpr) + "px " + FONT;
-    ctx.fillText("الأمثال", cx, cy);
+    ctx.font = "700 " + (10 * dpr) + "px " + FONT;
+    ctx.fillText(scope.mode === "book" ? (SHORT[IDX.books[scope.bi].n] || IDX.books[scope.bi].n).slice(0, 9) : "الكتاب", cx, cy);
     cv.setAttribute("data-rot", rot.toFixed(6));
     cv.setAttribute("data-win", String(winIdx));
     cv.setAttribute("data-n", String(n));
   }
-  function show(f, kind, pos) {
+  function showCard(ref, text, kind, gi) {
     card.className = "pvcard";
-    card.innerHTML = '<div class="ref"><span>سفر الأمثال ' + ar(f.c) + ":" + ar(f.v) + "</span><i>" + h(kind) + "</i></div>" +
-      '<div class="txt">' + h(f.t) + "</div>" +
-      '<div class="pos">الآية ' + ar(pos) + " من " + ar(TOTAL) + " في السفر</div>";
+    card.innerHTML = '<div class="ref"><span>' + h(ref.name) + " " + ar(ref.c) + ":" + ar(ref.v) + "</span><i>" + h(kind) + "</i></div>" +
+      '<div class="txt">' + h(text) + "</div>" +
+      '<div class="pos">الآية ' + ar(gi + 1) + " من " + ar(TOTAL) + " في الكتاب</div>";
+  }
+  function showLoading(what) { card.className = "pvcard empty"; card.innerHTML = '<div class="txt">' + h(what) + "…</div>"; }
+  function showError(ref, kind, gi) {
+    card.className = "pvcard empty";
+    card.innerHTML = '<div class="txt">تعذر تحميل نص ' + h(ref.name) + " " + ar(ref.c) + ":" + ar(ref.v) + ".<br><button class=\"pvbtn\" id=\"pvretry\" style=\"margin-top:8px\">حاول تاني</button></div>";
+    var rt = document.getElementById("pvretry");
+    if (rt) rt.onclick = function () { showRef(ref, kind, gi); };
+  }
+  function showRef(ref, kind, gi) {
+    var t = verseText(ref);
+    if (t) { showCard(ref, t, kind, gi); return; }
+    showLoading("بيجيب النص");
+    loadBook(ref.b).then(function () {
+      var t2 = verseText(ref);
+      if (t2) showCard(ref, t2, kind, gi); else showError(ref, kind, gi);
+    }).catch(function () { showError(ref, kind, gi); });
   }
   function spin() {
-    if (spinning || !set) return;
-    var n = CHUNK, i = rnd(n), seg = 2 * Math.PI / n, pointer = -Math.PI / 2;
+    if (spinning || !IDX || !wheel.length) return;
+    var n = NSEG, i = rnd(n), seg = 2 * Math.PI / n, pointer = -Math.PI / 2;
     var target = pointer - (i * seg + seg / 2), delta = target - rot;
     delta = ((delta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     var turns = 5 + rnd(3), end = rot + delta + turns * 2 * Math.PI;
@@ -3448,39 +3509,117 @@ window.nwPrvHub = function () {
       if (p < 1) { requestAnimationFrame(frame); return; }
       spinning = false; rot = rot % (2 * Math.PI); winIdx = i; paint();
       spinBtn.disabled = false; drawBtn.disabled = false;
-      var f = FLAT[set.idx[i]];
-      remember(f.c + ":" + f.v);
-      show(f, "آية العجلة", set.idx[i] + 1);
+      var gi = wheel[i], ref = refOf(gi);
+      remember(ref.key);
+      showRef(ref, scope.mode === "book" ? "آية من " + IDX.books[scope.bi].n : "آية العجلة", gi);
     }
     requestAnimationFrame(frame);
   }
   function drawVerse() {
-    if (spinning) return;
-    var pool = [], i;
-    for (i = 0; i < FLAT.length; i++) { var f = FLAT[i]; if (recent.indexOf(f.c + ":" + f.v) < 0) pool.push(i); }
-    if (!pool.length) { recent = []; saveRecent(); for (i = 0; i < FLAT.length; i++) pool.push(i); }
-    var pick = pool[rnd(pool.length)], v = FLAT[pick];
-    remember(v.c + ":" + v.v);
-    show(v, "آية مسحوبة", pick + 1);
+    if (spinning || busy || !IDX) return;
+    busy = true;
+    var lo = 0, hi = TOTAL;
+    if (scope.mode === "book") { lo = BSTART[scope.bi]; hi = lo + BC[scope.bi]; }
+    var gi = lo, ref = null, tries = 0;
+    do { gi = lo + rnd(hi - lo); ref = refOf(gi); tries++; } while (recent.indexOf(ref.key) >= 0 && tries < 400);
+    if (tries >= 400) {
+      var pool = [], i;
+      for (i = lo; i < hi; i++) if (recent.indexOf(refOf(i).key) < 0) pool.push(i);
+      if (!pool.length) { recent = []; saveRecent(); for (i = lo; i < hi; i++) pool.push(i); }
+      gi = pool[rnd(pool.length)]; ref = refOf(gi);
+    }
+    remember(ref.key);
+    showRef(ref, scope.mode === "book" ? "آية مسحوبة من " + IDX.books[scope.bi].n : "آية مسحوبة", gi);
+    busy = false;
+  }
+  function prefetch(gs) {
+    var seen = {}, list = [];
+    for (var i = 0; i < gs.length; i++) { var b = refOf(gs[i]).b; if (!seen[b]) { seen[b] = 1; list.push(b); } }
+    var todo = list.filter(function (b) { return !cache[b]; });
+    if (!todo.length) { loadEl.style.display = "none"; return Promise.resolve(); }
+    loadEl.style.display = "block";
+    loadEl.textContent = "بيجيب نص " + todo.length + " سفر…";
+    return Promise.all(todo.map(function (b) { return loadBook(b).catch(function () {}); })).then(function () { loadEl.style.display = "none"; });
+  }
+  function backToAll() {
+    scope = { mode: "all", bi: -1 };
+    wheel = set.idx.slice(0); NSEG = wheel.length; winIdx = -1; rot = -Math.PI / 2;
+    scopeText(); paintMeta(); paint(); prefetch(wheel);
+  }
+  function fillBook(bi) {
+    var lo = BSTART[bi], cnt = BC[bi], take = Math.min(CHUNK, cnt), arr = [], i;
+    if (take === cnt) { for (i = 0; i < cnt; i++) arr.push(lo + i); }
+    else {
+      var offs = [];
+      for (i = 0; i < cnt; i++) offs.push(i);
+      for (i = 0; i < take; i++) { var j = i + rnd(cnt - i), t = offs[i]; offs[i] = offs[j]; offs[j] = t; arr.push(lo + offs[i]); }
+      arr.sort(function (a, b) { return a - b; });
+    }
+    scope = { mode: "book", bi: bi };
+    wheel = arr; NSEG = arr.length; winIdx = -1; rot = -Math.PI / 2;
+    scopeText(); paintMeta(); paint();
+    prefetch(wheel).then(function () { spin(); });
+  }
+  function buildBooks() {
+    var html = "", test = "";
+    for (var i = 0; i < IDX.books.length; i++) {
+      var bk = IDX.books[i], g = i < 39 ? "العهد القديم · ٣٩ سفر" : "العهد الجديد · ٢٧ سفر";
+      if (g !== test) { html += '<div class="pvbg">' + g + "</div>"; test = g; }
+      html += '<div class="pvb"><span class="pvbn">' + h(bk.n) + '</span><span class="pvbc">' + ar(BC[i]) + ' آية</span>' +
+        '<button class="pvbs" data-bi="' + i + '">سحب</button></div>';
+    }
+    booksEl.innerHTML = html;
+    booksEl.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button[data-bi]") : null;
+      if (!b) return;
+      booksEl.classList.remove("on");
+      pickBtn.textContent = "اختار سفر وأسحب منه ▾";
+      fillBook(+b.getAttribute("data-bi"));
+    });
   }
   function refreshDay() {
+    if (!IDX) return;
     var s = daySet(today());
     if (set && s.dn === set.dn) return;
-    set = s; winIdx = -1; rot = -Math.PI / 2;
+    set = s;
     box.setAttribute("data-day", String(s.dn));
     box.setAttribute("data-k", String(s.k));
     box.setAttribute("data-cyc", String(s.cyc));
     box.setAttribute("data-set", s.idx.join("-"));
-    paintMeta(); paint();
+    if (scope.mode === "book") { paintMeta(); return; }
+    wheel = s.idx.slice(0); NSEG = wheel.length; winIdx = -1; rot = -Math.PI / 2;
+    scopeText(); paintMeta(); paint(); prefetch(wheel);
+  }
+  function init() {
+    fetch("bible/index.json", { cache: "force-cache" }).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (d) {
+        IDX = d; TOTAL = d.v; NCH = Math.ceil(TOTAL / CHUNK);
+        var acc = 0;
+        for (var i = 0; i < d.books.length; i++) {
+          BSTART.push(acc);
+          var co = [0], a2 = 0, cnt = 0;
+          for (var j = 0; j < d.books[i].cc.length; j++) { a2 += d.books[i].cc[j]; co.push(a2); }
+          CUM.push(co); cnt = a2; BC.push(cnt); acc += a2;
+        }
+        spinBtn.disabled = false; drawBtn.disabled = false;
+        loadEl.style.display = "none";
+        buildBooks();
+        refreshDay();
+      })
+      .catch(function () { loadEl.style.display = "block"; loadEl.textContent = "تعذر تحميل فهرس الكتاب. اقفل التاب وافتحه تاني."; });
   }
   spinBtn.onclick = spin;
   drawBtn.onclick = drawVerse;
+  pickBtn.onclick = function () {
+    booksEl.classList.toggle("on");
+    pickBtn.textContent = booksEl.classList.contains("on") ? "اقفل القايمة ▴" : "اختار سفر وأسحب منه ▾";
+  };
   clrBtn.onclick = function () {
     recent = []; saveRecent();
     card.className = "pvcard empty";
     card.innerHTML = '<div class="txt">السجل اتمسح. اسحب آية تبدأ من جديد.</div>';
   };
-  refreshDay();
+  init();
   setInterval(refreshDay, 60000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshDay(); });
 };
