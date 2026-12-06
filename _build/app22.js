@@ -65,7 +65,6 @@ function renderMusic() {
     }).join("") + '</div>';
     if (muState.fails) h += '<div class="status">' + muState.fails + ' مصدر مش راضي يرد دلوقتي، والباقي معروض.</div>';
   }
-  h += '<div class="tn">أخبار من فيدات المجلات نفسها، بتتجدد كل ما تفتح التاب.</div>';
   box.innerHTML = h;
   $$("#mu button[data-m]").forEach(function (b) { b.onclick = function () { muState.src = b.dataset.m; renderMusic(); }; });
 }

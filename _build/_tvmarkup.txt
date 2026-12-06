@@ -7,7 +7,6 @@
       </div>
       <div class="frame" id="tvframe"></div>
       <div class="cap"><span id="tvname"></span><a id="tvlink" target="_blank" rel="noopener">Broadcaster page</a></div>
-      <div class="note" id="tvnote">Direct stream comes from the broadcaster's own live video server, so it works where YouTube does not. YouTube is there as a backup. Video starts muted (browser rule): tap the speaker icon in the player.</div>
     </div>
   </section>
   <section id="t-jer">
@@ -15,6 +14,5 @@
     <div class="stage">
       <div class="frame" id="jerframe"></div>
       <div class="cap"><span id="jername"></span><a id="jerlink" target="_blank" rel="noopener">Open source</a></div>
-      <div class="note" id="jernote">Official public cameras only: the Western Wall Heritage Foundation's own three cameras, plus the public live view of the Old City. The Old City view runs on YouTube, so it needs YouTube to be reachable. No private or unlicensed cameras.</div>
     </div>
   </section>

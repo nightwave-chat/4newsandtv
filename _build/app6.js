@@ -69,7 +69,7 @@ function renderMarkets(){
   var el=document.getElementById("mkts"); if(el) el.innerHTML=out.join("")||'<div class="mkt"><div class="k">MARKETS</div><div class="v">-</div></div>';
   var missing=[];if(!cg)missing.push(T("mk.miss.crypto"));if(!au)missing.push(T("mk.miss.metals"));if(!fx)missing.push(T("mk.miss.fx"));
   var nt=document.getElementById("mktnote");
-  if(nt) nt.textContent=missing.length?(T("mk.missing")+missing.join(", ")+"."):T("mk.note");
+  if(nt) nt.textContent=missing.length?(T("mk.missing")+missing.join(", ")+"."):"";
 }
 function loadMarkets(){
   return Promise.all([

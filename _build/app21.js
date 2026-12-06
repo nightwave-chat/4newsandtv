@@ -314,7 +314,6 @@ function renderIa() {
     }
   }
   h += '</div></div>';
-  h += '<div class="tn">الروابط والملفات بتودّي على اللي archive.org نفسه بيقدّمه.</div>';
   box.innerHTML = h;
   $$("#ia .iasort button").forEach(function (b) { b.onclick = function () { iaSort = (b.getAttribute("data-s") && b.getAttribute("data-s") === iaSort) ? "relevance" : b.getAttribute("data-s"); iaRun(1); }; });
   var go = document.getElementById("iago"); if (go) go.onclick = function () { iaRun(1); };
@@ -414,7 +413,7 @@ window.openIaItem = function (id) {
         +   '<div class="iameta">' + iaMeta(m) + '</div>'
         +   '<div class="iafiles">'
         +     '<div class="iah">الملفات القابلة للتحميل (' + files.length + ')' + (files.length > shown.length ? ' — أول ' + shown.length : '') + '</div>'
-        +     (rows || '<div class="status">' + (locked ? "ملفات العنصر ده محمية على archive.org، بتتقرا هناك بس ومش بتتحمّل من بره. تقدر تفتحه من اللينك اللي تحت." : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
+        +     (rows || '<div class="status">' + (locked ? "ملفات محمية على archive.org" : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
         +     ((locked && rows) ? '<div class="pvm">🔒 ' + locked + ' ملف محمي في العنصر ده مش بيظهر هنا.</div>' : '')
         +     ((!rows && locked) ? '<div class="pvn"><a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer">افتح العنصر على archive.org</a></div>' : '')
         +     '<div class="pvn">الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div>'

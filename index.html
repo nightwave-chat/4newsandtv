@@ -541,7 +541,6 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
         <div class="brief" id="brief"><div class="bh" data-i18n="head.brief">BRIEF</div><div class="status">Reading feeds...</div></div>
         <div class="phead2"><span data-i18n="head.cwatch">COUNTRY WATCH</span> <span class="ourmark" data-i18n="head.ourscore">OUR SCORE</span></div>
         <div id="countries"></div>
-        <div class="note" data-i18n="note.score">Score is our own calculation, not World Monitor's index: story volume in the window, how recent they are, the share tagged conflict or disaster, and how many independent outlets carry them, scaled 0-100. The arrow compares the previous window of the same length. Tap a country to filter the news column.</div>
       </div>
     </div>
   </section>
@@ -554,7 +553,6 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
       </div>
       <div class="frame" id="tvframe"></div>
       <div class="cap"><span id="tvname"></span><a id="tvlink" target="_blank" rel="noopener">Broadcaster page</a></div>
-      <div class="note" id="tvnote">Direct stream comes from the broadcaster's own live video server, so it works where YouTube does not. YouTube is there as a backup. Video starts muted (browser rule): tap the speaker icon in the player.</div>
     </div>
   </section>
   <section id="t-jer">
@@ -562,7 +560,6 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
     <div class="stage">
       <div class="frame" id="jerframe"></div>
       <div class="cap"><span id="jername"></span><a id="jerlink" target="_blank" rel="noopener">Open source</a></div>
-      <div class="note" id="jernote">Official public cameras only: the Western Wall Heritage Foundation's own three cameras, plus the public live view of the Old City. The Old City view runs on YouTube, so it needs YouTube to be reachable. No private or unlicensed cameras.</div>
     </div>
   </section>  <section id="t-pap">
     <div id="papers"></div>
@@ -631,15 +628,15 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   </div>
 </div>
 
-<footer data-i18n="foot.note">العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
+<footer></footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060316"></script>
-<script src="secnews.js?v=202612060316"></script>
-<script src="pagannews.js?v=202612060316"></script>
-<script src="haltaalam.js?v=202612060316"></script>
-<script src="trends.js?v=202612060316"></script>
-<script src="keywords.js?v=202612060316"></script>
-<script src="adab.js?v=202612060316"></script>
+<script src="events.js?v=202612060323"></script>
+<script src="secnews.js?v=202612060323"></script>
+<script src="pagannews.js?v=202612060323"></script>
+<script src="haltaalam.js?v=202612060323"></script>
+<script src="trends.js?v=202612060323"></script>
+<script src="keywords.js?v=202612060323"></script>
+<script src="adab.js?v=202612060323"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -1357,7 +1354,7 @@ function renderMarkets(){
   var el=document.getElementById("mkts"); if(el) el.innerHTML=out.join("")||'<div class="mkt"><div class="k">MARKETS</div><div class="v">-</div></div>';
   var missing=[];if(!cg)missing.push(T("mk.miss.crypto"));if(!au)missing.push(T("mk.miss.metals"));if(!fx)missing.push(T("mk.miss.fx"));
   var nt=document.getElementById("mktnote");
-  if(nt) nt.textContent=missing.length?(T("mk.missing")+missing.join(", ")+"."):T("mk.note");
+  if(nt) nt.textContent=missing.length?(T("mk.missing")+missing.join(", ")+"."):"";
 }
 function loadMarkets(){
   return Promise.all([
@@ -1560,7 +1557,7 @@ function renderPapers(){
        (p.ed?'<a class="pdl" href="'+esc(p.ed)+'" target="_blank" rel="noopener">افتح صفحة العدد على '+esc(p.n)+' ↗</a>':'')+
        '</div>';
    }).join("")+'</div>'+
-   '<div class="pnote">الوفد والوطن عندهم ملف PDF مباشر بيتبني بتاريخ اليوم من ساعة القاهرة (والموقع ممكن يطلب تحقق Cloudflare قبل التنزيل). الأخبار والمصري اليوم والشروق والدستور واليوم السابع عندهم زرار بيفتح صفحة العدد على موقع الجريدة نفسها. الأهرام صفحة عدده واقعى دلوقتي، والجمهورية صفحة عددها بترجع 404، فمفيش زرار ليهم. مفيش أي PDF مستضاف هنا ولا أي نسخة من مواقع إعادة النشر.</div>';
+   '';
   $$("#papers .ptile").forEach(function(t){
     t.onclick=function(e){
       if(e.target.classList.contains("pdl"))return;
@@ -2178,11 +2175,10 @@ function renderSky() {
     return '<div class="skrow"><b>' + esc(p.ar) + '</b><span>يشرق ' + skyHM(p.rise) + ' · يغرب ' + skyHM(p.set) +
       '</span><i class="' + (vis ? "on" : "off") + '">' + (vis ? "ظاهر ٨ م" : "تحت الأفق ٨ م") + '</i></div>';
   }).join("");
-  var note = '<div class="sknote">الحسابات بخطوط الطول والعرض بتاعة إسكندرية (31.20 شمال، 29.92 شرق) بمعادلات فلكية معروفة، ومطابقة لموقع timeanddate في شروق وغروب القمر النهاردة (٢:٢٢ ص / ١:٤٨ م) ونسبة الإضاءة (٢٠.٦٪ مقابل ٢٠.٧٪).</div>';
   var summary = '<div class="sksum">' + (upTonight.length
     ? "ظاهر فوق الأفق الساعة ٨ بالليل: " + upTonight.map(function (p) { return p.ar; }).join(" · ")
     : "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.") + '</div>';
-  box.innerHTML = head + sunRow + moonRow + '<div class="sklg">الكواكب</div>' + rows + summary + note;
+  box.innerHTML = head + sunRow + moonRow + '<div class="sklg">الكواكب</div>' + rows + summary;
 }
 /* ---------- تريند مصر : X trends + Google searches (baked snapshots) ---------- */
 function trNum(v) {
@@ -2210,8 +2206,7 @@ function renderTrends() {
         (i.v ? '<span>' + esc(i.v) + ' بحث</span>' : '') + '</div>';
     }).join("") : '<div class="trnone">مقدرتش أجيب بحث جوجل في آخر تحديث. آخر لقطة ناجحة: ' + esc(stamp) + '</div>');
 
-  var note = '<div class="secn">التاريخ اللي فوق هو وقت آخر تحديث فعلي، وزرار تحديث بيعيد تحميل آخر نسخة. لو أي قايمة اتأخرت أكتر من ساعة هيتكتب عليها إنها قديمة.</div>';
-  box.innerHTML = head + bar + xBlock + gBlock + note;
+  box.innerHTML = head + bar + xBlock + gBlock;
 }
 function refreshTrends() {
   var btn = document.querySelector("#trends .evchip");
@@ -2238,7 +2233,7 @@ function openAdab(idx) {
     (i.img ? '<img class="pvi" src="' + esc(i.img) + '" alt="">' : '') +
     '<div class="pvt" dir="rtl" style="text-align:right">' + esc(i.t) + '</div>' +
     (i.ex ? '<div class="pvd" dir="rtl" style="text-align:right">' + esc(i.ex) + '</div>' : '') +
-    '<div class="pvn">ده نص مقدمة المقال زي ما اتنشر على موقع أخبار اليوم، محفوظ عندنا وقت التحديث. باقي المقال على موقع الجريدة.</div></div>';
+    '</div>';
   $("#pvx").onclick = closePreview;
 }
 function renderAdab() {
@@ -2247,7 +2242,7 @@ function renderAdab() {
   var list = (window.ADAB || []).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
   var head = '<div class="evh">أخبار الأدب <span>' + (list.length ? list.length + " مقال · akhbarelyom.com" : "مفيش مقالات") + '</span></div>';
   var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">تحديث ↻</button></div>';
-  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + ' · بتتجدد مرة في اليوم، ولو عدّى عليها أكتر من يوم ونص هيتكتب إنها قديمة</div>';
+  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openAdab(' + idx + ')" role="button" tabindex="0">' +
       (i.img ? '<img class="himg" src="' + esc(i.img) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +
@@ -2553,7 +2548,6 @@ function topKwPanel(g){
   h+='<ol class="kwl">'+it.map(function(x,i){
     return '<li><span class="kwi">'+(i+1)+'</span><span class="kwt" dir="auto">'+esc(x.t)+'</span>'+(x.v?'<span class="kwv">'+esc(topNum(x.v))+'</span>':'')+'</li>';
   }).join("")+'</ol>';
-  h+='<div class="tn">دي الكلمات اللي بتتصاعد في بحث جوجل في البلد دلوقتي (Google Trends يومي)، مش قائمة ثابتة بأكتر الكلمات بحثًا على مدار السنة. الترتيب ترتيب جوجل نفسه، والرقم تقدير تقريبي لعدد عمليات البحث.</div>';
   return h;
 }
 function topSitePanel(g){
@@ -2576,7 +2570,6 @@ function topSitePanel(g){
   h+='<div class="sh">مواقع محلية وأخرى <i>'+ll.length+'</i></div>';
   h+='<div class="sg">'+(shown.length?shown.map(function(d){ return '<b>'+esc(d)+'</b>'; }).join(""):'<span class="sqc">مفيش نتايج</span>')+'</div>';
   if(ll.length>shown.length) h+='<button class="more" id="sqmore">عرض '+Math.min(400,ll.length-shown.length)+' كمان · فاضل '+(ll.length-shown.length)+'</button>';
-  h+='<div class="tn">المصدر: Google Chrome UX Report — أعلى 1000 موقع لكل بلد، شهر '+esc(topMonth(month))+'، آخر فحص '+(st?stampHtml(st,26):"?")+'. الرقم ده عدد تحميل صفحات في متصفح كروم، مش كل الزيارات، وكل المواقع اللي تحت دي في فئة واحدة و<b>بدون ترتيب جوه الفئة</b>، فالقوائم مرتّبة أبجديًا مش بالأكثر. «مواقع عالمية» يعني إنها موجودة كمان في أعلى 1000 موقع عالميًا. استبعدنا مواقع البالغين والمراهنات.</div>';
   return h;
 }
 function topCard(c){
@@ -2600,7 +2593,6 @@ function renderTop(){
   var h='<div class="tbar"><button data-m="one" class="'+(topMode==="one"?"on":"")+'">بلد واحد</button><button data-m="all" class="'+(topMode==="all"?"on":"")+'">كل البلدان ('+C.length+')</button></div>';
   if(topMode==="all"){
     h+='<div class="cgrid">'+C.map(topCard).join("")+'</div>';
-    h+='<div class="tn">اضغط على أي بلد تشوف تفاصيله كاملة. الترتيب: الشرق الأوسط أولًا، وبعده أكبر بلاد العالم.</div>';
   }else{
     h+='<div class="tcl">الشرق الأوسط</div><div class="sitc tch">'+chips(mena)+'</div>';
     h+='<div class="tcl">باقي العالم</div><div class="sitc tch">'+chips(world)+'</div>';
@@ -2933,7 +2925,6 @@ function renderIa() {
     }
   }
   h += '</div></div>';
-  h += '<div class="tn">الروابط والملفات بتودّي على اللي archive.org نفسه بيقدّمه.</div>';
   box.innerHTML = h;
   $$("#ia .iasort button").forEach(function (b) { b.onclick = function () { iaSort = (b.getAttribute("data-s") && b.getAttribute("data-s") === iaSort) ? "relevance" : b.getAttribute("data-s"); iaRun(1); }; });
   var go = document.getElementById("iago"); if (go) go.onclick = function () { iaRun(1); };
@@ -3033,7 +3024,7 @@ window.openIaItem = function (id) {
         +   '<div class="iameta">' + iaMeta(m) + '</div>'
         +   '<div class="iafiles">'
         +     '<div class="iah">الملفات القابلة للتحميل (' + files.length + ')' + (files.length > shown.length ? ' — أول ' + shown.length : '') + '</div>'
-        +     (rows || '<div class="status">' + (locked ? "ملفات العنصر ده محمية على archive.org، بتتقرا هناك بس ومش بتتحمّل من بره. تقدر تفتحه من اللينك اللي تحت." : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
+        +     (rows || '<div class="status">' + (locked ? "ملفات محمية على archive.org" : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
         +     ((locked && rows) ? '<div class="pvm">🔒 ' + locked + ' ملف محمي في العنصر ده مش بيظهر هنا.</div>' : '')
         +     ((!rows && locked) ? '<div class="pvn"><a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer">افتح العنصر على archive.org</a></div>' : '')
         +     '<div class="pvn">الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div>'
@@ -3119,7 +3110,6 @@ function renderMusic() {
     }).join("") + '</div>';
     if (muState.fails) h += '<div class="status">' + muState.fails + ' مصدر مش راضي يرد دلوقتي، والباقي معروض.</div>';
   }
-  h += '<div class="tn">أخبار من فيدات المجلات نفسها، بتتجدد كل ما تفتح التاب.</div>';
   box.innerHTML = h;
   $$("#mu button[data-m]").forEach(function (b) { b.onclick = function () { muState.src = b.dataset.m; renderMusic(); }; });
 }

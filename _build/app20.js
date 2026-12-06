@@ -35,7 +35,6 @@ function topKwPanel(g){
   h+='<ol class="kwl">'+it.map(function(x,i){
     return '<li><span class="kwi">'+(i+1)+'</span><span class="kwt" dir="auto">'+esc(x.t)+'</span>'+(x.v?'<span class="kwv">'+esc(topNum(x.v))+'</span>':'')+'</li>';
   }).join("")+'</ol>';
-  h+='<div class="tn">دي الكلمات اللي بتتصاعد في بحث جوجل في البلد دلوقتي (Google Trends يومي)، مش قائمة ثابتة بأكتر الكلمات بحثًا على مدار السنة. الترتيب ترتيب جوجل نفسه، والرقم تقدير تقريبي لعدد عمليات البحث.</div>';
   return h;
 }
 function topSitePanel(g){
@@ -58,7 +57,6 @@ function topSitePanel(g){
   h+='<div class="sh">مواقع محلية وأخرى <i>'+ll.length+'</i></div>';
   h+='<div class="sg">'+(shown.length?shown.map(function(d){ return '<b>'+esc(d)+'</b>'; }).join(""):'<span class="sqc">مفيش نتايج</span>')+'</div>';
   if(ll.length>shown.length) h+='<button class="more" id="sqmore">عرض '+Math.min(400,ll.length-shown.length)+' كمان · فاضل '+(ll.length-shown.length)+'</button>';
-  h+='<div class="tn">المصدر: Google Chrome UX Report — أعلى 1000 موقع لكل بلد، شهر '+esc(topMonth(month))+'، آخر فحص '+(st?stampHtml(st,26):"?")+'. الرقم ده عدد تحميل صفحات في متصفح كروم، مش كل الزيارات، وكل المواقع اللي تحت دي في فئة واحدة و<b>بدون ترتيب جوه الفئة</b>، فالقوائم مرتّبة أبجديًا مش بالأكثر. «مواقع عالمية» يعني إنها موجودة كمان في أعلى 1000 موقع عالميًا. استبعدنا مواقع البالغين والمراهنات.</div>';
   return h;
 }
 function topCard(c){
@@ -82,7 +80,6 @@ function renderTop(){
   var h='<div class="tbar"><button data-m="one" class="'+(topMode==="one"?"on":"")+'">بلد واحد</button><button data-m="all" class="'+(topMode==="all"?"on":"")+'">كل البلدان ('+C.length+')</button></div>';
   if(topMode==="all"){
     h+='<div class="cgrid">'+C.map(topCard).join("")+'</div>';
-    h+='<div class="tn">اضغط على أي بلد تشوف تفاصيله كاملة. الترتيب: الشرق الأوسط أولًا، وبعده أكبر بلاد العالم.</div>';
   }else{
     h+='<div class="tcl">الشرق الأوسط</div><div class="sitc tch">'+chips(mena)+'</div>';
     h+='<div class="tcl">باقي العالم</div><div class="sitc tch">'+chips(world)+'</div>';

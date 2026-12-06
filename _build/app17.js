@@ -16,7 +16,7 @@ function openAdab(idx) {
     (i.img ? '<img class="pvi" src="' + esc(i.img) + '" alt="">' : '') +
     '<div class="pvt" dir="rtl" style="text-align:right">' + esc(i.t) + '</div>' +
     (i.ex ? '<div class="pvd" dir="rtl" style="text-align:right">' + esc(i.ex) + '</div>' : '') +
-    '<div class="pvn">ده نص مقدمة المقال زي ما اتنشر على موقع أخبار اليوم، محفوظ عندنا وقت التحديث. باقي المقال على موقع الجريدة.</div></div>';
+    '</div>';
   $("#pvx").onclick = closePreview;
 }
 function renderAdab() {
@@ -25,7 +25,7 @@ function renderAdab() {
   var list = (window.ADAB || []).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
   var head = '<div class="evh">أخبار الأدب <span>' + (list.length ? list.length + " مقال · akhbarelyom.com" : "مفيش مقالات") + '</span></div>';
   var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">تحديث ↻</button></div>';
-  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + ' · بتتجدد مرة في اليوم، ولو عدّى عليها أكتر من يوم ونص هيتكتب إنها قديمة</div>';
+  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.ADABSTAMP,36) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openAdab(' + idx + ')" role="button" tabindex="0">' +
       (i.img ? '<img class="himg" src="' + esc(i.img) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +

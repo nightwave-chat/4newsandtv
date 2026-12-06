@@ -24,8 +24,7 @@ function renderTrends() {
         (i.v ? '<span>' + esc(i.v) + ' بحث</span>' : '') + '</div>';
     }).join("") : '<div class="trnone">مقدرتش أجيب بحث جوجل في آخر تحديث. آخر لقطة ناجحة: ' + esc(stamp) + '</div>');
 
-  var note = '<div class="secn">التاريخ اللي فوق هو وقت آخر تحديث فعلي، وزرار تحديث بيعيد تحميل آخر نسخة. لو أي قايمة اتأخرت أكتر من ساعة هيتكتب عليها إنها قديمة.</div>';
-  box.innerHTML = head + bar + xBlock + gBlock + note;
+  box.innerHTML = head + bar + xBlock + gBlock;
 }
 function refreshTrends() {
   var btn = document.querySelector("#trends .evchip");

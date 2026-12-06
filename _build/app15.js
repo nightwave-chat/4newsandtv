@@ -40,9 +40,8 @@ function renderSky() {
     return '<div class="skrow"><b>' + esc(p.ar) + '</b><span>يشرق ' + skyHM(p.rise) + ' · يغرب ' + skyHM(p.set) +
       '</span><i class="' + (vis ? "on" : "off") + '">' + (vis ? "ظاهر ٨ م" : "تحت الأفق ٨ م") + '</i></div>';
   }).join("");
-  var note = '<div class="sknote">الحسابات بخطوط الطول والعرض بتاعة إسكندرية (31.20 شمال، 29.92 شرق) بمعادلات فلكية معروفة، ومطابقة لموقع timeanddate في شروق وغروب القمر النهاردة (٢:٢٢ ص / ١:٤٨ م) ونسبة الإضاءة (٢٠.٦٪ مقابل ٢٠.٧٪).</div>';
   var summary = '<div class="sksum">' + (upTonight.length
     ? "ظاهر فوق الأفق الساعة ٨ بالليل: " + upTonight.map(function (p) { return p.ar; }).join(" · ")
     : "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.") + '</div>';
-  box.innerHTML = head + sunRow + moonRow + '<div class="sklg">الكواكب</div>' + rows + summary + note;
+  box.innerHTML = head + sunRow + moonRow + '<div class="sklg">الكواكب</div>' + rows + summary;
 }

@@ -27,7 +27,7 @@ function renderPapers(){
        (p.ed?'<a class="pdl" href="'+esc(p.ed)+'" target="_blank" rel="noopener">افتح صفحة العدد على '+esc(p.n)+' ↗</a>':'')+
        '</div>';
    }).join("")+'</div>'+
-   '<div class="pnote">الوفد والوطن عندهم ملف PDF مباشر بيتبني بتاريخ اليوم من ساعة القاهرة (والموقع ممكن يطلب تحقق Cloudflare قبل التنزيل). الأخبار والمصري اليوم والشروق والدستور واليوم السابع عندهم زرار بيفتح صفحة العدد على موقع الجريدة نفسها. الأهرام صفحة عدده واقعى دلوقتي، والجمهورية صفحة عددها بترجع 404، فمفيش زرار ليهم. مفيش أي PDF مستضاف هنا ولا أي نسخة من مواقع إعادة النشر.</div>';
+   '';
   $$("#papers .ptile").forEach(function(t){
     t.onclick=function(e){
       if(e.target.classList.contains("pdl"))return;
