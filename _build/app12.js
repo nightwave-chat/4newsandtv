@@ -93,8 +93,8 @@ function renderPagan() {
   var box = $("#pagan");
   if (!box) return;
   var list = (window.PAGANNEWS || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
-  var head = '<div class="evh">بيجن وويتش كرافت <span>' + (list.length ? list.length + " خبر" : "مفيش أخبار") + '</span></div>';
-  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.PAGANSTAMP, 1) + '</div>';
+  var head = '<div class="evh">' + T("ev.pagan") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.story") : T("unit.none.stories")) + '</span></div>';
+  var note = '<div class="secn">' + T("st.updated") + ' ' + stampHtml(window.PAGANSTAMP, 1) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="sec" onclick="openPagan(' + idx + ')" role="button" tabindex="0">' +
       '<div class="sech"><span class="sect">' + esc(i.t) + '</span><span class="seca">' + esc(secAgo(i.ts)) + '</span></div>' +

@@ -145,6 +145,7 @@ var NW_T = {
   "sky.down":   { ar: "تحت الأفق ٨ م", en: "below horizon at 8 PM" },
   "sky.sum":    { ar: "ظاهر فوق الأفق الساعة ٨ بالليل: ", en: "Above the horizon at 8 PM: " },
   "sky.sum.none":{ ar: "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.", en: "None of the five planets is above the horizon at 8 PM." },
+  "ev.pagan":   { ar: "بيجن وويتش كرافت", en: "Pagan & witchcraft" },
 };
 var NW_LANG = "ar";
 try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
@@ -183,6 +184,7 @@ function nwApply() {
   try { if (typeof renderEvents === "function") renderEvents(); } catch (e) {}
   try { if (typeof renderMoon === "function") renderMoon(); } catch (e) {}
   try { if (typeof renderSky === "function") renderSky(); } catch (e) {}
+  try { if (typeof renderPagan === "function") renderPagan(); } catch (e) {}
   try { if (typeof renderTimeChips === "function") renderTimeChips(); } catch (e) {}
   try { if (typeof liveFoot === "function") liveFoot(); } catch (e) {}
   try { var _r = document.getElementById("rfbtn"); if (_r) { _r.title = T("ui.refreshall"); var _rb = _r.querySelector("b"); if (_rb) _rb.textContent = T("ui.refresh"); } } catch (e) {}

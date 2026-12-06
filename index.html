@@ -630,13 +630,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 
 <footer></footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060430"></script>
-<script src="secnews.js?v=202612060430"></script>
-<script src="pagannews.js?v=202612060430"></script>
-<script src="haltaalam.js?v=202612060430"></script>
-<script src="trends.js?v=202612060430"></script>
-<script src="keywords.js?v=202612060430"></script>
-<script src="adab.js?v=202612060430"></script>
+<script src="events.js?v=202612060431"></script>
+<script src="secnews.js?v=202612060431"></script>
+<script src="pagannews.js?v=202612060431"></script>
+<script src="haltaalam.js?v=202612060431"></script>
+<script src="trends.js?v=202612060431"></script>
+<script src="keywords.js?v=202612060431"></script>
+<script src="adab.js?v=202612060431"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -886,6 +886,7 @@ var NW_T = {
   "sky.down":   { ar: "تحت الأفق ٨ م", en: "below horizon at 8 PM" },
   "sky.sum":    { ar: "ظاهر فوق الأفق الساعة ٨ بالليل: ", en: "Above the horizon at 8 PM: " },
   "sky.sum.none":{ ar: "مفيش كوكب من الخمسة فوق الأفق الساعة ٨ بالليل.", en: "None of the five planets is above the horizon at 8 PM." },
+  "ev.pagan":   { ar: "بيجن وويتش كرافت", en: "Pagan & witchcraft" },
 };
 var NW_LANG = "ar";
 try { var _l = localStorage.getItem("nwlang"); if (_l === "en" || _l === "ar") NW_LANG = _l; } catch (e) {}
@@ -924,6 +925,7 @@ function nwApply() {
   try { if (typeof renderEvents === "function") renderEvents(); } catch (e) {}
   try { if (typeof renderMoon === "function") renderMoon(); } catch (e) {}
   try { if (typeof renderSky === "function") renderSky(); } catch (e) {}
+  try { if (typeof renderPagan === "function") renderPagan(); } catch (e) {}
   try { if (typeof renderTimeChips === "function") renderTimeChips(); } catch (e) {}
   try { if (typeof liveFoot === "function") liveFoot(); } catch (e) {}
   try { var _r = document.getElementById("rfbtn"); if (_r) { _r.title = T("ui.refreshall"); var _rb = _r.querySelector("b"); if (_rb) _rb.textContent = T("ui.refresh"); } } catch (e) {}
@@ -1692,9 +1694,10 @@ function secAgo(ts){
   if(!ts)return "";
   var t=Date.parse(ts);if(isNaN(t))return "";
   var m=Math.max(0,Math.round((Date.now()-t)/60000));
-  if(m<60)return m+" د";
-  var h=Math.round(m/60);if(h<24)return h+" س";
-  var d=Math.round(h/24);return d+" ي";
+  var _en=(typeof nwIsEn==="function"&&nwIsEn());
+  if(m<60)return _en? m+"m" : m+" د";
+  var h=Math.round(m/60);if(h<24)return _en? h+"h" : h+" س";
+  var d=Math.round(h/24);return _en? d+"d" : d+" ي";
 }
 function secFull(ts){
   if(!ts)return "";
@@ -1718,7 +1721,7 @@ function renderSec(){
   var box=$("#seclist");if(!box)return;
   var list=(window.SECNEWS||[]).slice().sort(function(a,b){return (b.ts||"").localeCompare(a.ts||"")});
   var head='<div class="evh">'+T("ev.cyber")+' <span>'+(list.length?nwNum(list.length)+" "+T("unit.story")+" · The Hacker News":T("unit.none.stories"))+'</span></div>';
-  var note='<div class="secn">آخر تحديث '+stampHtml(window.SECSTAMP, 1)+'</div>';
+  var note='<div class="secn">'+T("st.updated")+' '+stampHtml(window.SECSTAMP, 1)+'</div>';
   var body=list.map(function(i,idx){
     return '<div class="sec" onclick="openSec('+idx+')" role="button" tabindex="0">'+
       '<div class="sech"><span class="sect">'+esc(i.t)+'</span><span class="seca">'+esc(secAgo(i.ts))+'</span></div>'+
@@ -1919,8 +1922,8 @@ function renderPagan() {
   var box = $("#pagan");
   if (!box) return;
   var list = (window.PAGANNEWS || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
-  var head = '<div class="evh">بيجن وويتش كرافت <span>' + (list.length ? list.length + " خبر" : "مفيش أخبار") + '</span></div>';
-  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.PAGANSTAMP, 1) + '</div>';
+  var head = '<div class="evh">' + T("ev.pagan") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.story") : T("unit.none.stories")) + '</span></div>';
+  var note = '<div class="secn">' + T("st.updated") + ' ' + stampHtml(window.PAGANSTAMP, 1) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="sec" onclick="openPagan(' + idx + ')" role="button" tabindex="0">' +
       '<div class="sech"><span class="sect">' + esc(i.t) + '</span><span class="seca">' + esc(secAgo(i.ts)) + '</span></div>' +
@@ -1950,7 +1953,7 @@ function renderHalt() {
   if (!box) return;
   var list = (window.HALTAALAM || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
   var head = '<div class="evh">' + T("ev.halt") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.topic") + " · haltaalam.info" : T("unit.none.topics")) + '</span></div>';
-  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.HALTSTAMP, 1) + '</div>';
+  var note = '<div class="secn">' + T("st.updated") + ' ' + stampHtml(window.HALTSTAMP, 1) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openHalt(' + idx + ')" role="button" tabindex="0">' +
       (i.i ? '<img class="himg" src="' + esc(i.i) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +

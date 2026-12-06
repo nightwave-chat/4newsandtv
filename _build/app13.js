@@ -19,7 +19,7 @@ function renderHalt() {
   if (!box) return;
   var list = (window.HALTAALAM || []).slice().sort(function (a, b) { return (b.ts || "").localeCompare(a.ts || "") });
   var head = '<div class="evh">' + T("ev.halt") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.topic") + " · haltaalam.info" : T("unit.none.topics")) + '</span></div>';
-  var note = '<div class="secn">آخر تحديث ' + stampHtml(window.HALTSTAMP, 1) + '</div>';
+  var note = '<div class="secn">' + T("st.updated") + ' ' + stampHtml(window.HALTSTAMP, 1) + '</div>';
   var body = list.map(function (i, idx) {
     return '<div class="halt" onclick="openHalt(' + idx + ')" role="button" tabindex="0">' +
       (i.i ? '<img class="himg" src="' + esc(i.i) + '" alt="" loading="lazy">' : '<div class="himg ph"></div>') +

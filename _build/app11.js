@@ -3,9 +3,10 @@ function secAgo(ts){
   if(!ts)return "";
   var t=Date.parse(ts);if(isNaN(t))return "";
   var m=Math.max(0,Math.round((Date.now()-t)/60000));
-  if(m<60)return m+" د";
-  var h=Math.round(m/60);if(h<24)return h+" س";
-  var d=Math.round(h/24);return d+" ي";
+  var _en=(typeof nwIsEn==="function"&&nwIsEn());
+  if(m<60)return _en? m+"m" : m+" د";
+  var h=Math.round(m/60);if(h<24)return _en? h+"h" : h+" س";
+  var d=Math.round(h/24);return _en? d+"d" : d+" ي";
 }
 function secFull(ts){
   if(!ts)return "";
@@ -29,7 +30,7 @@ function renderSec(){
   var box=$("#seclist");if(!box)return;
   var list=(window.SECNEWS||[]).slice().sort(function(a,b){return (b.ts||"").localeCompare(a.ts||"")});
   var head='<div class="evh">'+T("ev.cyber")+' <span>'+(list.length?nwNum(list.length)+" "+T("unit.story")+" · The Hacker News":T("unit.none.stories"))+'</span></div>';
-  var note='<div class="secn">آخر تحديث '+stampHtml(window.SECSTAMP, 1)+'</div>';
+  var note='<div class="secn">'+T("st.updated")+' '+stampHtml(window.SECSTAMP, 1)+'</div>';
   var body=list.map(function(i,idx){
     return '<div class="sec" onclick="openSec('+idx+')" role="button" tabindex="0">'+
       '<div class="sech"><span class="sect">'+esc(i.t)+'</span><span class="seca">'+esc(secAgo(i.ts))+'</span></div>'+
