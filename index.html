@@ -633,13 +633,13 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 
 <footer data-i18n="foot.note">العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060307"></script>
-<script src="secnews.js?v=202612060307"></script>
-<script src="pagannews.js?v=202612060307"></script>
-<script src="haltaalam.js?v=202612060307"></script>
-<script src="trends.js?v=202612060307"></script>
-<script src="keywords.js?v=202612060307"></script>
-<script src="adab.js?v=202612060307"></script>
+<script src="events.js?v=202612060309"></script>
+<script src="secnews.js?v=202612060309"></script>
+<script src="pagannews.js?v=202612060309"></script>
+<script src="haltaalam.js?v=202612060309"></script>
+<script src="trends.js?v=202612060309"></script>
+<script src="keywords.js?v=202612060309"></script>
+<script src="adab.js?v=202612060309"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -884,6 +884,7 @@ function nwApply() {
   try { if (typeof renderMarkets === "function") renderMarkets(); } catch (e) {}
   try { if (typeof renderBrief === "function" && typeof lastGroups !== "undefined" && lastGroups) renderBrief(lastGroups); } catch (e) {}
   try { if (typeof nwSnapRepaint === "function") nwSnapRepaint(); } catch (e) {}
+  try { if (typeof window.nwComicsPaint === "function") window.nwComicsPaint(); } catch (e) {}
   try { if (typeof renderTimeChips === "function") renderTimeChips(); } catch (e) {}
   try { if (typeof liveFoot === "function") liveFoot(); } catch (e) {}
   try { var _r = document.getElementById("rfbtn"); if (_r) { _r.title = T("ui.refreshall"); var _rb = _r.querySelector("b"); if (_rb) _rb.textContent = T("ui.refresh"); } } catch (e) {}
