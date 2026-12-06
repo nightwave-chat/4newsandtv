@@ -492,7 +492,7 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 .snapbar b{color:#ffcf7a;font-weight:600}
 .snapbar[hidden]{display:none}
 @media(max-width:430px){#top{gap:5px;padding:0 8px}}
-#langhub .evh,#langhub .evt,#langhub .evm,#langhub .evl,#calhub .evh,#calhub .evt,#calhub .evm,#calhub .evl,#tarothub .evh,#tarothub .evt,#tarothub .evm,#tarothub .evl{font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif}
+#langhub .evh,#langhub .evt,#langhub .evm,#langhub .evl,#calhub .evh,#calhub .evt,#calhub .evm,#calhub .evl,#tarothub .evh,#tarothub .evt,#tarothub .evm,#tarothub .evl,#dailyhub .evh,#dailyhub .evt,#dailyhub .evm,#dailyhub .evl{font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif}
 </style>
 </head>
 <body>
@@ -592,6 +592,9 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
   </section>
   <section id="t-tarot">
     <div id="tarothub"></div>
+  </section>
+  <section id="t-daily">
+    <div id="dailyhub"></div>
   </section>
   <section id="t-sp">
     <div id="sports"></div>
@@ -3233,7 +3236,8 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
     { k: "fun", ar: "ترفيه", en: "Fun", tabs: [
       ["music", "موسيقى", "Music"], ["halt", "هل تعلم", "Did you know"], ["lang", "تعلم لغات", "Learn languages"],
       ["cal", "التقويم الفرعوني", "Egyptian calendar"],
-      ["tarot", "التاروت الفرعوني", "Egyptian tarot"]] }
+      ["tarot", "التاروت الفرعوني", "Egyptian tarot"],
+      ["daily", "قراءة اليوم", "Daily reading"]] }
   ];
   var DL_URL = "/nightwave-dl/";
   var curTab = "mon", curSec = "news";
@@ -3259,6 +3263,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
     if (t === "lang" && window.nwLangHub) { try { window.nwLangHub(); } catch (e) {} }
     if (t === "cal" && window.nwCalHub) { try { window.nwCalHub(); } catch (e) {} }
     if (t === "tarot" && window.nwTarotHub) { try { window.nwTarotHub(); } catch (e) {} }
+    if (t === "daily" && window.nwDailyHub) { try { window.nwDailyHub(); } catch (e) {} }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function paint() {
@@ -3334,6 +3339,22 @@ window.nwTarotHub = function () {
         '<div class="evt">التاروت الفرعوني</div>' +
         '<div class="evm">قاعة الدخول، 78 ورقة بصور مرسومة، سبعة فروش من ذاتك إلى شجرة الحياة، ومعنى مكتوب لكل ورقة في وضعها المستقيم والمقلوب</div>' +
         '<a class="evl" href="' + url + '" target="_blank" rel="noopener">افتح القاعة &#8599;</a>' +
+      '</div>' +
+    '</div>';
+  box.setAttribute("data-ready", "1");
+};
+
+/* ---------- قراءة اليوم : the daily reading page ---------- */
+window.nwDailyHub = function () {
+  var box = document.getElementById("dailyhub");
+  if (!box || box.getAttribute("data-ready") === "1") return;
+  var url = "https://nightwave-chat.github.io/tarot/daily.html";
+  box.innerHTML = '<div class="evh">قراءة اليوم<span>موقع مستقل</span></div>' +
+    '<div class="evlist">' +
+      '<div class="ev">' +
+        '<div class="evt">قراءة اليوم</div>' +
+        '<div class="evm">تاريخ اليوم بالتقويم المصري القديم وسماء الإسكندرية، وحساب الاسم وتاريخ الميلاد بالأبجد، وقراءة الكابالا والتوراة والإنجيل</div>' +
+        '<a class="evl" href="' + url + '" target="_blank" rel="noopener">افتح الصفحة &#8599;</a>' +
       '</div>' +
     '</div>';
   box.setAttribute("data-ready", "1");
