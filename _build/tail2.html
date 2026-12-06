@@ -37,7 +37,35 @@
   <section id="t-music">
     <div id="mu"></div>
   </section>
+
+  <section id="t-comic">
+    <div class="cmwrap">
+      <p class="cmnote" id="cmNote"></p>
+      <div class="cmsecs" id="cmSecs"></div>
+      <div class="cmshelf" id="cmShelf"></div>
+    </div>
+  </section>
 </main>
+<div id="cmReader" class="cmreader hidden" role="dialog" aria-modal="true">
+  <div class="rh">
+    <button id="cmClose" title="إغلاق">✕</button>
+    <div class="tt" id="cmTitle"></div>
+    <div class="ct" id="cmCount"></div>
+  </div>
+  <div class="cmbar2"><i id="cmProg"></i></div>
+  <div class="cmstage" id="cmStage">
+    <img id="cmPage" alt="">
+    <div class="load" id="cmLoad">بيحمّل الصفحة...</div>
+  </div>
+  <div class="rf">
+    <button id="cmPrev">السابق</button>
+    <button id="cmZoomOut">−</button>
+    <button id="cmZoomFit">ملاءمة</button>
+    <button id="cmZoomIn">+</button>
+    <button id="cmNext">التالي</button>
+  </div>
+</div>
+
 <footer>العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
 <script src="events.js?v=__BUILD__"></script>

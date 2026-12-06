@@ -444,6 +444,42 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
 .iarelh{font:600 12px/1.4 inherit;color:var(--tx);margin-bottom:8px}
 .iarelh span{color:var(--dim2);font-weight:400;font-size:10px;margin-inline-start:6px}
 .iarelg .iagrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+
+/* ---------- comics tab ---------- */
+.cmwrap{padding:4px 2px 30px}
+.cmsecs{display:flex; gap:8px; overflow-x:auto; padding:6px 0 12px; scrollbar-width:none}
+.cmsecs::-webkit-scrollbar{display:none}
+.cmsecs button{flex:0 0 auto; padding:8px 14px; border-radius:999px; border:1px solid #2a2d52; background:#14162c; color:#cfd3ea; font-size:14px; font-weight:600; cursor:pointer}
+.cmsecs button.on{background:linear-gradient(140deg,#7c5cff,#ff7a45); color:#fff; border-color:transparent}
+.cmsecs button b{font-weight:700; opacity:.75; margin-inline-start:6px; font-size:12px}
+.cmshelf{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px}
+.cmcard{background:#12142a; border:1px solid #23264a; border-radius:16px; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; text-align:start; padding:0; color:inherit}
+.cmcard:hover{border-color:#4a4f8a}
+.cmcard .cv{position:relative; aspect-ratio:3/4; background:#0c0d1c; overflow:hidden}
+.cmcard .cv img{width:100%; height:100%; object-fit:cover; display:block}
+.cmcard .pg{position:absolute; inset-inline-end:8px; bottom:8px; background:#050618cc; color:#fff; font-size:11px; padding:3px 7px; border-radius:8px}
+.cmcard .tx{padding:9px 10px 11px}
+.cmcard .nm{font-size:14px; font-weight:700; line-height:1.35; color:#eef0ff}
+.cmcard .sb{font-size:11.5px; color:#8f95bb; margin-top:3px; direction:ltr; text-align:start}
+.cmnote{font-size:12.5px; color:#8f95bb; margin:0 0 10px; line-height:1.7}
+.cmreader{position:fixed; inset:0; z-index:200; background:#05060f; display:flex; flex-direction:column}
+.cmreader.hidden{display:none}
+.cmreader .rh{display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid #1c1f3a; background:#0a0b18}
+.cmreader .rh .tt{flex:1; min-width:0; font-size:14.5px; font-weight:700; color:#eef0ff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cmreader .rh .ct{font-size:12.5px; color:#9aa0c6; white-space:nowrap}
+.cmreader .rh button{width:42px; height:42px; border-radius:12px; border:1px solid #262a4d; background:#151731; color:#e7e9ff; font-size:17px; cursor:pointer; display:grid; place-items:center}
+.cmreader .rh button:active{background:#23264a}
+.cmstage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; overflow:auto; padding:8px; position:relative}
+.cmstage img{max-width:100%; max-height:100%; display:block; transform-origin:top center; transition:transform .12s}
+.cmstage .load{position:absolute; inset:0; display:grid; place-items:center; color:#9aa0c6; font-size:14px; pointer-events:none}
+.cmstage .load.hidden{display:none}
+.cmreader .rf{display:flex; align-items:center; justify-content:center; gap:10px; padding:10px; border-top:1px solid #1c1f3a; background:#0a0b18}
+.cmreader .rf button{height:46px; min-width:52px; padding:0 16px; border-radius:14px; border:1px solid #262a4d; background:#151731; color:#e7e9ff; font-size:15px; font-weight:700; cursor:pointer}
+.cmreader .rf button:disabled{opacity:.35}
+.cmreader .rf .zgap{flex:1}
+.cmbar2{height:3px; background:#1a1d36}
+.cmbar2 i{display:block; height:100%; width:0; background:linear-gradient(90deg,#7c5cff,#ff7a45)}
+@media (max-width:520px){ .cmshelf{grid-template-columns:repeat(auto-fill,minmax(124px,1fr)); gap:10px} .cmcard .nm{font-size:13px} }
 </style>
 </head>
 <body>
@@ -558,16 +594,44 @@ footer{border-top:1px solid var(--line);padding:8px 10px 14px;font-size:9px;line
   <section id="t-music">
     <div id="mu"></div>
   </section>
+
+  <section id="t-comic">
+    <div class="cmwrap">
+      <p class="cmnote" id="cmNote"></p>
+      <div class="cmsecs" id="cmSecs"></div>
+      <div class="cmshelf" id="cmShelf"></div>
+    </div>
+  </section>
 </main>
+<div id="cmReader" class="cmreader hidden" role="dialog" aria-modal="true">
+  <div class="rh">
+    <button id="cmClose" title="إغلاق">✕</button>
+    <div class="tt" id="cmTitle"></div>
+    <div class="ct" id="cmCount"></div>
+  </div>
+  <div class="cmbar2"><i id="cmProg"></i></div>
+  <div class="cmstage" id="cmStage">
+    <img id="cmPage" alt="">
+    <div class="load" id="cmLoad">بيحمّل الصفحة...</div>
+  </div>
+  <div class="rf">
+    <button id="cmPrev">السابق</button>
+    <button id="cmZoomOut">−</button>
+    <button id="cmZoomFit">ملاءمة</button>
+    <button id="cmZoomIn">+</button>
+    <button id="cmNext">التالي</button>
+  </div>
+</div>
+
 <footer>العناوين بتيجي من فيد كل مصدر بنفسه وبتتجدد كل دقيقة؛ المصادر بتنشر كل كام دقيقة، فالموقع قريب من اللحظة مش لحظي. الزلازل من USGS بقوة 2.5 وأكبر، ومفلترة حسب المدى المختار. الطقس من Open-Meteo. الأسواق للعملات الرقمية والمعادن والعملات؛ مؤشرات البورصة وأسعار البترول مش معروضة. تقييم البلد حسابنا إحنا، مش مؤشر World Monitor. مفيش حاجة هنا منقولة من PDF صحيفة ولا معاد نشرها من نسخة على موقع مشاركة ملفات.</footer>
 <div id="pv" class="pv" role="dialog" aria-modal="false"></div>
-<script src="events.js?v=202612060057"></script>
-<script src="secnews.js?v=202612060057"></script>
-<script src="pagannews.js?v=202612060057"></script>
-<script src="haltaalam.js?v=202612060057"></script>
-<script src="trends.js?v=202612060057"></script>
-<script src="keywords.js?v=202612060057"></script>
-<script src="adab.js?v=202612060057"></script>
+<script src="events.js?v=202612060257"></script>
+<script src="secnews.js?v=202612060257"></script>
+<script src="pagannews.js?v=202612060257"></script>
+<script src="haltaalam.js?v=202612060257"></script>
+<script src="trends.js?v=202612060257"></script>
+<script src="keywords.js?v=202612060257"></script>
+<script src="adab.js?v=202612060257"></script>
 <script src="hls.min.js"></script>
 <script>
 (function(){
@@ -2985,7 +3049,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
     { k: "world", ar: "العالم", en: "World", tabs: [
       ["sit", "الوضع العالمي", "Global situation"], ["sec", "أمن سيبراني", "Cyber security"], ["ev", "فعاليات", "Events"]] },
     { k: "lib", ar: "مكتبة", en: "Library", tabs: [
-      ["ia", "أرشيف", "Archive"], ["dl", "تحميل", "Downloader"]] },
+      ["ia", "أرشيف", "Archive"], ["comic", "كوميكس", "Comics"], ["dl", "تحميل", "Downloader"]] },
     { k: "fun", ar: "ترفيه", en: "Fun", tabs: [
       ["music", "موسيقى", "Music"], ["halt", "هل تعلم", "Did you know"]] }
   ];
@@ -3056,6 +3120,173 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
   if (window.matchMedia && window.matchMedia("(max-width:999px)").matches) initial = "feed";
   curTab = initial; curSec = secOf(initial); lastIn[curSec] = initial;
   showTab(initial); paint();
+})();
+
+/* ---------- comics shelf + in-page reader ---------- */
+(function () {
+  var CDN = "https://archive.org/download/";
+  var SECTIONS = [
+    { k: "horror", ar: "رعب وخيال", en: "Horror & sci-fi", items: [
+      { id: "tales-from-the-crypt-17", ar: "حكايات من القبو #١٧", en: "Tales from the Crypt #17", y: 1950 },
+      { id: "AtomicWar002195212", ar: "الحرب الذرية #٢", en: "Atomic War! #2", y: 1952 },
+      { id: "CreaturesOfTheAbyss", ar: "مخلوقات الهاوية", en: "Creatures of the Abyss", y: 1961 },
+      { id: "woman-from-another-planet-frank-belknap-long", ar: "امرأة من كوكب آخر", en: "Woman From Another Planet", y: 1960 },
+      { id: "high-heels-in-the-heavens", ar: "كعب عالٍ في السما", en: "High Heels in the Heavens", y: 1955 }
+    ] },
+    { k: "heroes", ar: "أبطال ومغامرات", en: "Heroes & adventure", items: [
+      { id: "ShadowComicsV102", ar: "كوميكس الظل", en: "Shadow Comics", y: 1940 },
+      { id: "DickWingateoftheUnitedStatesNavy", ar: "ديك وينجيت #١", en: "Dick Wingate #1", y: 1951 },
+      { id: "JudyJoinsTheWAVES", ar: "جودي تنضم للبحرية", en: "Judy Joins the WAVES", y: 1951 },
+      { id: "AbbottAndCostelloN21948", ar: "أبوت وكوستيلو #٢", en: "Abbott and Costello #2", y: 1948 },
+      { id: "ComicsNovel01AnarchoDictatorOfDeath1947", ar: "أناركو: ديكتاتور الموت", en: "Anarcho, Dictator of Death", y: 1947 },
+      { id: "AtomicSpyCases01", ar: "قضايا الجواسيس الذرية #١", en: "Atomic Spy Cases #1", y: 1950 }
+    ] },
+    { k: "world", ar: "كوميكس عالمية", en: "Comics from the world", items: [
+      { id: "TITANESPLANETARIOSN94Agosto1961", ar: "عمالقة الكواكب #٩٤", en: "Titanes Planetarios #94 (Spain)", y: 1961 },
+      { id: "LorenzoYPepitaN851957", ar: "لورينزو وبيبِتا #٨٥", en: "Lorenzo y Pepita #85 (Spain)", y: 1957 },
+      { id: "LUISCICLONN128Setiembre1956", ar: "لويس سيكلون #١٢٨", en: "Luis Ciclón #128 (Spain)", y: 1956 },
+      { id: "rocket-to-the-moon-nn-avon-1951", ar: "صاروخ للقمر", en: "Rocket to the Moon (Avon)", y: 1951 }
+    ] },
+    { k: "edu", ar: "كتب مصورة", en: "Illustrated books", items: [
+      { id: "GeneralElectricCompanyAdventuresInsideTheAtom1948", ar: "مغامرات جوّه الذرة", en: "Adventures Inside the Atom", y: 1948 }
+    ] }
+  ];
+  var cur = SECTIONS[0].k;
+  var R = { item: null, page: 0, zoom: 1, done: false };
+
+  function L(ar, en) { return (typeof nwIsEn === "function" && nwIsEn()) ? en : ar; }
+  function num(n) { return (typeof nwNum === "function") ? nwNum(n) : String(n); }
+  function key(id) { return "nwc.cm." + id; }
+  function savedPage(id) { try { var v = parseInt(localStorage.getItem(key(id)) || "0", 10); return isNaN(v) || v < 0 ? 0 : v; } catch (e) { return 0; } }
+  function savePage(id, p) { try { localStorage.setItem(key(id), String(p)); } catch (e) {} }
+  function cover(it, w) { return CDN + it.id + "/page/n0_w" + (w || 400) + ".jpg"; }
+  function pageURL(it, p, w) { return CDN + it.id + "/page/n" + p + "_w" + (w || 800) + ".jpg"; }
+
+  function paintSecs() {
+    var box = document.getElementById("cmSecs"); if (!box) return;
+    box.innerHTML = SECTIONS.map(function (s) {
+      return '<button data-k="' + s.k + '" class="' + (s.k === cur ? "on" : "") + '">' + s.ar ? '' : '';
+    }).join("");
+    box.innerHTML = SECTIONS.map(function (s) {
+      var lbl = (typeof nwIsEn === "function" && nwIsEn()) ? s.en : s.ar;
+      return '<button data-k="' + s.k + '" class="' + (s.k === cur ? "on" : "") + '">' + lbl + '<b>' + num(s.items.length) + '</b></button>';
+    }).join("");
+    box.querySelectorAll("button").forEach(function (b) {
+      b.onclick = function () { cur = b.getAttribute("data-k"); paintSecs(); paintShelf(); };
+    });
+  }
+
+  function paintShelf() {
+    var box = document.getElementById("cmShelf"); if (!box) return;
+    var sec = null;
+    for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].k === cur) sec = SECTIONS[i];
+    if (!sec) return;
+    box.innerHTML = sec.items.map(function (it) {
+      var t = (typeof nwIsEn === "function" && nwIsEn()) ? it.en : it.ar;
+      var sp = savedPage(it.id);
+      var badge = sp > 0 ? '<span class="pg">' + L("كمّلت " + num(sp + 1) + " صفحة", "page " + (sp + 1)) + '</span>' : '';
+      return '<button class="cmcard" data-id="' + it.id + '">' +
+        '<span class="cv"><img loading="lazy" src="' + cover(it) + '" alt=""><span class="pg">' + num(it.y) + '</span>' + badge + '</span>' +
+        '<span class="tx"><span class="nm">' + t + '</span><span class="sb">' + it.en + '</span></span></button>';
+    }).join("");
+    box.querySelectorAll(".cmcard").forEach(function (b) {
+      b.onclick = function () { open(find(b.getAttribute("data-id"))); };
+    });
+  }
+
+  function find(id) {
+    for (var i = 0; i < SECTIONS.length; i++)
+      for (var j = 0; j < SECTIONS[i].items.length; j++)
+        if (SECTIONS[i].items[j].id === id) return SECTIONS[i].items[j];
+    return null;
+  }
+
+  function open(it) {
+    if (!it) return;
+    R.item = it; R.page = savedPage(it.id); R.zoom = 1; R.done = false;
+    var rd = document.getElementById("cmReader");
+    rd.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    document.getElementById("cmTitle").textContent = (typeof nwIsEn === "function" && nwIsEn()) ? it.en : it.ar;
+    show();
+  }
+
+  function close() {
+    document.getElementById("cmReader").classList.add("hidden");
+    document.body.style.overflow = "";
+    if (R.item) savePage(R.item.id, R.page);
+    R.item = null;
+  }
+
+  function show() {
+    if (!R.item) return;
+    var img = document.getElementById("cmPage");
+    var load = document.getElementById("cmLoad");
+    load.classList.remove("hidden");
+    img.style.transform = "scale(" + R.zoom + ")";
+    img.onload = function () { load.classList.add("hidden"); };
+    img.onerror = function () {
+      if (img.getAttribute("data-fb") !== "1" && /_w1200/.test(img.src)) { img.setAttribute("data-fb", "1"); img.src = pageURL(R.item, R.page, 800); return; }
+      load.classList.add("hidden");
+      R.done = true;
+      document.getElementById("cmNext").disabled = true;
+      document.getElementById("cmCount").textContent = L("آخر صفحة", "last page");
+    };
+    img.removeAttribute("data-fb");
+    img.src = pageURL(R.item, R.page, 1200);
+    document.getElementById("cmCount").textContent = L("صفحة " + num(R.page + 1), "page " + (R.page + 1));
+    document.getElementById("cmPrev").disabled = R.page === 0;
+    document.getElementById("cmNext").disabled = false;
+    var prog = document.getElementById("cmProg");
+    if (prog) prog.style.width = Math.min(100, ((R.page + 1) / 20) * 100) + "%";
+    savePage(R.item.id, R.page);
+    var stage = document.getElementById("cmStage");
+    if (stage) stage.scrollTop = 0;
+  }
+
+  function go(d) {
+    if (!R.item) return;
+    if (d > 0 && R.done) return;
+    var p = R.page + d;
+    if (p < 0) return;
+    R.page = p; R.done = false;
+    show();
+  }
+
+  function zoom(d) {
+    R.zoom = Math.max(1, Math.min(3, Math.round((R.zoom + d) * 10) / 10));
+    document.getElementById("cmPage").style.transform = "scale(" + R.zoom + ")";
+  }
+
+  function wire() {
+    var q = function (id) { return document.getElementById(id); };
+    if (!q("cmReader")) return;
+    q("cmClose").onclick = close;
+    q("cmNext").onclick = function () { go(1); };
+    q("cmPrev").onclick = function () { go(-1); };
+    q("cmZoomIn").onclick = function () { zoom(0.3); };
+    q("cmZoomOut").onclick = function () { zoom(-0.3); };
+    q("cmZoomFit").onclick = function () { R.zoom = 1; q("cmPage").style.transform = "scale(1)"; };
+    document.addEventListener("keydown", function (e) {
+      if (!R.item) return;
+      var rtl = document.documentElement.dir === "rtl" || document.documentElement.lang === "ar";
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowRight") go(rtl ? -1 : 1);
+      if (e.key === "ArrowLeft") go(rtl ? 1 : -1);
+      if (e.key === "+") zoom(0.3);
+      if (e.key === "-") zoom(-0.3);
+    });
+    var note = q("cmNote");
+    if (note) note.textContent = "كوميكس قديمة حقوقها انتهت، مفتوحة من أرشيف الإنترنت. بتفتح هنا في نفس الصفحة وبتفتكر آخر صفحة وصلت لها.";
+    if (typeof window.nwSetLang === "function") {
+      var old = window.nwSetLang;
+      window.nwSetLang = function (l) { old(l); try { paintSecs(); paintShelf(); } catch (e) {} };
+    }
+  }
+
+  window.nwComicsPaint = function () { try { paintSecs(); paintShelf(); } catch (e) {} };
+  wire();
+  paintSecs(); paintShelf();
 })();
 
 /* ---------- one refresh button, every data tab ---------- */
