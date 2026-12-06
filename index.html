@@ -59,6 +59,11 @@ section.on{display:block}
  body{padding-bottom:58px}
  #tabs{position:sticky;top:38px;z-index:28}
 }
+/* phones: wrap the tab row so no tab is off-screen */
+@media(max-width:430px){
+ #tabs{flex-wrap:wrap;overflow:visible}
+ #tabs button{flex:1 0 auto;padding:9px 9px;font-size:9.5px}
+}
 #subnav{display:flex;background:#0a0f1a;border-bottom:1px solid var(--line);position:sticky;top:73px;z-index:28}
 #subnav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim2);font:600 10px/1 inherit;letter-spacing:.14em;padding:8px 4px;cursor:pointer}
 #subnav button.on{color:var(--cy);border-bottom-color:var(--cy)}
@@ -3274,9 +3279,11 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       ["cal", "التقويم الفرعوني", "Egyptian calendar"],
       ["tarot", "التاروت الفرعوني", "Egyptian tarot"],
       ["daily", "قراءة اليوم", "Daily reading"],
-      ["prv", "آية الكتاب", "Bible verse"]] }
+      ["prv", "آية الكتاب", "Bible verse"],
+      ["bib", "بايبيل", "Bible"]] }
   ];
   var DL_URL = "/nightwave-dl/";
+  var BIBLE_URL = "https://nightwave-chat.github.io/bible/";
   var curTab = "mon", curSec = "news";
   var lastIn = {};
 
@@ -3319,6 +3326,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       var s = byKey(curSec);
       box.innerHTML = s.tabs.map(function (t) {
         if (t[0] === "dl") return '<button data-dl="1">' + esc(nwIsEn() ? t[2] : t[1]) + '</button>';
+        if (t[0] === "bib") return '<button data-bib="1">' + esc(nwIsEn() ? t[2] : t[1]) + '</button>';
         return '<button data-t="' + t[0] + '" class="' + (t[0] === curTab ? "on" : "") + '">' + esc(nwIsEn() ? t[2] : t[1]) + '</button>';
       }).join("");
       box.querySelectorAll("button[data-t]").forEach(function (b) {
@@ -3326,6 +3334,8 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       });
       var d = box.querySelector("button[data-dl]");
       if (d) d.onclick = function () { window.location.href = DL_URL; };
+      var bb = box.querySelector("button[data-bib]");
+      if (bb) bb.onclick = function () { window.location.href = BIBLE_URL; };
     }
   }
   function openTab(t) {
