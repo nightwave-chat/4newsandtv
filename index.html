@@ -1769,6 +1769,19 @@ function renderEvents(){
 }
 
 /* force a fresh copy of events.js, bypassing any cached copy */
+function nwChip(sel){
+  var b=document.querySelector(sel); return b||null;
+}
+function chipDone(sel){
+  var b=nwChip(sel); if(!b) return;
+  b.textContent=T("ui.refreshdone");
+  setTimeout(function(){ var c=nwChip(sel); if(c) c.textContent=T("ui.refresh")+" ↻"; },2200);
+}
+function chipFail(sel){
+  var b=nwChip(sel); if(!b) return;
+  b.textContent=T("ui.refreshfail");
+  setTimeout(function(){ var c=nwChip(sel); if(c) c.textContent=T("ui.refresh")+" ↻"; },3500);
+}
 function refreshEvents(){
   var box=$("#events");
   var btn=box?box.querySelector(".evchip:last-child"):null;
@@ -1779,11 +1792,9 @@ function refreshEvents(){
   }).then(function(txt){
     (0,eval)(txt);
     renderEvents();
-    if(btn&&btn.isConnected){ btn.textContent=T("ui.refreshdone");
-      setTimeout(function(){ if(btn&&btn.isConnected) btn.textContent=T("ui.refresh")+" ↻"; },2200); }
+    chipDone('[onclick*="refreshEvents"]');
   }).catch(function(e){
-    if(btn)btn.textContent="التحديث فشل ↻";
-    setTimeout(function(){if(btn)btn.textContent="تحديث ↻"},2500);
+    chipFail('[onclick*="refreshEvents"]');
   });
 }
 /* ---------- أمن سيبراني : The Hacker News ---------- */
@@ -2357,11 +2368,8 @@ function refreshTrends() {
   var btn = document.querySelector("#trends .evchip");
   if (btn) btn.textContent = T("ui.refreshing");
   fetch("trends.js?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); })
-    .then(function (t) { (0, eval)(t); renderTrends();
-      if (btn && btn.isConnected) { btn.textContent = T("ui.refreshdone");
-        setTimeout(function () { if (btn && btn.isConnected) btn.textContent = T("ui.refresh") + " ↻"; }, 2200); } })
-    .catch(function () { if (btn) btn.textContent = T("ui.refreshfail");
-      setTimeout(function () { if (btn && btn.isConnected) btn.textContent = T("ui.refresh") + " ↻"; }, 3500); });
+    .then(function (t) { (0, eval)(t); renderTrends(); chipDone('[onclick*="refreshTrends"]'); })
+    .catch(function () { chipFail('[onclick*="refreshTrends"]'); });
 }
 /* ---------- أخبار الأدب : akhbarelyom.com/adab ---------- */
 function adabDate(i) {
@@ -2405,11 +2413,8 @@ function refreshAdab() {
   var btn = document.querySelector("#adab .evchip");
   if (btn) btn.textContent = T("ui.refreshing");
   fetch("adab.js?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); })
-    .then(function (t) { (0, eval)(t); renderAdab();
-      if (btn && btn.isConnected) { btn.textContent = T("ui.refreshdone");
-        setTimeout(function () { if (btn && btn.isConnected) btn.textContent = T("ui.refresh") + " ↻"; }, 2200); } })
-    .catch(function () { if (btn) btn.textContent = T("ui.refreshfail");
-      setTimeout(function () { if (btn && btn.isConnected) btn.textContent = T("ui.refresh") + " ↻"; }, 3500); });
+    .then(function (t) { (0, eval)(t); renderAdab(); chipDone('[onclick*="refreshAdab"]'); })
+    .catch(function () { chipFail('[onclick*="refreshAdab"]'); });
 }
 
 /* ---------- manual refresh: same loaders the automatic cycle uses, with a per-source report ---------- */
