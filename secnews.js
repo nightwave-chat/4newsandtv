@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-07 13:53 UTC";
+var SECSTAMP="2026-12-07 14:57 UTC";
 var SECNEWS=[
 {"t": "Poland’s PM Says NSO Group Had Full Access to Data Gathered Through Pegasus Spyware", "d": "Polish Prime Minister Donald Tusk last week disclosed that NSO Group, the Israeli company behind the Pegasus spyware, had complete access to private data the former governing party of the country gathered from spying on political opponents, including himself and his family. \"Poland was ruled for years by an…", "u": "https://thehackernews.com/2026/12/polands-pm-says-nso-group-had-full.html", "ts": "2026-12-07T11:39:40Z", "c": ""},
 {"t": "Patchwork Hackers Target 123 Organizations in Espionage Campaigns Using BADNEWS Backdoor", "d": "Cybersecurity researchers have disclosed multiple cyber espionage campaigns orchestrated by an India-nexus threat actor dubbed Patchwork (aka Chinastrats, Dropping Elephant, Louse, Operation Hangover, Quilted Tiger, and Zinc Emerson) targeting various organizations in Pakistan, China, and Sri Lanka. Targets of the…", "u": "https://thehackernews.com/2026/12/patchwork-hackers-target-123.html", "ts": "2026-12-07T08:28:10Z", "c": ""},
