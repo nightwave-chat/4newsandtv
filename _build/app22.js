@@ -1,6 +1,6 @@
 /* ---------- MUSIC NEWS tab: music outlets' own feeds, proxied by the Worker ---------- */
 var MU_FEEDS = [["pitchfork", "Pitchfork"], ["consequence", "Consequence"], ["nme", "NME"], ["billboard", "Billboard"], ["rollingstone", "Rolling Stone"], ["djmag", "DJ Mag"]];
-var MU_BASE = "https://nightwave-live.emanoera2-3b7.workers.dev/feed?f=";
+var MU_BASE = "https://nightwave-live.ayman-edu-club.workers.dev/feed?f=";
 var muState = { items: [], err: "", at: "", src: "all", busy: false, loaded: false, fails: 0 };
 
 function muEsc(s) { return esc(String(s == null ? "" : s)); }

@@ -84,7 +84,7 @@ function stampHtml(s, maxH){
 }
 
 /* ---------- live data: newest snapshot from the data branch, baked files stay as the fallback ---------- */
-var LIVE_WORKER = "https://nightwave-live.emanoera2-3b7.workers.dev/live.json";
+var LIVE_WORKER = "https://nightwave-live.ayman-edu-club.workers.dev/live.json";
 var LIVE_API = "https://api.github.com/repos/nightwave-chat/nightwave-live/contents/live.json?ref=data";
 var LIVE_RAW = "https://raw.githubusercontent.com/nightwave-chat/nightwave-live/data/live.json";
 var liveInfo = { src: "baked", gen: "", err: "" };

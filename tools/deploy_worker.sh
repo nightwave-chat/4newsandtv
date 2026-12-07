@@ -44,6 +44,6 @@ curl -s -X PUT "${hdr[@]}" -H 'Content-Type: application/json' \
   | python3 -c "import sys,json;d=json.load(sys.stdin);print('cron set' if d.get('success') else d)"
 
 echo "== kick one run and read the state"
-curl -s "https://$SCRIPT.emanoera2-3b7.workers.dev/refresh" | head -c 300; echo
+curl -s "https://$SCRIPT.ayman-edu-club.workers.dev/refresh" | head -c 300; echo
 sleep 5
-curl -s "https://$SCRIPT.emanoera2-3b7.workers.dev/health" | head -c 600; echo
+curl -s "https://$SCRIPT.ayman-edu-club.workers.dev/health" | head -c 600; echo

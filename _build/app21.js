@@ -3,8 +3,8 @@ var iaQ = "", iaSort = "relevance", iaPage = 1, iaRows = 50, iaBusy = false;
 var iaState = { q: "", docs: [], found: 0, err: "", at: "", page: 1 };
 var iaCache = {};
 var IA_MAX = 10000;
-var IA_DL = "https://nightwave-live.emanoera2-3b7.workers.dev/dl?u=";
-var IA_MV = "https://nightwave-live.emanoera2-3b7.workers.dev/media?u=";
+var IA_DL = "https://nightwave-live.ayman-edu-club.workers.dev/dl?u=";
+var IA_MV = "https://nightwave-live.ayman-edu-club.workers.dev/media?u=";
 
 function iaEsc(s) { return esc(String(s == null ? "" : s)); }
 function iaSize(n) {
