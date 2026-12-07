@@ -1,16 +1,17 @@
 /* فعاليات إسكندرية — data file. A daily job can rewrite this file alone. */
 var EVENTS=[
-  {"t": "المؤتمر الدولي الأول لصناعة الزراعة ICAI-2026", "venue": "حي الجامعات ومراكز البحوث - مدينة برج العرب الجديدة, Alexandria, Alexandria Governorate, Egypt", "date": "2026-12-06", "time": "09:00", "link": "https://allevents.in/alexandria/المؤتمر-الدولي-الأول-لصناعة-الزراعة-icai-2026/200029996593147", "src": "allevents"},
   {"t": "معرض فود افريقيا 2026", "venue": "‏الإسكندرية‏، ‏محافظة الإسكندرية‏، ‏مصر‏", "date": "2026-12-07", "time": "10:00", "link": "https://allevents.in/alexandria/معرض-فود-افريقيا-2026/200031105879508", "src": "allevents"},
+  {"t": "Jesuit Cinema Club : Gabin - بانوراما الفيلم الأوروبي", "venue": "298 Port Said Street, Cleopatra, Alexandria, Egypt, 33612", "date": "2026-12-07", "time": "18:00", "link": "https://allevents.in/alexandria/jesuit-cinema-club-gabin-بانوراما-الفيلم-الأوروبي/200031191473727", "src": "allevents"},
   {"t": "Spanish night -Violin and piano recital (Yasser El serafy and Amir Awad) Alexandria", "ar": "ريسيتال فيولينه وبيانو - ياسر الصرفى و أمير عوض", "venue": "Alexandria Opera House", "date": "2026-12-07", "time": "20:00", "link": "https://allevents.in/alexandria/spanish-night-violin-and-piano-recital-yasser-el-serafy-and-amir-awad-alexandria/200031056823337", "src": "allevents"},
   {"t": "Ballet Concert 2026", "venue": "Bibliotheca Alexandrina - مكتبة الاسكندرية", "date": "2026-12-08", "time": "07:00", "link": "https://allevents.in/alexandria/ballet-concert-2026/200031167071326", "src": "allevents"},
-  {"t": "Jesuit Cinema Club : Los Golfos - بانوراما الفيلم الأوروبي", "venue": "298 Port Said Street, Cleopatra, Alexandria, Egypt, 33612", "date": "2026-12-08", "time": "18:00", "link": "https://allevents.in/alexandria/jesuit-cinema-club-los-golfos-بانوراما-الفيلم-الأوروبي/200031179040135", "src": "allevents"},
-  {"t": "9th KUC Conference on Women’s Health in Nephrology", "venue": "The Grand Plaza Hotel Smouha - Alexandria", "date": "2026-12-10", "time": "09:00", "link": "https://allevents.in/alexandria/9th-kuc-conference-on-womens-health-in-nephrology/200031000140224", "src": "allevents"},
-  {"t": "برنامج : \"خطوة أبطأ\" ورشة تدريبية", "venue": "298 Port Said Street, Cleopatra, Alexandria, Egypt, 33612", "date": "2026-12-10", "time": "17:30", "link": "https://allevents.in/alexandria/برنامج-خطوة-أبطأ-ورشة-تدريبية/200031167623734", "src": "allevents"},
+  {"t": "نادي الاتحاد السكندري × الشرقية انبى", "venue": "استاد الأسكندرية — الاسكندرية", "date": "2026-12-08", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
+  {"t": "سيراميكا كليوباترا × نادى المقاولون العرب الرياضى", "venue": "استاد برج العرب — الاسكندرية", "date": "2026-12-08", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
+  {"t": "نادى الزمالك × النادي المصري للألعاب الرياضية", "venue": "استاد برج العرب — الاسكندرية", "date": "2026-12-09", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
   {"t": "افتتاح معرض إسكندرونا 2026 | النسخة التاسعة كوم الدكة: شبكة من التراث الحي", "venue": "Anna Lindh Foundation", "date": "2026-12-10", "time": "18:00", "link": "https://allevents.in/alexandria/افتتاح-معرض-إسكندرونا-2026-النسخة-التاسعة-كوم-الدكة-شبكة-من-التراث-الحي/200031194528831", "src": "allevents"},
   {"t": "الوحدة ١٨٥ - عرض مسرحي", "venue": "298 Port Said Street, Cleopatra, Alexandria, Egypt, 33612", "date": "2026-12-10", "time": "19:00", "link": "https://allevents.in/alexandria/الوحدة-١٨٥-عرض-مسرحي/200031170694310", "src": "allevents"},
   {"t": "العرض المسرحي: الثلاث لحظات الأخيرة في حياة السيد ماركوس", "venue": "El-Shatby, Alexandria, Egypt, 21526", "date": "2026-12-10", "time": "19:00", "link": "https://allevents.in/alexandria/العرض-المسرحي-الثلاث-لحظات-الأخيرة-في-حياة-السيد-ماركوس/200031205940134", "src": "allevents"},
   {"t": "فرقة أوبرا الإسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-10", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/الإسكندرية10-12/", "src": "opera"},
+  {"t": "ابو قير للاسمدة × نادي سموحة الرياضي الاجتماعي", "venue": "استاد الأسكندرية — الاسكندرية", "date": "2026-12-10", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
   {"t": "Mandela Bazaar« Season9»", "venue": "نادي شركة مصانع النحاس المصرية", "date": "2026-12-10", "link": "https://allevents.in/alexandria/mandela-bazaar«-season9»/200031132619029", "src": "allevents"},
   {"t": "Stand-up Comedy: Alaa El Sheikh", "ar": "ستاند أب كوميدي: بلاي كراود – علاء الشيخ", "venue": "El-Shatby, Alexandria, Egypt, 21526", "date": "2026-12-11", "time": "19:00", "link": "https://allevents.in/alexandria/ستاند-أب-كوميدي-بلاي-كراود-علاء-الشيخ/200031205940234", "src": "bibalex"},
   {"t": "أوركسترا وتريات أوبرا الإسكندرية", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-11", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/وتريات11-12/", "src": "opera"},
@@ -67,7 +68,7 @@ var EVENT_SOURCES=[
  {id:"allevents", n:"allevents.in (مجمّع)", url:"https://allevents.in/alexandria-eg", state:"ok"},
  {id:"opera", n:"دار الأوبرا — مسرح سيد درويش", url:"https://www.cairoopera.org/الحفلات/", state:"ok"},
  {id:"bibalex", n:"مكتبة الإسكندرية", url:"https://www.bibalex.org/en/Events/ShowEvents.aspx", state:"ok"},
- {id:"tazkarti", n:"تذكرتي", url:"https://tazkarti.com/", state:"empty"},
+ {id:"tazkarti", n:"تذكرتي", url:"https://tazkarti.com/", state:"ok"},
  {id:"jesuit", n:"المركز الثقافي اليسوعي", url:"https://jesuitalex.org/ar/events-alex/", state:"empty"},
  {id:"cdf", n:"قصور الثقافة — إسكندرية", url:"https://www.cdf.gov.eg/", state:"unread"}
 ];
