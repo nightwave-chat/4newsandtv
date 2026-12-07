@@ -948,6 +948,7 @@ var NW_T = {
   "ev.pagan":   { ar: "بيجن وويتش كرافت", en: "Pagan & witchcraft" },
   "ui.refreshing": { ar: "بيتم التحديث…", en: "refreshing…" },
   "ui.refreshfail":{ ar: "التحديث فشل ↻", en: "refresh failed ↻" },
+  "ui.refreshdone":{ ar: "اتحدّث ✓", en: "updated ✓" },
   "tr.x":       { ar: "الأكثر تداولًا على X في مصر", en: "Trending on X in Egypt" },
   "tr.g":       { ar: "الأكثر بحثًا في مصر على جوجل", en: "Most searched in Egypt on Google" },
   "tv.live":    { ar: "قنوات مباشرة", en: "Live channels" },
@@ -1778,6 +1779,8 @@ function refreshEvents(){
   }).then(function(txt){
     (0,eval)(txt);
     renderEvents();
+    if(btn&&btn.isConnected){ btn.textContent=T("ui.refreshdone");
+      setTimeout(function(){ if(btn&&btn.isConnected) btn.textContent=T("ui.refresh")+" ↻"; },2200); }
   }).catch(function(e){
     if(btn)btn.textContent="التحديث فشل ↻";
     setTimeout(function(){if(btn)btn.textContent="تحديث ↻"},2500);
@@ -2354,8 +2357,11 @@ function refreshTrends() {
   var btn = document.querySelector("#trends .evchip");
   if (btn) btn.textContent = T("ui.refreshing");
   fetch("trends.js?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); })
-    .then(function (t) { (0, eval)(t); renderTrends(); })
-    .catch(function () { if (btn) btn.textContent = T("ui.refreshfail"); });
+    .then(function (t) { (0, eval)(t); renderTrends();
+      if (btn && btn.isConnected) { btn.textContent = T("ui.refreshdone");
+        setTimeout(function () { if (btn && btn.isConnected) btn.textContent = T("ui.refresh") + " ↻"; }, 2200); } })
+    .catch(function () { if (btn) btn.textContent = T("ui.refreshfail");
+      setTimeout(function () { if (btn && btn.isConnected) btn.textContent = T("ui.refresh") + " ↻"; }, 3500); });
 }
 /* ---------- أخبار الأدب : akhbarelyom.com/adab ---------- */
 function adabDate(i) {
@@ -2399,8 +2405,11 @@ function refreshAdab() {
   var btn = document.querySelector("#adab .evchip");
   if (btn) btn.textContent = T("ui.refreshing");
   fetch("adab.js?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); })
-    .then(function (t) { (0, eval)(t); renderAdab(); })
-    .catch(function () { if (btn) btn.textContent = T("ui.refreshfail"); });
+    .then(function (t) { (0, eval)(t); renderAdab();
+      if (btn && btn.isConnected) { btn.textContent = T("ui.refreshdone");
+        setTimeout(function () { if (btn && btn.isConnected) btn.textContent = T("ui.refresh") + " ↻"; }, 2200); } })
+    .catch(function () { if (btn) btn.textContent = T("ui.refreshfail");
+      setTimeout(function () { if (btn && btn.isConnected) btn.textContent = T("ui.refresh") + " ↻"; }, 3500); });
 }
 
 /* ---------- manual refresh: same loaders the automatic cycle uses, with a per-source report ---------- */
