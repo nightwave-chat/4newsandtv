@@ -3701,10 +3701,10 @@ window.nwLangHub = function () {
   var box = document.getElementById("langhub");
   if (!box || box.getAttribute("data-ready") === "1") return;
   var sites = [
-    ["إنجليزي", "englizy", "مفردات وقواعد واستماع وبودكاست VOA"],
-    ["إسباني", "spanizy", "مفردات وقواعد واستماع وبودكاست"],
-    ["ألماني", "germanizy", "مفردات وتعبيرات واستماع وبودكاست"],
-    ["فرنساوي", "francizy", "مفردات وتعبيرات واستماع وبودكاست"]
+    ["إنجليزي", "https://ayman-english-club.vercel.app/", "مفردات وقواعد واستماع وبودكاست VOA"],
+    ["إسباني", "https://ayman-spanish-club.vercel.app/", "مفردات وقواعد واستماع وبودكاست"],
+    ["ألماني", "https://ayman-german-club.vercel.app/", "مفردات وتعبيرات واستماع وبودكاست"],
+    ["فرنساوي", "https://ayman-french-club.vercel.app/", "مفردات وتعبيرات واستماع وبودكاست"]
   ];
   var html = '<div class="evh">تعلم لغات<span>' + sites.length + ' مواقع</span></div>' +
     '<div class="evlist">';
@@ -3712,7 +3712,7 @@ window.nwLangHub = function () {
     html += '<div class="ev">' +
       '<div class="evt">' + esc(x[0]) + '</div>' +
       '<div class="evm">' + esc(x[2]) + '</div>' +
-      '<a class="evl" href="https://nightwave-chat.vercel.app/' + x[1] + '/" target="_blank" rel="noopener">افتح الموقع ↗</a>' +
+      '<a class="evl" href="' + x[1] + '" target="_blank" rel="noopener">افتح الموقع ↗</a>' +
       '</div>';
   });
   html += '</div>';
