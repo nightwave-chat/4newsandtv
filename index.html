@@ -635,7 +635,7 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
     <div id="dailyhub"></div>
   </section>
   <section id="t-prv">
-    <a class="pvsite" href="https://nightwave-chat.github.io/bible/" target="_blank" rel="noopener">افتح موقع آية الكتاب المستقل &#8599;<span>عجلة ٤٠ آية كل يوم من ٦٦ سفر · نفس العجلة والسحب</span></a>
+    <a class="pvsite" href="https://nightwave-chat.vercel.app/bible/" target="_blank" rel="noopener">افتح موقع آية الكتاب المستقل &#8599;<span>عجلة ٤٠ آية كل يوم من ٦٦ سفر · نفس العجلة والسحب</span></a>
     <div id="prvhub"></div>
   </section>
   <section id="t-sp">
@@ -3284,7 +3284,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       ["bib", "بايبيل", "Bible"]] }
   ];
   var DL_URL = "/nightwave-dl/";
-  var BIBLE_URL = "https://nightwave-chat.github.io/bible/";
+  var BIBLE_URL = "https://nightwave-chat.vercel.app/bible/";
   var curTab = "mon", curSec = "news";
   var lastIn = {};
 
@@ -3652,7 +3652,7 @@ window.nwPrvHub = function () {
 window.nwCalHub = function () {
   var box = document.getElementById("calhub");
   if (!box || box.getAttribute("data-ready") === "1") return;
-  var url = "https://nightwave-chat.github.io/calendar/";
+  var url = "https://nightwave-chat.vercel.app/calendar/";
   box.innerHTML = '<div class="evh">التقويم الفرعوني<span>موقع مستقل</span></div>' +
     '<div class="evlist">' +
       '<div class="ev">' +
@@ -3668,7 +3668,7 @@ window.nwCalHub = function () {
 window.nwTarotHub = function () {
   var box = document.getElementById("tarothub");
   if (!box || box.getAttribute("data-ready") === "1") return;
-  var url = "https://nightwave-chat.github.io/tarot/";
+  var url = "https://nightwave-chat.vercel.app/tarot/";
   box.innerHTML = '<div class="evh">التاروت الفرعوني<span>موقع مستقل</span></div>' +
     '<div class="evlist">' +
       '<div class="ev">' +
@@ -3684,7 +3684,7 @@ window.nwTarotHub = function () {
 window.nwDailyHub = function () {
   var box = document.getElementById("dailyhub");
   if (!box || box.getAttribute("data-ready") === "1") return;
-  var url = "https://nightwave-chat.github.io/tarot/daily.html";
+  var url = "https://nightwave-chat.vercel.app/tarot/daily.html";
   box.innerHTML = '<div class="evh">قراءة اليوم<span>موقع مستقل</span></div>' +
     '<div class="evlist">' +
       '<div class="ev">' +
@@ -3712,7 +3712,7 @@ window.nwLangHub = function () {
     html += '<div class="ev">' +
       '<div class="evt">' + esc(x[0]) + '</div>' +
       '<div class="evm">' + esc(x[2]) + '</div>' +
-      '<a class="evl" href="https://nightwave-chat.github.io/' + x[1] + '/" target="_blank" rel="noopener">افتح الموقع ↗</a>' +
+      '<a class="evl" href="https://nightwave-chat.vercel.app/' + x[1] + '/" target="_blank" rel="noopener">افتح الموقع ↗</a>' +
       '</div>';
   });
   html += '</div>';
