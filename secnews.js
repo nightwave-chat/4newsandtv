@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-07 17:15 UTC";
+var SECSTAMP="2026-12-07 18:23 UTC";
 var SECNEWS=[
 {"t": "⚡ Recap: Exchange 0-Day, iPhone Exploit Kits, AI-Powered Attacks, Fake MCP Servers and More", "d": "How much can go wrong while you're doing everything you're supposed to? Reading your work email, installing a tool with good reviews, visiting a familiar website, or paying for a newspaper subscription. All fairly boring activities. All feature in this week's security news. What's worth paying attention to is how…", "u": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html", "ts": "2026-12-07T16:12:42Z", "c": ""},
 {"t": "The Detection Gap AI-driven Attackers Are Exploiting—And How to Close It", "d": "Attackers using AI only have to change one thing to beat a single-stage detection. An AI SOC is only as effective as the detections that feed it. When those detections focus on isolated indicators, attackers can change tactics mid-intrusion, move low and slow, or distribute activity across alerts that nobody has…", "u": "https://thehackernews.com/2026/12/the-detection-gap-ai-driven-attackers.html", "ts": "2026-12-07T13:44:30Z", "c": ""},
