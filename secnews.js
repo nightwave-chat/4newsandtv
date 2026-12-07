@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-07 09:52 UTC";
+var SECSTAMP="2026-12-07 11:06 UTC";
 var SECNEWS=[
 {"t": "Patchwork Hackers Target 123 Organizations in Espionage Campaigns Using BADNEWS Backdoor", "d": "Cybersecurity researchers have disclosed multiple cyber espionage campaigns orchestrated by an India-nexus threat actor dubbed Patchwork (aka Chinastrats, Dropping Elephant, Louse, Operation Hangover, Quilted Tiger, and Zinc Emerson) targeting various organizations in Pakistan, China, and Sri Lanka. Targets of the…", "u": "https://thehackernews.com/2026/12/patchwork-hackers-target-123.html", "ts": "2026-12-07T08:28:10Z", "c": ""},
 {"t": "New Microsoft Exchange Zero-Day CVE-2026-145693 Under Active Attack with No Patch Available", "d": "Attackers are exploiting a previously unknown vulnerability in Outlook Web Access, the webmail interface of on-premises Microsoft Exchange Server, Microsoft said on Sunday. A specially crafted email can run malicious JavaScript in the reader's webmail session when it is opened and certain other interaction…", "u": "https://thehackernews.com/2026/12/new-microsoft-exchange-zero-day-cve.html", "ts": "2026-12-07T06:16:21Z", "c": ""},
