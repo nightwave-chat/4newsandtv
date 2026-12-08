@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-08 13:09 UTC";
+var SECSTAMP="2026-12-08 14:29 UTC";
 var SECNEWS=[
 {"t": "5 AI Attacks of 2026: What to Test on Your Website Now", "d": "TL;DR AI agents did real operational work in 2026. They scanned applications, exploited weaknesses, and helped steal data. Human involvement varied across campaigns. Several campaigns repurposed open-source pentesting tools built for defenders and pointed them at real organizations. See what your web app exposes.…", "u": "https://thehackernews.com/2026/12/5-ai-attacks-of-2026-what-to-test-on.html", "ts": "2026-12-08T11:39:46Z", "c": ""},
 {"t": "Linux Issues 2,300+ CVE Notices in 2 Weeks, Including 9-Year-Old TCP Port Hijacking Flaw", "d": "A nine-year-old flaw in the Linux kernel allows an unprivileged local user to take over a TCP port that another user's service is listening on, so new connections intended for that service reach the attacker instead. The bug, tracked as CVE-2026-143532, was announced on the kernel's CVE list at the close of a…", "u": "https://thehackernews.com/2026/12/linux-issues-2300-cve-notices-in-2.html", "ts": "2026-12-08T11:20:18Z", "c": ""},
