@@ -943,6 +943,7 @@ async function cyTle(url, env) {
 const WATCH_LIST = 'watch:list';
 const WATCH_EVENTS = 'watch:events';
 const WATCH_LAST = 'watch:last';
+const WATCH_SEQ = 'watch:seq';
 const WATCH_SNAP = (d) => 'watch:snap:' + d;
 const WATCH_MAX = 20;
 const WATCH_PER_RUN = 3;
@@ -1007,7 +1008,7 @@ async function snapshotHost(d) {
     const hash = Array.from(new Uint8Array(h)).slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
     http = { status: r.status, server: clip(r.headers.get('server') || '', 60), hash };
   } catch (e) { http = { error: String((e && e.message) || e) }; }
-  return { at: new Date().toISOString(), dns, cert, cves, ports, cpes, http };
+  return { at: new Date().toISOString(), dns, confirmedA: (dns.A || []).slice().sort(), cert, cves, ports, cpes, http };
 }
 
 function certDaysLeft(notAfter) {
@@ -1016,16 +1017,31 @@ function certDaysLeft(notAfter) {
   return Math.round((ms - Date.now()) / 86400000);
 }
 
+/* A records rotate on hosts behind round-robin DNS (Vercel answers two anycast pairs on
+   alternating queries), so an A change only counts once the same new set is seen twice
+   in a row. NS, certificate, CVE, port and page changes fire on the first difference. */
 function diffSnap(prev, cur) {
   const ch = [];
-  for (const t of WATCH_DNS_TYPES) {
-    const a = new Set(((prev.dns || {})[t]) || []);
-    const b = new Set(((cur.dns || {})[t]) || []);
-    const added = Array.from(b).filter((x) => !a.has(x));
-    const removed = Array.from(a).filter((x) => !b.has(x));
-    if (added.length) ch.push({ kind: 'dns.' + t.toLowerCase() + '.added', detail: added.join(', ') });
-    if (removed.length) ch.push({ kind: 'dns.' + t.toLowerCase() + '.removed', detail: removed.join(', ') });
+  const confA = (prev.confirmedA || ((prev.dns || {}).A || [])).slice().sort();
+  const curA = ((cur.dns || {}).A || []).slice().sort();
+  const pend = prev.pendingA || null;
+  cur.pendingA = null;
+  let nextConf = confA;
+  if (JSON.stringify(confA) !== JSON.stringify(curA)) {
+    if (pend && JSON.stringify(pend.v) === JSON.stringify(curA)) {
+      ch.push({ kind: 'dns.a.changed', detail: confA.join(', ') + ' -> ' + curA.join(', ') + ' (seen twice)' });
+      nextConf = curA;
+    } else {
+      cur.pendingA = { v: curA, at: cur.at };
+    }
   }
+  cur.confirmedA = nextConf;
+  const a = new Set(((prev.dns || {}).NS) || []);
+  const b = new Set(((cur.dns || {}).NS) || []);
+  const nsAdded = Array.from(b).filter((x) => !a.has(x));
+  const nsRemoved = Array.from(a).filter((x) => !b.has(x));
+  if (nsAdded.length) ch.push({ kind: 'dns.ns.added', detail: nsAdded.join(', ') });
+  if (nsRemoved.length) ch.push({ kind: 'dns.ns.removed', detail: nsRemoved.join(', ') });
   const pc = prev.cert || {}, cc = cur.cert || {};
   if (pc.newest_id && cc.newest_id && pc.newest_id !== cc.newest_id) {
     ch.push({ kind: 'cert.changed', detail: 'newest cert id ' + pc.newest_id + ' -> ' + cc.newest_id + ', not after ' + cc.not_after });
@@ -1044,9 +1060,16 @@ function diffSnap(prev, cur) {
   const addedPorts = Array.from(cp).filter((x) => !pp.has(x));
   if (addedPorts.length) ch.push({ kind: 'port.open', detail: addedPorts.join(', ') });
   if (prev.http && cur.http && prev.http.hash && cur.http.hash && prev.http.hash !== cur.http.hash) {
-    ch.push({ kind: 'http.content', detail: 'page content hash changed (HTTP ' + cur.http.status + ')' });
+    ch.push({ kind: 'http.content', detail: 'page content hash changed ' + prev.http.hash + ' -> ' + cur.http.hash + ' (HTTP ' + cur.http.status + ')' });
   }
   return ch;
+}
+
+async function nextSeq(env, count) {
+  let base = 0;
+  try { base = parseInt((await env.NW.get(WATCH_SEQ)) || '0', 10) || 0; } catch (e) { base = 0; }
+  try { await env.NW.put(WATCH_SEQ, String(base + count)); } catch (e) { }
+  return base;
 }
 
 async function runWatch(env, only) {
@@ -1065,6 +1088,7 @@ async function runWatch(env, only) {
   try { const raw = await env.NW.get(WATCH_EVENTS); events = raw ? JSON.parse(raw) : []; if (!Array.isArray(events)) events = []; } catch (e) { events = []; }
   const last = { at: new Date().toISOString(), results: {} };
   const out = [];
+  const fresh = [];
   for (const h of hosts) {
     try {
       const cur = await snapshotHost(h.d);
@@ -1073,7 +1097,7 @@ async function runWatch(env, only) {
       const changes = prev ? diffSnap(prev, cur) : [];
       await env.NW.put(WATCH_SNAP(h.d), JSON.stringify(cur), { expirationTtl: 60 * 60 * 24 * 180 });
       if (prev) {
-        for (const c of changes) events.push({ at: cur.at, host: h.d, kind: c.kind, detail: c.detail });
+        for (const c of changes) fresh.push({ at: cur.at, host: h.d, kind: c.kind, detail: c.detail });
         h.changes = (h.changes || 0) + changes.length;
       }
       h.last = cur.at;
@@ -1085,13 +1109,21 @@ async function runWatch(env, only) {
       out.push({ d: h.d, error: msg });
     }
   }
+  if (fresh.length) {
+    const base = await nextSeq(env, fresh.length);
+    fresh.forEach((e, i) => {
+      e.seq = base + i + 1;
+      e.id = e.host + '|' + e.kind + '|' + e.at;
+      events.push(e);
+    });
+  }
   events = events.slice(-100);
   try {
     await env.NW.put(WATCH_EVENTS, JSON.stringify(events), { expirationTtl: 60 * 60 * 24 * 90 });
     await env.NW.put(WATCH_LIST, JSON.stringify(list));
     await env.NW.put(WATCH_LAST, JSON.stringify(last));
   } catch (e) { }
-  return { checked: hosts.length, results: out, recent_events: events.slice(-10) };
+  return { checked: hosts.length, results: out, recent_events: events.slice(-10).reverse() };
 }
 
 async function cyWatch(url, env) {
@@ -1103,7 +1135,9 @@ async function cyWatch(url, env) {
     try { const raw = await env.NW.get(WATCH_LAST); last = raw ? JSON.parse(raw) : null; } catch (e) { last = null; }
     let events = [];
     try { const raw = await env.NW.get(WATCH_EVENTS); events = raw ? JSON.parse(raw) : []; } catch (e) { events = []; }
-    return cyJson({ ok: true, hosts, last, events: (events || []).slice(-30).reverse() });
+    let cursor = 0;
+    try { cursor = parseInt((await env.NW.get(WATCH_SEQ)) || '0', 10) || 0; } catch (e) { cursor = 0; }
+    return cyJson({ ok: true, hosts, last, cursor, events: (events || []).slice(-30).reverse() });
   }
   if (p === '/cy/watch/add') {
     if (!okDomain(d)) return cyJson({ ok: false, error: 'bad domain' }, 400);
@@ -1136,11 +1170,66 @@ async function cyWatch(url, env) {
     const n = Math.min(100, Math.max(1, parseInt(url.searchParams.get('n') || '20', 10) || 20));
     let events = [];
     try { const raw = await env.NW.get(WATCH_EVENTS); events = raw ? JSON.parse(raw) : []; } catch (e) { events = []; }
-    let last = null;
-    try { const raw = await env.NW.get(WATCH_LAST); last = raw ? JSON.parse(raw) : null; } catch (e) { last = null; }
-    return cyJson({ ok: true, last, events: (events || []).slice(-n).reverse() });
+    let head = 0;
+    try { head = parseInt((await env.NW.get(WATCH_SEQ)) || '0', 10) || 0; } catch (e) { head = 0; }
+    const sinceRaw = url.searchParams.get('since_seq');
+    const since = sinceRaw === null ? null : Math.max(0, parseInt(sinceRaw, 10) || 0);
+    let list = (events || []).filter((e) => typeof e.seq === 'number');
+    if (since !== null) list = list.filter((e) => e.seq > since);
+    list = list.slice(-n);
+    const cursor = list.length ? list[list.length - 1].seq : (since === null ? head : since);
+    return cyJson({ ok: true, now: new Date().toISOString(), head, cursor, count: list.length, events: list });
   }
   return cyJson({ ok: false, error: 'unknown watch route' }, 404);
+}
+
+/* ---------- live aircraft (adsb.lol, anonymous, 250 NM max radius) ---------- */
+const ADSB_TTL = 15;
+async function cyAdsb(url, env) {
+  const num = (v, dflt, lo, hi) => {
+    const n = parseFloat(v);
+    if (!isFinite(n)) return dflt;
+    return Math.min(hi, Math.max(lo, n));
+  };
+  const lat = num(url.searchParams.get('lat'), 31.2, -85, 85);
+  const lon = num(url.searchParams.get('lon'), 29.9, -180, 180);
+  const r = Math.round(num(url.searchParams.get('r'), 250, 25, 250));
+  const key = 'adsb:' + lat.toFixed(2) + ':' + lon.toFixed(2) + ':' + r;
+  return cyCache(env, key, ADSB_TTL, async () => {
+    try {
+      const target = 'https://api.adsb.lol/v2/lat/' + lat + '/lon/' + lon + '/dist/' + r;
+      const rr = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 12000 });
+      if (!rr.ok) return { ok: false, status: rr.status, error: 'adsb.lol returned ' + rr.status };
+      const j = await rr.json();
+      const ac = [];
+      for (const a of (j.ac || [])) {
+        if (typeof a.lat !== 'number' || typeof a.lon !== 'number') continue;
+        ac.push({
+          hex: a.hex || '',
+          cs: clip(String(a.flight || '').trim(), 10),
+          reg: clip(String(a.r || ''), 12),
+          type: clip(String(a.t || ''), 10),
+          alt: typeof a.alt_baro === 'number' ? a.alt_baro : null,
+          gs: typeof a.gs === 'number' ? Math.round(a.gs) : null,
+          trk: typeof a.track === 'number' ? Math.round(a.track) : null,
+          vs: typeof a.baro_rate === 'number' ? Math.round(a.baro_rate) : null,
+          lat: Math.round(a.lat * 10000) / 10000,
+          lon: Math.round(a.lon * 10000) / 10000,
+          seen: typeof a.seen_pos === 'number' ? Math.round(a.seen_pos * 10) / 10 : null
+        });
+      }
+      return {
+        ok: true,
+        source: 'api.adsb.lol',
+        center: { lat, lon, r },
+        fetched_at: new Date().toISOString(),
+        source_now: j.now || null,
+        count: ac.length,
+        total: j.total || ac.length,
+        ac
+      };
+    } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+  }, { cacheFailures: false });
 }
 
 /* ---------- breach check (HIBP when a key is set, free mirror otherwise) ---------- */
@@ -1299,6 +1388,7 @@ async function cyberRoute(req, url, env) {
   if (p === '/cy/shodan') return cyJson(await cyShodan(url, env));
   if (p === '/cy/tle') return cyJson(await cyTle(url, env));
   if (p.indexOf('/cy/watch/') === 0) return cyWatch(url, env);
+  if (p === '/cy/adsb') return cyJson(await cyAdsb(url, env));
   if (p === '/cy/hibp') return cyHibp(url, env);
   if (p === '/cy/breaches') return cyJson(await cyBreaches(env));
   if (p === '/cy/urlscan') return cyJson(await cyUrlscan(url, env));
