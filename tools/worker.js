@@ -1024,18 +1024,22 @@ function diffSnap(prev, cur) {
   const ch = [];
   const confA = (prev.confirmedA || ((prev.dns || {}).A || [])).slice().sort();
   const curA = ((cur.dns || {}).A || []).slice().sort();
+  const key = curA.join(',');
+  const seen = Array.isArray(prev.aSeen) ? prev.aSeen.slice(-6) : [];
   const pend = prev.pendingA || null;
   cur.pendingA = null;
   let nextConf = confA;
-  if (JSON.stringify(confA) !== JSON.stringify(curA)) {
-    if (pend && JSON.stringify(pend.v) === JSON.stringify(curA)) {
-      ch.push({ kind: 'dns.a.changed', detail: confA.join(', ') + ' -> ' + curA.join(', ') + ' (seen twice)' });
+  if (JSON.stringify(confA) !== JSON.stringify(curA) && seen.indexOf(key) < 0) {
+    if (pend && pend.v === key) {
+      ch.push({ kind: 'dns.a.changed', detail: confA.join(', ') + ' -> ' + curA.join(', ') + ' (new set, seen twice)' });
       nextConf = curA;
+      seen.push(key);
     } else {
-      cur.pendingA = { v: curA, at: cur.at };
+      cur.pendingA = { v: key, at: cur.at };
     }
   }
   cur.confirmedA = nextConf;
+  cur.aSeen = seen.slice(-6);
   const a = new Set(((prev.dns || {}).NS) || []);
   const b = new Set(((cur.dns || {}).NS) || []);
   const nsAdded = Array.from(b).filter((x) => !a.has(x));
@@ -1185,6 +1189,33 @@ async function cyWatch(url, env) {
 
 /* ---------- live aircraft (adsb.lol, anonymous, 250 NM max radius) ---------- */
 const ADSB_TTL = 15;
+async function openskyBox(lat, lon, r) {
+  const dLat = r / 60;
+  const dLon = dLat / Math.max(0.2, Math.cos(lat * Math.PI / 180));
+  const q = '?lamin=' + (lat - dLat).toFixed(2) + '&lomin=' + (lon - dLon).toFixed(2) + '&lamax=' + (lat + dLat).toFixed(2) + '&lomax=' + (lon + dLon).toFixed(2);
+  const r2 = await cyFetch('https://opensky-network.org/api/states/all' + q, { headers: { Accept: 'application/json' }, timeout: 15000 });
+  if (!r2.ok) return { ok: false, status: r2.status, error: 'opensky returned ' + r2.status };
+  const j = await r2.json();
+  const ac = [];
+  for (const s of (j.states || [])) {
+    if (typeof s[6] !== 'number' || typeof s[5] !== 'number') continue;
+    ac.push({
+      hex: s[0] || '',
+      cs: clip(String(s[1] || '').trim(), 10),
+      reg: '',
+      type: '',
+      alt: typeof s[7] === 'number' ? Math.round(s[7] * 3.28084) : null,
+      gs: typeof s[9] === 'number' ? Math.round(s[9] * 1.94384) : null,
+      trk: typeof s[10] === 'number' ? Math.round(s[10]) : null,
+      vs: typeof s[11] === 'number' ? Math.round(s[11] * 196.85) : null,
+      lat: Math.round(s[6] * 10000) / 10000,
+      lon: Math.round(s[5] * 10000) / 10000,
+      seen: typeof s[4] === 'number' ? Math.max(0, Math.round((Date.now() / 1000 - s[4]) * 10) / 10) : null
+    });
+  }
+  return { ok: true, source: 'opensky (anonymous)', center: { lat, lon, r }, fetched_at: new Date().toISOString(), source_now: j.time ? j.time * 1000 : null, count: ac.length, total: ac.length, ac };
+}
+
 async function cyAdsb(url, env) {
   const num = (v, dflt, lo, hi) => {
     const n = parseFloat(v);
@@ -1198,8 +1229,16 @@ async function cyAdsb(url, env) {
   return cyCache(env, key, ADSB_TTL, async () => {
     try {
       const target = 'https://api.adsb.lol/v2/lat/' + lat + '/lon/' + lon + '/dist/' + r;
-      const rr = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 12000 });
-      if (!rr.ok) return { ok: false, status: rr.status, error: 'adsb.lol returned ' + rr.status };
+      let rr = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 12000 });
+      if (rr.status === 429 || rr.status >= 500) {
+        await new Promise((x) => setTimeout(x, 1200));
+        rr = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 12000 });
+      }
+      if (!rr.ok) {
+        const fb = await openskyBox(lat, lon, r);
+        if (fb && fb.ok) { fb.note = 'adsb.lol said ' + rr.status + ', fell back to OpenSky'; return fb; }
+        return { ok: false, status: rr.status, error: 'adsb.lol returned ' + rr.status + (fb && fb.error ? ' · ' + fb.error : '') };
+      }
       const j = await rr.json();
       const ac = [];
       for (const a of (j.ac || [])) {
