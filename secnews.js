@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-08 10:54 UTC";
+var SECSTAMP="2026-12-08 11:55 UTC";
 var SECNEWS=[
 {"t": "HashiCorp Urges Users to Pause Automated Terraform and Vault Upgrades After CI Attack", "d": "HashiCorp has restricted new software releases and advised users to temporarily avoid automated upgrades of Terraform, Vault, and its other products. The move follows an attack late last week in which the infrastructure software maker's own automation accounts were used to run credential-stealing code in its…", "u": "https://thehackernews.com/2026/12/hashicorp-urges-users-to-pause.html", "ts": "2026-12-08T08:48:17Z", "c": ""},
 {"t": "WhatsApp Rolls Out On-Device Scam Detection With End-to-End Encryption Preserved", "d": "Meta-owned WhatsApp has begun to roll out Scam Alert, an optional feature that warns users when they receive a message from someone that's likely a scam. Scam Alert \"warns you when a message from someone you don't know might be a scam,\" WhatsApp said in a blog post. \"Scam Alert will pause the chat and give you more…", "u": "https://thehackernews.com/2026/12/whatsapp-rolls-out-on-device-scam.html", "ts": "2026-12-08T07:44:42Z", "c": ""},
