@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-07 23:53 UTC";
+var SECSTAMP="2026-12-08 00:58 UTC";
 var SECNEWS=[
 {"t": "AI-Assisted Hacker Breaches Apereo CAS Servers, Steals About 9,000 MFA Secrets", "d": "An unknown threat actor has been observed leveraging a large language model (LLM)-assisted workflow to target three different entities, with each attack \"faster and more technically complex than the last.\" According to CrowdStrike Counter Adversary Operations (CAO), the \"human guided agentic attack\" took place…", "u": "https://thehackernews.com/2026/12/ai-assisted-hacker-breaches-apereo-cas.html", "ts": "2026-12-07T17:50:04Z", "c": ""},
 {"t": "⚡ Recap: Exchange 0-Day, iPhone Exploit Kits, AI-Powered Attacks, Fake MCP Servers and More", "d": "How much can go wrong while you're doing everything you're supposed to? Reading your work email, installing a tool with good reviews, visiting a familiar website, or paying for a newspaper subscription. All fairly boring activities. All feature in this week's security news. What's worth paying attention to is how…", "u": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html", "ts": "2026-12-07T16:12:42Z", "c": ""},
