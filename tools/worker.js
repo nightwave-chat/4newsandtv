@@ -1000,8 +1000,9 @@ async function camPlaylist(target) {
 async function camStream(target, req) {
   const x = camAllowed(target);
   if (!x) return new Response('camera host not allowed', { status: 400, headers: CORS });
-  const isPlaylist = /\.m3u8(\?|$)/i.test(x.pathname + x.search) || x.pathname.indexOf('.stream/') > 0 || /\/manifest\.m3u8/i.test(x.pathname);
-  if (isPlaylist) return camPlaylist(target);
+  /* Only a real .m3u8 is a playlist. Wowza segment URLs look like .../name.stream/media_w1_2.ts
+     and must be streamed as bytes, never rewritten. */
+  if (/\.m3u8(\?|$)/i.test(x.pathname + x.search)) return camPlaylist(target);
   const headers = { 'User-Agent': UA, Accept: '*/*', Referer: x.origin + '/' };
   const range = req.headers.get('Range');
   if (range) headers.Range = range;
