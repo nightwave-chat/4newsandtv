@@ -890,6 +890,28 @@ async function cyProbe(url) {
   return cyJson(out);
 }
 
+/* ---------- host lookup: Shodan InternetDB (free, no key) ---------- */
+const CY_IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/;
+async function cyShodan(url, env) {
+  const ip = (url.searchParams.get('ip') || '').trim();
+  if (!CY_IPV4.test(ip)) return cyJson({ ok: false, error: 'bad ipv4 address' }, 400);
+  return cyCache(env, 'shodan:' + ip, 3600, async () => {
+    try {
+      const r = await cyFetch('https://internetdb.shodan.io/' + ip, { headers: { Accept: 'application/json' }, timeout: 12000 });
+      if (!r.ok) return { ok: false, status: r.status, error: 'internetdb returned ' + r.status };
+      const j = await r.json();
+      return {
+        ok: true, ip: ip, source: 'internetdb.shodan.io',
+        ports: Array.isArray(j.ports) ? j.ports : [],
+        hostnames: Array.isArray(j.hostnames) ? j.hostnames : [],
+        cpes: Array.isArray(j.cpes) ? j.cpes : [],
+        tags: Array.isArray(j.tags) ? j.tags : [],
+        vulns: Array.isArray(j.vulns) ? j.vulns : [],
+      };
+    } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+  });
+}
+
 /* ---------- breach check (HIBP when a key is set, free mirror otherwise) ---------- */
 async function cyHibp(url, env) {
   const email = (url.searchParams.get('e') || '').trim();
@@ -1043,6 +1065,7 @@ async function cyberRoute(req, url, env) {
   if (p === '/cy/crtsh') return cyCrtsh(url, env);
   if (p === '/cy/geo') return cyGeo(url);
   if (p === '/cy/probe') return cyProbe(url);
+  if (p === '/cy/shodan') return cyJson(await cyShodan(url, env));
   if (p === '/cy/hibp') return cyHibp(url, env);
   if (p === '/cy/breaches') return cyJson(await cyBreaches(env));
   if (p === '/cy/urlscan') return cyJson(await cyUrlscan(url, env));
