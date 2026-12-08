@@ -912,6 +912,23 @@ async function cyShodan(url, env) {
   });
 }
 
+/* ---------- satellite TLEs: Celestrak (fixed group allowlist, 1h cache) ---------- */
+const CY_TLE_GROUPS = { stations: 'stations', active: 'active', weather: 'weather', science: 'science' };
+async function cyTle(url, env) {
+  const g = (url.searchParams.get('g') || 'stations').toLowerCase();
+  if (!CY_TLE_GROUPS[g]) return cyJson({ ok: false, error: 'unknown group' }, 400);
+  return cyCache(env, 'tle:' + g, 3600, async () => {
+    try {
+      const target = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=' + CY_TLE_GROUPS[g] + '&FORMAT=tle';
+      const r = await cyFetch(target, { headers: { Accept: 'text/plain' }, timeout: 20000 });
+      if (!r.ok) return { ok: false, status: r.status, error: 'celestrak returned ' + r.status };
+      const text = await r.text();
+      if (text.indexOf('1 ') < 0) return { ok: false, error: 'no TLE lines in response' };
+      return { ok: true, group: g, source: 'celestrak.org', fetched_at: new Date().toISOString(), tle: clip(text, 900000) };
+    } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+  });
+}
+
 /* ---------- breach check (HIBP when a key is set, free mirror otherwise) ---------- */
 async function cyHibp(url, env) {
   const email = (url.searchParams.get('e') || '').trim();
@@ -1066,6 +1083,7 @@ async function cyberRoute(req, url, env) {
   if (p === '/cy/geo') return cyGeo(url);
   if (p === '/cy/probe') return cyProbe(url);
   if (p === '/cy/shodan') return cyJson(await cyShodan(url, env));
+  if (p === '/cy/tle') return cyJson(await cyTle(url, env));
   if (p === '/cy/hibp') return cyHibp(url, env);
   if (p === '/cy/breaches') return cyJson(await cyBreaches(env));
   if (p === '/cy/urlscan') return cyJson(await cyUrlscan(url, env));
