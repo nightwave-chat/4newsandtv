@@ -1275,6 +1275,35 @@ const ADSB_PROVIDERS = [
   ['opendata.adsb.fi', 'https://opendata.adsb.fi']
 ];
 
+/* last good box, kept 30 minutes so a blocked source never leaves a dead map.
+   refreshed at most every 5 minutes to stay well inside the KV write limit. */
+async function saveAdsbSnap(env, snapKey, payload) {
+  try {
+    const raw = await env.NW.get(snapKey);
+    const prev = raw ? JSON.parse(raw) : null;
+    const prevT = prev && prev.fetched_at ? Date.parse(prev.fetched_at) : 0;
+    if (prevT && Date.now() - prevT < 300000) return;
+    await env.NW.put(snapKey, JSON.stringify(payload), { expirationTtl: 1800 });
+  } catch (e) { }
+}
+
+function staleFromSnap(snap, reasons) {
+  const age = Math.max(0, Math.round((Date.now() - Date.parse(snap.fetched_at)) / 1000));
+  return {
+    ok: true,
+    stale: true,
+    stale_age_sec: age,
+    source: snap.source || 'snapshot',
+    center: snap.center || null,
+    fetched_at: snap.fetched_at,
+    source_now: snap.source_now || null,
+    count: (snap.ac || []).length,
+    total: (snap.ac || []).length,
+    ac: snap.ac || [],
+    note: 'كل المصادر فشلت دلوقتي: ' + reasons + ' — دي آخر بيانات ناجحة، عمرها ' + age + ' ثانية'
+  };
+}
+
 async function cyAdsb(url, env) {
   const num = (v, dflt, lo, hi) => {
     const n = parseFloat(v);
@@ -1285,15 +1314,20 @@ async function cyAdsb(url, env) {
   const lon = num(url.searchParams.get('lon'), 29.9, -180, 180);
   const r = Math.round(num(url.searchParams.get('r'), 250, 25, 250));
   const key = 'adsb:' + lat.toFixed(2) + ':' + lon.toFixed(2) + ':' + r;
+  const snapKey = 'adsbsnap:' + key;
   return cyCache(env, key, ADSB_TTL, async () => {
     const got = await firstAdsbOk(ADSB_PROVIDERS.map(([h, b]) => adsbBox(h, b, lat, lon, r)));
-    if (got && got.ok) return got;
+    if (got && got.ok) { await saveAdsbSnap(env, snapKey, got); return got; }
     const reasons = ((got && got.fails) || []).map((f) => f.error).join(' · ');
     let fb = null;
     try { fb = await openskyBox(lat, lon, r); }
     catch (e) { fb = { ok: false, error: 'opensky ' + String((e && e.message) || e) }; }
-    if (fb && fb.ok) { fb.note = reasons + ', fell back to OpenSky'; return fb; }
-    return { ok: false, status: null, error: reasons + (fb && fb.error ? ' · ' + fb.error : '') };
+    if (fb && fb.ok) { fb.note = reasons + ', fell back to OpenSky'; await saveAdsbSnap(env, snapKey, fb); return fb; }
+    const all = reasons + (fb && fb.error ? ' · ' + fb.error : '');
+    let snap = null;
+    try { const raw = await env.NW.get(snapKey); snap = raw ? JSON.parse(raw) : null; } catch (e) { snap = null; }
+    if (snap && snap.ok && Array.isArray(snap.ac) && snap.fetched_at) return staleFromSnap(snap, all);
+    return { ok: false, status: null, error: all };
   }, { cacheFailures: false });
 }
 
