@@ -672,7 +672,7 @@ export default {
     }
     if (url.pathname === '/ia/search') return iaJson(url, '/services/search/beta/page_production/');
     if (url.pathname === '/ia/adv') return iaJson(url, '/advancedsearch.php');
-    if (url.pathname === '/ia/meta/') {
+    if (url.pathname.indexOf('/ia/meta/') === 0) {
       const id = iaSplit(url.pathname, '/ia/meta/');
       if (!id) return new Response('bad archive id', { status: 400, headers: CORS });
       return iaJson(url, '/metadata/' + encodeURIComponent(id.id));
