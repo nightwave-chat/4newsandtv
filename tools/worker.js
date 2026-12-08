@@ -620,6 +620,451 @@ async function iaImage(url, prefix) {
   return new Response(r.body, { status: 200, headers: h });
 }
 
+/* ============================================================
+   Cyber dashboard routes (/cy/*)
+   Every third-party call the cyber page makes goes through here, so the page
+   never talks to a filtered host directly. Fixed-host allowlists only.
+   ============================================================ */
+const CY_H = { ...CORS, 'Content-Type': 'application/json; charset=utf-8' };
+function cyJson(o, status = 200) { return new Response(JSON.stringify(o), { status, headers: CY_H }); }
+function cyFail(msg, status = 502) { return cyJson({ ok: false, error: String(msg) }, status); }
+
+async function cyFetch(url, opt = {}) {
+  const h = Object.assign({ 'User-Agent': UA, Accept: '*/*', 'Accept-Language': 'en-US,en;q=0.9' }, opt.headers || {});
+  return fetch(url, { headers: h, redirect: opt.redirect || 'follow', signal: AbortSignal.timeout(opt.timeout || 12000) });
+}
+
+/* KV-backed cache: keeps NVD/KEV/HIBP calls rare enough to stay inside their free limits */
+async function cyCache(env, key, ttl, loader) {
+  try {
+    const raw = await env.NW.get('cy:' + key);
+    if (raw) { const o = JSON.parse(raw); if (o && o.exp > Date.now()) return o.v; }
+  } catch (e) { }
+  const v = await loader();
+  try { await env.NW.put('cy:' + key, JSON.stringify({ exp: Date.now() + ttl * 1000, v }), { expirationTtl: Math.max(120, ttl) }); } catch (e) { }
+  return v;
+}
+
+/* ---------- threat feeds ---------- */
+const CY_FEEDS = {
+  thn: 'https://feeds.feedburner.com/TheHackersNews',
+  bleeping: 'https://www.bleepingcomputer.com/feed/',
+  krebs: 'https://krebsonsecurity.com/feed/',
+  securityweek: 'https://www.securityweek.com/feed/',
+  cisa: 'https://www.cisa.gov/cybersecurity-advisories/all.xml',
+};
+
+async function cyFeed(src, env) {
+  const url = CY_FEEDS[src];
+  if (!url) return cyJson({ ok: false, error: 'unknown feed' }, 400);
+  return cyCache(env, 'feed:' + src, 600, async () => {
+    let xml;
+    try {
+      const r = await cyFetch(url, { headers: { Accept: 'application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.7' } });
+      if (!r.ok) return { ok: false, src, error: 'upstream HTTP ' + r.status };
+      xml = await r.text();
+    } catch (e) { return { ok: false, src, error: String(e && e.message || e) }; }
+    let raw = items(xml);
+    if (!raw.length) raw = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => m[1]);
+    const out = raw.slice(0, 40).map(b => {
+      const linkTag = /<link[^>]*href="([^"]+)"/.exec(b);
+      return {
+        t: strip(tag(b, 'title')),
+        l: strip(tag(b, 'link')) || (linkTag ? linkTag[1] : ''),
+        d: iso(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated')),
+        s: clip(strip(tag(b, 'description') || tag(b, 'summary') || tag(b, 'content')), 300),
+      };
+    }).filter(x => x.t && x.l);
+    return { ok: out.length > 0, src, count: out.length, items: out, error: out.length ? '' : 'feed returned no items' };
+  });
+}
+
+/* ---------- CISA KEV ---------- */
+async function cyKev(env) {
+  return cyCache(env, 'kev', 6 * 3600, async () => {
+    const r = await cyFetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json');
+    if (!r.ok) return { ok: false, error: 'CISA KEV HTTP ' + r.status };
+    const j = await r.json();
+    const list = (j.vulnerabilities || []).map(v => ({
+      id: v.cveID, vendor: v.vendorProject, product: v.product, name: v.vulnerabilityName,
+      added: v.dateAdded, due: v.dueDate, ransom: v.knownRansomwareCampaignUse,
+      action: clip(v.requiredAction, 200), desc: clip(v.shortDescription, 240),
+    }));
+    return { ok: true, count: j.count || list.length, version: j.catalogVersion, released: j.dateReleased, items: list };
+  });
+}
+
+/* ---------- NVD 2.0 ---------- */
+const NVD_KEYS = ['cveId', 'keywordSearch', 'cvssV3Severity', 'resultsPerPage', 'startIndex',
+  'pubStartDate', 'pubEndDate', 'lastModStartDate', 'lastModEndDate', 'keywordExactMatch', 'noRejected'];
+
+function cyCve(c) {
+  const m = c.metrics || {};
+  const pick = k => (m[k] || [])[0] || null;
+  const v3 = pick('cvssMetricV31') || pick('cvssMetricV30');
+  const v2 = pick('cvssMetricV2');
+  const sc = v3 ? v3.cvssData : (v2 ? v2.cvssData : null);
+  const en = (c.descriptions || []).find(d => d.lang === 'en') || {};
+  const cwe = ((c.weaknesses || [])[0] || {}).description || [];
+  return {
+    id: c.id, published: c.published, modified: c.lastModified, status: c.vulnStatus,
+    score: sc ? sc.baseScore : null,
+    sev: (v3 && v3.cvssData && v3.cvssData.baseSeverity) || (v2 && v2.baseSeverity) || '',
+    desc: clip(en.value || '', 500),
+    cwe: (cwe[0] || {}).value || '',
+    refs: (c.references || []).slice(0, 4).map(r => r.url),
+  };
+}
+
+async function cyNvd(url, env) {
+  const p = new URLSearchParams();
+  for (const k of NVD_KEYS) { const v = url.searchParams.get(k); if (v) p.set(k, v); }
+  if (!p.get('resultsPerPage')) p.set('resultsPerPage', '20');
+  const qs = p.toString();
+  try {
+    const data = await cyCache(env, 'nvd:' + qs, 900, async () => {
+      let last = '';
+      for (let i = 0; i < 3; i++) {
+        try {
+          const r = await cyFetch('https://services.nvd.nist.gov/rest/json/cves/2.0?' + qs, { headers: { Accept: 'application/json' }, timeout: 20000 });
+          if (r.status === 403 || r.status === 429 || r.status === 503) { last = 'NVD busy (HTTP ' + r.status + ')'; await new Promise(x => setTimeout(x, 2500)); continue; }
+          if (!r.ok) { last = 'NVD HTTP ' + r.status; break; }
+          const j = await r.json();
+          return { total: j.totalResults || 0, items: (j.vulnerabilities || []).map(x => cyCve(x.cve)) };
+        } catch (e) { last = String(e && e.message || e); await new Promise(x => setTimeout(x, 2000)); }
+      }
+      return { ok: false, error: last || 'NVD unavailable', items: [] };
+    });
+    if (data.ok === false) return cyJson(data);
+    return cyJson({ ok: true, total: data.total, count: (data.items || []).length, items: data.items || [] });
+  } catch (e) { return cyFail(e && e.message || e); }
+}
+
+/* ---------- ransomware.live ---------- */
+async function cyRansom(pathname, url) {
+  const sub = pathname.slice('/cy/ransom/'.length);
+  if (!/^[a-zA-Z0-9_\-\/]+$/.test(sub)) return cyJson({ ok: false, error: 'bad ransomware path' }, 400);
+  const qs = url.search;
+  try {
+    const r = await cyFetch('https://api.ransomware.live/v2/' + sub + qs, { headers: { Accept: 'application/json' }, timeout: 15000 });
+    const text = await r.text();
+    if (!r.ok) return cyJson({ ok: false, error: 'ransomware.live HTTP ' + r.status, body: clip(text, 200) });
+    let j; try { j = JSON.parse(text); } catch (e) { return cyJson({ ok: false, error: 'bad json from ransomware.live' }); }
+    return cyJson({ ok: true, data: j });
+  } catch (e) { return cyFail(e && e.message || e); }
+}
+
+/* ---------- DNS / RDAP / crt.sh / IP ---------- */
+const CY_DNS_TYPES = new Set(['A', 'AAAA', 'MX', 'TXT', 'NS', 'SOA', 'CNAME', 'CAA', 'SRV', 'PTR', 'DS']);
+async function cyDns(url) {
+  const name = (url.searchParams.get('name') || '').trim();
+  const type = (url.searchParams.get('type') || 'A').toUpperCase();
+  if (!/^[a-zA-Z0-9._\-]+$/.test(name)) return cyJson({ ok: false, error: 'bad name' }, 400);
+  if (!CY_DNS_TYPES.has(type)) return cyJson({ ok: false, error: 'bad type' }, 400);
+  try {
+    const r = await cyFetch('https://dns.google/resolve?name=' + encodeURIComponent(name) + '&type=' + type, { headers: { Accept: 'application/dns-json' } });
+    if (!r.ok) return cyJson({ ok: false, error: 'dns.google HTTP ' + r.status });
+    const j = await r.json();
+    return cyJson({ ok: true, name, type, status: j.Status, answers: j.Answer || [], authority: j.Authority || [] });
+  } catch (e) { return cyFail(e && e.message || e); }
+}
+
+async function cyRdap(url) {
+  const d = (url.searchParams.get('d') || '').trim();
+  const ip = (url.searchParams.get('ip') || '').trim();
+  let targets = [];
+  if (d) {
+    if (!/^[a-zA-Z0-9.\-]+$/.test(d)) return cyJson({ ok: false, error: 'bad domain' }, 400);
+    targets = ['https://rdap.org/domain/' + encodeURIComponent(d), 'https://rdap.net/domain/' + encodeURIComponent(d)];
+  } else if (ip) {
+    if (!/^[a-fA-F0-9:.]+$/.test(ip)) return cyJson({ ok: false, error: 'bad ip' }, 400);
+    targets = ['https://rdap.org/ip/' + encodeURIComponent(ip), 'https://rdap.net/ip/' + encodeURIComponent(ip)];
+  } else return cyJson({ ok: false, error: 'need d or ip' }, 400);
+  let last = '';
+  for (const target of targets) {
+    for (let i = 0; i < 2; i++) {
+      try {
+        const r = await cyFetch(target, { headers: { Accept: 'application/rdap+json' }, timeout: 15000 });
+        if (r.status === 429 || r.status === 503) { last = 'RDAP مشغول (HTTP ' + r.status + ')'; await new Promise(x => setTimeout(x, 1500)); continue; }
+        const text = await r.text();
+        if (!r.ok) { last = 'RDAP HTTP ' + r.status; break; }
+        let j; try { j = JSON.parse(text); } catch (e) { last = 'bad RDAP json'; break; }
+        return cyJson({ ok: true, via: new URL(target).hostname, rdap: j });
+      } catch (e) { last = String(e && e.message || e); await new Promise(x => setTimeout(x, 800)); }
+    }
+  }
+  return cyJson({ ok: false, error: last || 'RDAP unavailable' });
+}
+
+async function cyCrtsh(url, env) {
+  const d = (url.searchParams.get('d') || '').trim().toLowerCase();
+  if (!/^[a-z0-9.\-]+$/.test(d)) return cyJson({ ok: false, error: 'bad domain' }, 400);
+  const cached = await cyCache(env, 'crt3:' + d, 6 * 3600, async () => {
+    const tries = [
+      ['https://crt.sh/?q=' + encodeURIComponent('%.' + d) + '&output=json&deduplicate=Y', 20000],
+      ['https://crt.sh/?q=' + encodeURIComponent('%.' + d) + '&output=json&deduplicate=Y&exclude=expired', 12000],
+    ];
+    let last = '';
+    for (const [target, to] of tries) {
+      try {
+        const r = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: to });
+        if (!r.ok) { last = 'crt.sh HTTP ' + r.status; continue; }
+        const text = await r.text();
+        if (!text.trim().startsWith('[')) { last = 'crt.sh returned no JSON'; continue; }
+        const j = JSON.parse(text);
+        const certs = j.map(c => ({ id: c.serial_number, issuer: c.issuer_name, name: c.name_value, not_before: c.not_before, not_after: c.not_after }));
+        const names = new Set();
+        for (const c of certs) String(c.name).split('\n').forEach(n => { n = n.trim().toLowerCase(); if (n && !n.startsWith('*')) names.add(n); });
+        return { ok: true, certs: certs.slice(0, 200), total: certs.length, subdomains: [...names].sort().slice(0, 300) };
+      } catch (e) { last = String(e && e.message || e); }
+    }
+    return { ok: false, error: (last || 'crt.sh unavailable') + ' — crt.sh بطيء/واقع دلوقتي، جرّب تاني بعد شوية' };
+  });
+  return cyJson(cached);
+}
+
+async function cyGeo(url) {
+  const ip = (url.searchParams.get('ip') || '').trim();
+  if (!/^[a-fA-F0-9:.]+$/.test(ip)) return cyJson({ ok: false, error: 'bad ip' }, 400);
+  const tries = [
+    ['ipwho.is', 'https://ipwho.is/' + encodeURIComponent(ip), j => ({ ok: !!j.success, ip: j.ip, country: j.country, code: j.country_code, region: j.region, city: j.city, isp: (j.connection || {}).isp, org: (j.connection || {}).org, asn: (j.connection || {}).asn })],
+    ['freeipapi.com', 'https://freeipapi.com/api/json/' + encodeURIComponent(ip), j => ({ ok: !!j.ipAddress, ip: j.ipAddress, country: j.countryName, code: j.countryCode, region: j.regionName, city: j.cityName, isp: '', org: '', asn: '' })],
+  ];
+  const errs = [];
+  for (const [name, target, norm] of tries) {
+    try {
+      const r = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 10000 });
+      if (!r.ok) { errs.push(name + ' HTTP ' + r.status); continue; }
+      const j = await r.json();
+      const g = norm(j);
+      if (g.ok) return cyJson({ ok: true, source: name, geo: g });
+      errs.push(name + ': ' + (j.message || 'no data'));
+    } catch (e) { errs.push(name + ': ' + String(e && e.message || e)); }
+  }
+  return cyJson({ ok: false, error: errs.join(' | ') });
+}
+
+/* ---------- recon probe (headers + html for one target host) ---------- */
+function cyTarget(u) {
+  let x;
+  try { x = new URL(u); } catch (e) { return null; }
+  if (!/^https?:$/.test(x.protocol)) return null;
+  const h = x.hostname.toLowerCase();
+  if (!h || h === 'localhost' || /\.(local|internal|localhost|home|lan)$/.test(h)) return null;
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (v4) {
+    const a = +v4[1], b = +v4[2];
+    if (a === 0 || a === 10 || a === 127 || a >= 224) return null;
+    if (a === 169 && b === 254) return null;
+    if (a === 172 && b >= 16 && b <= 31) return null;
+    if (a === 192 && b === 168) return null;
+    if (a === 100 && b >= 64 && b <= 127) return null;
+  }
+  if (h.startsWith('[') || h.includes(':')) return null;
+  return x;
+}
+
+async function cyProbe(url) {
+  const u = url.searchParams.get('u') || '';
+  const t = cyTarget(u);
+  if (!t) return cyJson({ ok: false, error: 'that address is not allowed' }, 400);
+  const out = { ok: true, url: t.href };
+  try {
+    const started = Date.now();
+    const r = await cyFetch(t.href, { headers: { Accept: 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8' }, timeout: 15000 });
+    out.status = r.status;
+    out.ms = Date.now() - started;
+    out.finalUrl = r.url;
+    out.headers = Object.fromEntries(r.headers);
+    const ct = (r.headers.get('content-type') || '').toLowerCase();
+    if (/text|json|xml|javascript/.test(ct)) {
+      const text = await r.text();
+      out.html = clip(text, 240000);
+      const ttl = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(text);
+      out.title = ttl ? strip(ttl[1]) : '';
+    } else { out.note = 'non-text content-type, body not read'; }
+  } catch (e) {
+    out.ok = false;
+    out.error = String(e && e.message || e);
+  }
+  return cyJson(out);
+}
+
+/* ---------- breach check (HIBP when a key is set, free mirror otherwise) ---------- */
+async function cyHibp(url, env) {
+  const email = (url.searchParams.get('e') || '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email)) return cyJson({ ok: false, error: 'bad email' }, 400);
+  const key = env.HIBP_KEY || '';
+  if (key) {
+    try {
+      const r = await cyFetch('https://haveibeenpwned.com/api/v3/breachedaccount/' + encodeURIComponent(email) + '?truncateResponse=false', {
+        headers: { 'hibp-api-key': key, 'User-Agent': 'nightwave-cyber' }, timeout: 15000,
+      });
+      if (r.status === 404) return cyJson({ ok: true, source: 'HIBP', breaches: [], note: 'not found in any breach' });
+      if (!r.ok) return cyJson({ ok: false, source: 'HIBP', error: 'HIBP HTTP ' + r.status });
+      const j = await r.json();
+      return cyJson({ ok: true, source: 'HIBP', breaches: j.map(b => ({ name: b.Name, title: b.Title, date: b.BreachDate, pwn: b.PwnCount, data: b.DataClasses })) });
+    } catch (e) { return cyFail(e && e.message || e); }
+  }
+  try {
+    const r = await cyFetch('https://api.xposedornot.com/v1/breach-analytics?email=' + encodeURIComponent(email), { headers: { Accept: 'application/json' }, timeout: 15000 });
+    const text = await r.text();
+    if (r.status === 404) return cyJson({ ok: true, source: 'XposedOrNot (free mirror)', breaches: [], note: 'not found' });
+    if (!r.ok) return cyJson({ ok: false, source: 'XposedOrNot', error: 'HTTP ' + r.status, body: clip(text, 200) });
+    let j; try { j = JSON.parse(text); } catch (e) { return cyJson({ ok: false, error: 'bad json' }); }
+    const be = (j.BreachesSummary && j.BreachesSummary.site) || '';
+    const detailed = ((j.ExposedBreaches || {}).breaches_details || []).map(b => ({
+      name: b.breach || b.breach_id, title: b.breach, date: b.xposed_date, pwn: b.xposed_records, data: b.xposed_data,
+    }));
+    return cyJson({ ok: true, source: 'XposedOrNot (free mirror)', sites: be ? String(be).split(';').filter(Boolean) : [], breaches: detailed });
+  } catch (e) { return cyFail(e && e.message || e); }
+}
+
+async function cyBreaches(env) {
+  return cyCache(env, 'hibp:all', 24 * 3600, async () => {
+    const r = await cyFetch('https://haveibeenpwned.com/api/v3/breaches', { headers: { Accept: 'application/json' }, timeout: 20000 });
+    if (!r.ok) return { ok: false, error: 'HIBP breaches HTTP ' + r.status };
+    const j = await r.json();
+    return {
+      ok: true, items: j.map(b => ({ name: b.Name, title: b.Title, domain: b.Domain, date: b.BreachDate, pwn: b.PwnCount, data: b.DataClasses, verified: b.IsVerified })).sort((a, b) => (a.date < b.date ? 1 : -1)),
+    };
+  });
+}
+
+/* ---------- urlscan.io ---------- */
+async function cyUrlscan(url, env) {
+  const d = (url.searchParams.get('d') || '').trim().toLowerCase();
+  if (!/^[a-z0-9.\-]+$/.test(d)) return cyJson({ ok: false, error: 'bad domain' }, 400);
+  return cyCache(env, 'urlscan:' + d, 1800, async () => {
+    try {
+      const r = await cyFetch('https://urlscan.io/api/v1/search/?q=' + encodeURIComponent('domain:' + d) + '&size=40', { headers: { Accept: 'application/json' }, timeout: 15000 });
+      if (!r.ok) return { ok: false, error: 'urlscan HTTP ' + r.status };
+      const j = await r.json();
+      return {
+        ok: true, total: j.total || 0,
+        items: (j.results || []).map(x => ({
+          url: x.page && x.page.url, ip: x.page && x.page.ip, server: x.page && x.page.server,
+          asn: x.page && x.page.asnname, time: x.task && x.task.time, id: x._id,
+          malicious: x.verdicts && x.verdicts.overall ? !!x.verdicts.overall.malicious : null,
+        })),
+      };
+    } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+  });
+}
+
+/* ---------- bug bounty scope (public aggregated scopes) ---------- */
+async function cyBounty(url, env) {
+  const d = (url.searchParams.get('d') || '').trim().toLowerCase().replace(/^www\./, '');
+  if (!/^[a-z0-9.\-]+$/.test(d)) return cyJson({ ok: false, error: 'bad domain' }, 400);
+  const list = await cyCache(env, 'bounty:domains', 24 * 3600, async () => {
+    try {
+      const r = await cyFetch('https://raw.githubusercontent.com/arkadiyt/bounty-targets-data/main/data/domains.txt', { timeout: 25000 });
+      if (!r.ok) return { ok: false, error: 'scope list HTTP ' + r.status, set: [] };
+      const txt = await r.text();
+      return { ok: true, set: txt.split('\n').map(s => s.trim().toLowerCase()).filter(Boolean) };
+    } catch (e) { return { ok: false, error: String(e && e.message || e), set: [] }; }
+  });
+  if (!list.ok) return cyJson({ ok: false, error: list.error });
+  const hit = list.set.filter(x => x === d || x.endsWith('.' + d) || d.endsWith('.' + x)).slice(0, 40);
+  return cyJson({ ok: true, listed: hit.length > 0, matches: hit, source: 'arkadiyt/bounty-targets-data (HackerOne, Bugcrowd, Intigriti, YesWeHack public scopes)' });
+}
+
+/* ---------- camera stream proxy (HLS, MJPEG, mp4) ---------- */
+const CAM_HOSTS = [ "61e0c5d388c2e.streamlock.net", "atcs-dishub.bandung.go.id", "atcs.cianjurkab.go.id", "atcs.denpasarkota.go.id", "atcs.tasikmalayakota.go.id", "cctv.cirebonkota.go.id", "cctv.kebumenkab.go.id", "cctv.klcg.gov.tw", "cctv.pekanbaru.go.id", "cctvjss.jogjakota.go.id", "cdn3.wowza.com", "dev.cctv.magelangkota.go.id", "itsstreamingbr.dotd.la.gov", "itsstreamingbr2.dotd.la.gov", "itsstreamingno.dotd.la.gov", "kamera.vegvesen.no", "mata.wonosobokab.go.id", "media-sfs2.vdotcameras.com", "media-sfs3.vdotcameras.com", "media-sfs4.vdotcameras.com", "media-sfs5.vdotcameras.com", "media-sfs6.vdotcameras.com", "media-sfs7.vdotcameras.com", "media-sfs8.vdotcameras.com", "restreamer.magelangkota.go.id", "restreamer.salatiga.go.id", "stream.palembang.go.id", "streamcctv.padang.go.id", "streaming1.highwaytraffic.go.th", "streaming2.highwaytraffic.go.th", "strmr3.sha.maryland.gov", "strmr5.sha.maryland.gov", "verkehrsservice.hessen.de", "video.deldot.gov", "video.dot.state.mn.us", "video2.iowadot.gov", "video3.iowadot.gov", "video4.iowadot.gov", "wzmedia.dot.ca.gov" ];
+function camAllowed(u) {
+  let x; try { x = new URL(u); } catch (e) { return null; }
+  if (!/^https?:$/.test(x.protocol)) return null;
+  const h = x.hostname.toLowerCase();
+  for (const a of CAM_HOSTS) if (h === a || h.endsWith('.' + a)) return x;
+  return null;
+}
+function camProxy(absolute) { return '/cy/cam/seg?u=' + encodeURIComponent(absolute); }
+
+async function camPlaylist(target) {
+  const r = await cyFetch(target, { headers: { Accept: '*/*', Referer: new URL(target).origin + '/' }, timeout: 12000 });
+  if (!r.ok) return new Response('camera playlist HTTP ' + r.status, { status: r.status === 404 ? 404 : 502, headers: CORS });
+  const text = await r.text();
+  const base = new URL(r.url || target);
+  const out = text.split('\n').map(line => {
+    const t = line.trim();
+    if (!t) return line;
+    if (t.startsWith('#')) return line.replace(/URI="([^"]+)"/g, (m, u) => 'URI="' + camProxy(new URL(u, base).href) + '"');
+    try { return camProxy(new URL(t, base).href); } catch (e) { return line; }
+  }).join('\n');
+  const h = new Headers(CORS);
+  h.set('Content-Type', 'application/vnd.apple.mpegurl');
+  h.set('Cache-Control', 'no-store');
+  return new Response(out, { headers: h });
+}
+
+async function camStream(target, req) {
+  const x = camAllowed(target);
+  if (!x) return new Response('camera host not allowed', { status: 400, headers: CORS });
+  const isPlaylist = /\.m3u8(\?|$)/i.test(x.pathname + x.search) || x.pathname.indexOf('.stream/') > 0 || /\/manifest\.m3u8/i.test(x.pathname);
+  if (isPlaylist) return camPlaylist(target);
+  const headers = { 'User-Agent': UA, Accept: '*/*', Referer: x.origin + '/' };
+  const range = req.headers.get('Range');
+  if (range) headers.Range = range;
+  let r;
+  try { r = await cyFetch(target, { headers, timeout: 20000 }); }
+  catch (e) { return new Response('camera upstream failed', { status: 502, headers: CORS }); }
+  const ct = r.headers.get('Content-Type') || '';
+  if (/mpegurl/i.test(ct)) return camPlaylist(target);
+  const h = new Headers(CORS);
+  h.set('Content-Type', ct || 'application/octet-stream');
+  for (const k of ['Content-Length', 'Content-Range', 'Accept-Ranges', 'Last-Modified', 'ETag']) {
+    const v = r.headers.get(k); if (v) h.set(k, v);
+  }
+  h.set('Cache-Control', 'no-store');
+  return new Response(r.body, { status: r.status, headers: h });
+}
+
+async function camImage(target) {
+  const x = camAllowed(target);
+  if (!x) return new Response('camera host not allowed', { status: 400, headers: CORS });
+  try {
+    const r = await cyFetch(target, { headers: { 'User-Agent': UA, Accept: 'image/jpeg,image/*', Referer: x.origin + '/' }, timeout: 12000 });
+    const h = new Headers(CORS);
+    h.set('Content-Type', r.headers.get('Content-Type') || 'image/jpeg');
+    h.set('Cache-Control', 'no-store');
+    return new Response(r.body, { status: r.status, headers: h });
+  } catch (e) { return new Response('snapshot failed', { status: 502, headers: CORS }); }
+}
+
+async function cyberRoute(req, url, env) {
+  const p = url.pathname;
+  if (p === '/cy/feeds') return cyJson(await cyFeed(url.searchParams.get('s') || '', env));
+  if (p === '/cy/kev') return cyJson(await cyKev(env));
+  if (p === '/cy/nvd') return cyNvd(url, env);
+  if (p.indexOf('/cy/ransom/') === 0) return cyRansom(p, url);
+  if (p === '/cy/dns') return cyDns(url);
+  if (p === '/cy/rdap') return cyRdap(url);
+  if (p === '/cy/crtsh') return cyCrtsh(url, env);
+  if (p === '/cy/geo') return cyGeo(url);
+  if (p === '/cy/probe') return cyProbe(url);
+  if (p === '/cy/hibp') return cyHibp(url, env);
+  if (p === '/cy/breaches') return cyJson(await cyBreaches(env));
+  if (p === '/cy/urlscan') return cyJson(await cyUrlscan(url, env));
+  if (p === '/cy/bounty') return cyJson(await cyBounty(url, env));
+  if (p === '/cy/cam/pl') {
+    const u = url.searchParams.get('u') || '';
+    if (!camAllowed(u)) return new Response('camera host not allowed', { status: 400, headers: CORS });
+    return camPlaylist(u);
+  }
+  if (p === '/cy/cam/seg') {
+    const u = url.searchParams.get('u') || '';
+    if (!u) return new Response('missing u', { status: 400, headers: CORS });
+    return camStream(u, req);
+  }
+  if (p === '/cy/cam/img') {
+    const u = url.searchParams.get('u') || '';
+    if (!u) return new Response('missing u', { status: 400, headers: CORS });
+    return camImage(u);
+  }
+  return cyJson({ ok: false, error: 'unknown cyber route' }, 404);
+}
+
+
 export default {
   async scheduled(event, env, ctx) {
     console.log('cron-fire ' + (event && event.cron ? event.cron : '?'));
@@ -641,6 +1086,10 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (url.pathname.indexOf('/cy/') === 0) {
+      try { return await cyberRoute(req, url, env); }
+      catch (e) { return cyFail(String(e && e.message || e)); }
+    }
     if (url.pathname === '/dl') {
       const u = url.searchParams.get('u') || '';
       if (!u) return new Response('missing u', { status: 400, headers: CORS });
