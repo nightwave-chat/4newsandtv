@@ -635,13 +635,17 @@ async function cyFetch(url, opt = {}) {
 }
 
 /* KV-backed cache: keeps NVD/KEV/HIBP calls rare enough to stay inside their free limits */
-async function cyCache(env, key, ttl, loader) {
+async function cyCache(env, key, ttl, loader, opts) {
+  const keepFailures = !(opts && opts.cacheFailures === false);
+  const isFail = (v) => !!v && v.ok === false;
   try {
     const raw = await env.NW.get('cy:' + key);
-    if (raw) { const o = JSON.parse(raw); if (o && o.exp > Date.now()) return o.v; }
+    if (raw) { const o = JSON.parse(raw); if (o && o.exp > Date.now() && (keepFailures || !isFail(o.v))) return o.v; }
   } catch (e) { }
   const v = await loader();
-  try { await env.NW.put('cy:' + key, JSON.stringify({ exp: Date.now() + ttl * 1000, v }), { expirationTtl: Math.max(120, ttl) }); } catch (e) { }
+  if (keepFailures || !isFail(v)) {
+    try { await env.NW.put('cy:' + key, JSON.stringify({ exp: Date.now() + ttl * 1000, v }), { expirationTtl: Math.max(120, ttl) }); } catch (e) { }
+  }
   return v;
 }
 
@@ -918,15 +922,21 @@ async function cyTle(url, env) {
   const g = (url.searchParams.get('g') || 'stations').toLowerCase();
   if (!CY_TLE_GROUPS[g]) return cyJson({ ok: false, error: 'unknown group' }, 400);
   return cyCache(env, 'tle:' + g, 3600, async () => {
-    try {
-      const target = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=' + CY_TLE_GROUPS[g] + '&FORMAT=tle';
-      const r = await cyFetch(target, { headers: { Accept: 'text/plain' }, timeout: 20000 });
-      if (!r.ok) return { ok: false, status: r.status, error: 'celestrak returned ' + r.status };
-      const text = await r.text();
-      if (text.indexOf('1 ') < 0) return { ok: false, error: 'no TLE lines in response' };
-      return { ok: true, group: g, source: 'celestrak.org', fetched_at: new Date().toISOString(), tle: clip(text, 900000) };
-    } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
-  });
+    const target = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=' + CY_TLE_GROUPS[g] + '&FORMAT=tle';
+    let last = { ok: false, error: 'celestrak unreachable' };
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) await new Promise((r) => setTimeout(r, 700 * attempt));
+      try {
+        const r = await cyFetch(target, { headers: { Accept: 'text/plain' }, timeout: 20000 });
+        if (!r.ok) { last = { ok: false, status: r.status, error: 'celestrak returned ' + r.status }; continue; }
+        const text = await r.text();
+        if (text.indexOf('1 ') < 0) { last = { ok: false, error: 'no TLE lines in response' }; continue; }
+        return { ok: true, group: g, source: 'celestrak.org', fetched_at: new Date().toISOString(), tle: clip(text, 900000) };
+      } catch (e) { last = { ok: false, error: String((e && e.message) || e) }; }
+    }
+    last.tries = 3;
+    return last;
+  }, { cacheFailures: false });
 }
 
 /* ---------- breach check (HIBP when a key is set, free mirror otherwise) ---------- */
