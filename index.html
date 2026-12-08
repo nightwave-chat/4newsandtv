@@ -2613,8 +2613,8 @@ function stampHtml(s, maxH){
 
 /* ---------- live data: newest snapshot from the data branch, baked files stay as the fallback ---------- */
 var LIVE_WORKER = "https://nightwave-live.ayman-edu-club.workers.dev/live.json";
-var LIVE_API = "https://api.github.com/repos/nightwave-chat/nightwave-live/contents/live.json?ref=data";
-var LIVE_RAW = "https://raw.githubusercontent.com/nightwave-chat/nightwave-live/data/live.json";
+var LIVE_API = "https://api.github.com/repos/nightwave-chat/4newsandtv/contents/live.json?ref=data";
+var LIVE_RAW = "https://raw.githubusercontent.com/nightwave-chat/4newsandtv/data/live.json";
 var liveInfo = { src: "baked", gen: "", err: "" };
 function liveGet(url, headers){
   var ac = new AbortController(), tm = setTimeout(function(){ ac.abort(); }, 10000);
