@@ -1193,7 +1193,7 @@ async function openskyBox(lat, lon, r) {
   const dLat = r / 60;
   const dLon = dLat / Math.max(0.2, Math.cos(lat * Math.PI / 180));
   const q = '?lamin=' + (lat - dLat).toFixed(2) + '&lomin=' + (lon - dLon).toFixed(2) + '&lamax=' + (lat + dLat).toFixed(2) + '&lomax=' + (lon + dLon).toFixed(2);
-  const r2 = await cyFetch('https://opensky-network.org/api/states/all' + q, { headers: { Accept: 'application/json' }, timeout: 15000 });
+  const r2 = await cyFetch('https://opensky-network.org/api/states/all' + q, { headers: { Accept: 'application/json' }, timeout: 8000 });
   if (!r2.ok) return { ok: false, status: r2.status, error: 'opensky returned ' + r2.status };
   const j = await r2.json();
   const ac = [];
@@ -1216,6 +1216,65 @@ async function openskyBox(lat, lon, r) {
   return { ok: true, source: 'opensky (anonymous)', center: { lat, lon, r }, fetched_at: new Date().toISOString(), source_now: j.time ? j.time * 1000 : null, count: ac.length, total: ac.length, ac };
 }
 
+function adsbNorm(j) {
+  const src = (j && (j.ac || j.aircraft)) || [];
+  const ac = [];
+  for (const a of src) {
+    if (typeof a.lat !== 'number' || typeof a.lon !== 'number') continue;
+    ac.push({
+      hex: a.hex || '',
+      cs: clip(String(a.flight || '').trim(), 10),
+      reg: clip(String(a.r || ''), 12),
+      type: clip(String(a.t || ''), 10),
+      alt: typeof a.alt_baro === 'number' ? a.alt_baro : null,
+      gs: typeof a.gs === 'number' ? Math.round(a.gs) : null,
+      trk: typeof a.track === 'number' ? Math.round(a.track) : null,
+      vs: typeof a.baro_rate === 'number' ? Math.round(a.baro_rate) : null,
+      lat: Math.round(a.lat * 10000) / 10000,
+      lon: Math.round(a.lon * 10000) / 10000,
+      seen: typeof a.seen_pos === 'number' ? Math.round(a.seen_pos * 10) / 10 : null
+    });
+  }
+  return ac;
+}
+
+/* one provider, one box: adsb.lol and adsb.fi both serve the same /v2 shape */
+async function adsbBox(host, base, lat, lon, r) {
+  const t0 = Date.now();
+  try {
+    const rr = await cyFetch(base + '/v2/lat/' + lat + '/lon/' + lon + '/dist/' + r, { headers: { Accept: 'application/json' }, timeout: 8000 });
+    if (!rr.ok) return { ok: false, host, ms: Date.now() - t0, error: host + ' returned ' + rr.status };
+    const j = await rr.json();
+    const ac = adsbNorm(j);
+    const now = j && j.now != null ? (j.now < 1e12 ? j.now * 1000 : j.now) : null;
+    return { ok: true, host, ms: Date.now() - t0, source: host, center: { lat, lon, r }, fetched_at: new Date().toISOString(), source_now: now, count: ac.length, total: (j && j.total) || ac.length, ac };
+  } catch (e) {
+    return { ok: false, host, ms: Date.now() - t0, error: host + ' ' + String((e && e.message) || e) };
+  }
+}
+
+/* first provider to answer with data wins; every failure is kept for the honest error line */
+function firstAdsbOk(list) {
+  return new Promise((resolve) => {
+    const fails = [];
+    let left = list.length;
+    list.forEach((p) => {
+      p.then((v) => {
+        if (v && v.ok) resolve(v);
+        else { fails.push(v || { ok: false, error: 'no answer' }); if (--left === 0) resolve({ ok: false, fails }); }
+      }, (e) => {
+        fails.push({ ok: false, error: String((e && e.message) || e) });
+        if (--left === 0) resolve({ ok: false, fails });
+      });
+    });
+  });
+}
+
+const ADSB_PROVIDERS = [
+  ['api.adsb.lol', 'https://api.adsb.lol'],
+  ['opendata.adsb.fi', 'https://opendata.adsb.fi']
+];
+
 async function cyAdsb(url, env) {
   const num = (v, dflt, lo, hi) => {
     const n = parseFloat(v);
@@ -1227,47 +1286,14 @@ async function cyAdsb(url, env) {
   const r = Math.round(num(url.searchParams.get('r'), 250, 25, 250));
   const key = 'adsb:' + lat.toFixed(2) + ':' + lon.toFixed(2) + ':' + r;
   return cyCache(env, key, ADSB_TTL, async () => {
-    try {
-      const target = 'https://api.adsb.lol/v2/lat/' + lat + '/lon/' + lon + '/dist/' + r;
-      let rr = null, first = '';
-      try {
-        rr = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 10000 });
-        if (!rr.ok) first = 'adsb.lol returned ' + rr.status;
-      } catch (e) { first = 'adsb.lol ' + String((e && e.message) || e); }
-      if (!rr || !rr.ok) {
-        const fb = await openskyBox(lat, lon, r);
-        if (fb && fb.ok) { fb.note = first + ', fell back to OpenSky'; return fb; }
-        return { ok: false, status: rr ? rr.status : null, error: first + (fb && fb.error ? ' · ' + fb.error : '') };
-      }
-      const j = await rr.json();
-      const ac = [];
-      for (const a of (j.ac || [])) {
-        if (typeof a.lat !== 'number' || typeof a.lon !== 'number') continue;
-        ac.push({
-          hex: a.hex || '',
-          cs: clip(String(a.flight || '').trim(), 10),
-          reg: clip(String(a.r || ''), 12),
-          type: clip(String(a.t || ''), 10),
-          alt: typeof a.alt_baro === 'number' ? a.alt_baro : null,
-          gs: typeof a.gs === 'number' ? Math.round(a.gs) : null,
-          trk: typeof a.track === 'number' ? Math.round(a.track) : null,
-          vs: typeof a.baro_rate === 'number' ? Math.round(a.baro_rate) : null,
-          lat: Math.round(a.lat * 10000) / 10000,
-          lon: Math.round(a.lon * 10000) / 10000,
-          seen: typeof a.seen_pos === 'number' ? Math.round(a.seen_pos * 10) / 10 : null
-        });
-      }
-      return {
-        ok: true,
-        source: 'api.adsb.lol',
-        center: { lat, lon, r },
-        fetched_at: new Date().toISOString(),
-        source_now: j.now || null,
-        count: ac.length,
-        total: j.total || ac.length,
-        ac
-      };
-    } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+    const got = await firstAdsbOk(ADSB_PROVIDERS.map(([h, b]) => adsbBox(h, b, lat, lon, r)));
+    if (got && got.ok) return got;
+    const reasons = ((got && got.fails) || []).map((f) => f.error).join(' · ');
+    let fb = null;
+    try { fb = await openskyBox(lat, lon, r); }
+    catch (e) { fb = { ok: false, error: 'opensky ' + String((e && e.message) || e) }; }
+    if (fb && fb.ok) { fb.note = reasons + ', fell back to OpenSky'; return fb; }
+    return { ok: false, status: null, error: reasons + (fb && fb.error ? ' · ' + fb.error : '') };
   }, { cacheFailures: false });
 }
 
