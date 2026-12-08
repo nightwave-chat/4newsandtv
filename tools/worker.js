@@ -531,6 +531,95 @@ async function proxyHls(u, req) {
   return new Response(r.body, { status: 200, headers: h });
 }
 
+/* ---------- archive.org proxy for the ARCHIVE tab ----------
+ * The dashboard's archive search, item pages, thumbnails, playback and downloads all go
+ * through this Worker, so a network that blocks archive.org still works: the page never
+ * contacts archive.org itself. Only archive.org is ever fetched, and the upstream host and
+ * path shape are fixed here, so this is not an open proxy.
+ *   GET /ia/search?<beta params>   -> services/search/beta/page_production
+ *   GET /ia/adv?<advanced params>  -> advancedsearch.php
+ *   GET /ia/meta/<id>              -> metadata/<id>
+ *   GET /ia/img/<id>               -> services/img/<id> (thumbnail, streamed)
+ *   GET /ia/raw/<id>/<path>        -> download/<id>/<path>, streamed inline, Range aware
+ *   GET /ia/dl/<id>/<path>         -> same file as an attachment, with its real file name
+ */
+const IA_BASE = 'https://archive.org';
+const IA_UA = UA;
+
+function iaPart(p) {
+  if (!p || p.indexOf('..') >= 0 || p.length > 120 || /[\/\\?#]/.test(p)) return '';
+  return p;
+}
+
+function iaSplit(pathname, prefix) {
+  const rest = pathname.slice(prefix.length);
+  if (!rest) return null;
+  const parts = rest.split('/');
+  let id;
+  try { id = decodeURIComponent(parts.shift() || ''); } catch (e) { return null; }
+  if (!iaPart(id)) return null;
+  let tail = [];
+  try { tail = parts.map(decodeURIComponent); } catch (e) { return null; }
+  if (!tail.every(iaPart)) return null;
+  return { id, path: tail.join('/') };
+}
+
+async function iaUpstream(target, req, opts) {
+  const inH = { 'User-Agent': IA_UA, Accept: (opts && opts.accept) || '*/*', 'Accept-Language': 'en,ar;q=0.8' };
+  const rng = req && req.headers.get('Range');
+  if (rng && !(opts && opts.noRange)) inH.Range = rng;
+  try {
+    return await fetch(target, { headers: inH, redirect: 'follow' });
+  } catch (e) {
+    return null;
+  }
+}
+
+async function iaStream(url, req, prefix, attach) {
+  const p = iaSplit(url.pathname, prefix);
+  if (!p || !p.path) return new Response('bad archive path', { status: 400, headers: CORS });
+  const target = IA_BASE + '/download/' + encodeURIComponent(p.id) + '/' + p.path.split('/').map(encodeURIComponent).join('/');
+  const r = await iaUpstream(target, req, {});
+  if (!r) return new Response('archive unreachable', { status: 502, headers: CORS });
+  if (r.status === 401 || r.status === 403) return new Response('file is restricted on archive.org', { status: 403, headers: CORS });
+  if (!r.ok && r.status !== 206) return new Response('archive returned ' + r.status, { status: 502, headers: CORS });
+  const h = new Headers(CORS);
+  ['Content-Type', 'Content-Length', 'Content-Range', 'Accept-Ranges', 'ETag', 'Last-Modified'].forEach(function (k) {
+    const v = r.headers.get(k); if (v) h.set(k, v);
+  });
+  if (!h.get('Accept-Ranges')) h.set('Accept-Ranges', 'bytes');
+  const name = (p.path.split('/').pop() || 'download').replace(/["\\\r\n]/g, '_');
+  h.set('Content-Disposition', (attach ? 'attachment' : 'inline') + '; filename="' + name + '"; filename*=UTF-8\'\'' + encodeURIComponent(name));
+  h.set('Cache-Control', attach ? 'private, max-age=0' : 'public, max-age=86400');
+  return new Response(r.body, { status: r.status === 206 ? 206 : 200, headers: h });
+}
+
+async function iaJson(url, pathname) {
+  const qs = url.searchParams.toString();
+  const target = IA_BASE + pathname + (qs ? '?' + qs : '');
+  const r = await iaUpstream(target, null, { accept: 'application/json' });
+  if (!r) return new Response('archive unreachable', { status: 502, headers: CORS });
+  if (!r.ok) return new Response('archive returned ' + r.status, { status: 502, headers: CORS });
+  const body = await r.text();
+  const h = new Headers(CORS);
+  h.set('Content-Type', 'application/json; charset=utf-8');
+  return new Response(body, { status: 200, headers: h });
+}
+
+async function iaImage(url, prefix) {
+  const p = iaSplit(url.pathname, prefix);
+  if (!p) return new Response('bad archive id', { status: 400, headers: CORS });
+  const r = await iaUpstream(IA_BASE + '/services/img/' + encodeURIComponent(p.id), null, {});
+  if (!r) return new Response('archive unreachable', { status: 502, headers: CORS });
+  if (!r.ok) return new Response('archive returned ' + r.status, { status: r.status === 404 ? 404 : 502, headers: CORS });
+  const h = new Headers(CORS);
+  ['Content-Type', 'Content-Length', 'ETag', 'Last-Modified'].forEach(function (k) {
+    const v = r.headers.get(k); if (v) h.set(k, v);
+  });
+  h.set('Cache-Control', 'public, max-age=86400');
+  return new Response(r.body, { status: 200, headers: h });
+}
+
 export default {
   async scheduled(event, env, ctx) {
     console.log('cron-fire ' + (event && event.cron ? event.cron : '?'));
@@ -581,6 +670,16 @@ export default {
       if (!u) return new Response('missing u', { status: 400, headers: CORS });
       return proxyFile(u, req, url.searchParams.get('fn') || '');
     }
+    if (url.pathname === '/ia/search') return iaJson(url, '/services/search/beta/page_production/');
+    if (url.pathname === '/ia/adv') return iaJson(url, '/advancedsearch.php');
+    if (url.pathname === '/ia/meta/') {
+      const id = iaSplit(url.pathname, '/ia/meta/');
+      if (!id) return new Response('bad archive id', { status: 400, headers: CORS });
+      return iaJson(url, '/metadata/' + encodeURIComponent(id.id));
+    }
+    if (url.pathname.indexOf('/ia/img/') === 0) return iaImage(url, '/ia/img/');
+    if (url.pathname.indexOf('/ia/raw/') === 0) return iaStream(url, req, '/ia/raw/', false);
+    if (url.pathname.indexOf('/ia/dl/') === 0) return iaStream(url, req, '/ia/dl/', true);
     if (url.pathname === '/reddit') return proxyReddit(url);
     if (url.pathname === '/feed') return proxyFeed(url);
     if (url.pathname === '/refresh') {

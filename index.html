@@ -2770,6 +2770,7 @@ var iaQ = "", iaSort = "relevance", iaPage = 1, iaRows = 50, iaBusy = false;
 var iaState = { q: "", docs: [], found: 0, err: "", at: "", page: 1 };
 var iaCache = {};
 var IA_MAX = 10000;
+var IA_W = "https://nightwave-live.ayman-edu-club.workers.dev";
 var IA_DL = "https://nightwave-live.ayman-edu-club.workers.dev/dl?u=";
 var IA_MV = "https://nightwave-live.ayman-edu-club.workers.dev/media?u=";
 
@@ -2878,7 +2879,7 @@ function iaBackUrl(qstr, sort, page, rows) {
   p.set("client_url", "https://archive.org/search?query=" + qstr);
   if (sort === "downloads") p.set("sort", "downloads:desc");
   else if (sort === "newest") p.set("sort", "publicdate:desc");
-  return "https://archive.org/services/search/beta/page_production/?" + p.toString();
+  return IA_W + "/ia/search?" + p.toString();
 }
 function iaAggUrl(qstr) {
   var p = new URLSearchParams();
@@ -2886,7 +2887,7 @@ function iaAggUrl(qstr) {
   p.set("hits_per_page", "0");
   p.set("aggregations_size", "12");
   p.set("client_url", "https://archive.org/search?query=" + qstr);
-  return "https://archive.org/services/search/beta/page_production/?" + p.toString();
+  return IA_W + "/ia/search?" + p.toString();
 }
 function iaOldUrl(qstr, sort, page, rows) {
   var p = new URLSearchParams();
@@ -2897,7 +2898,7 @@ function iaOldUrl(qstr, sort, page, rows) {
   p.set("output", "json");
   if (sort === "downloads") p.append("sort[]", "downloads desc");
   if (sort === "newest") p.append("sort[]", "date desc");
-  return "https://archive.org/advancedsearch.php?" + p.toString();
+  return IA_W + "/ia/adv?" + p.toString();
 }
 function iaNorm(f) {
   var t = f.title; if (Object.prototype.toString.call(t) === "[object Array]") t = t[0];
@@ -2996,7 +2997,7 @@ function iaCard(d, i) {
   var cr = d.creator; if (Object.prototype.toString.call(cr) === "[object Array]") cr = cr.join(" · ");
   var yr = d.year || (d.date ? String(d.date).slice(0, 4) : "");
   return '<div class="iac" data-id="' + iaEsc(id) + '" role="button" tabindex="0">'
-    + '<img loading="lazy" src="https://archive.org/services/img/' + encodeURIComponent(id) + '" alt="" onerror="this.style.display=\'none\'">'
+    + '<img loading="lazy" src="' + IA_W + '/ia/img/' + encodeURIComponent(id) + '" alt="" onerror="this.style.display=\'none\'">'
     + '<div class="iacb"><div class="iatt" dir="auto">' + iaEsc(t) + '</div>'
     + '<div class="iam">' + (cr ? iaEsc(String(cr)).slice(0, 60) + ' · ' : '') + (yr ? iaEsc(yr) + ' · ' : '') + iaEsc(iaTypeAr(d.mediatype))
     + (d.downloads ? ' · ⤓ ' + Number(d.downloads).toLocaleString("en-US") : '') + '</div></div></div>';
@@ -3126,7 +3127,7 @@ window.openIaItem = function (id) {
   pv.classList.add("on");
   pv.innerHTML = '<div class="pvh"><span>📦 ' + iaEsc(id) + '</span><button id="pvx" aria-label="close">✕</button></div><div class="pvb"><div class="status">بنجيب بيانات العنصر…</div></div>';
   document.getElementById("pvx").onclick = closePreview;
-  fetch("https://archive.org/metadata/" + encodeURIComponent(id), { headers: { Accept: "application/json" } })
+  fetch(IA_W + "/ia/meta/" + encodeURIComponent(id), { headers: { Accept: "application/json" } })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (d) {
       var m = d.metadata || {};
@@ -3146,9 +3147,9 @@ window.openIaItem = function (id) {
         var gb = GOOD.test(String(b.format || "") + " " + b.name) ? 0 : 1;
         return ga - gb;
       });
-      var raw = function (f) { return "https://archive.org/download/" + encodeURIComponent(id) + "/" + f.name.split("/").map(encodeURIComponent).join("/"); };
-      var dl = raw;
-      var mv = function (f) { return IA_MV + encodeURIComponent(raw(f)); };
+      var raw = function (f) { return IA_W + "/ia/raw/" + encodeURIComponent(id) + "/" + f.name.split("/").map(encodeURIComponent).join("/"); };
+      var dl = function (f) { return raw(f).replace("/ia/raw/", "/ia/dl/"); };
+      var mv = raw;
       var pick = function (re) {
         for (var i = 0; i < files.length; i++) {
           var f = files[i], fmt = String(f.format || ""), nm = String(f.name || "");
@@ -3170,7 +3171,7 @@ window.openIaItem = function (id) {
         return '<div class="iaf">'
           + '<span class="iafn" dir="ltr">' + iaEsc(f.name) + '</span>'
           + '<span class="iafm">' + iaEsc(f.format || "") + (f.size ? " · " + iaSize(f.size) : "") + '</span>'
-          + '<a href="' + IA_DL + encodeURIComponent(dl(f)) + '">⤓ تحميل</a></div>';
+          + '<a href="' + dl(f) + '" download>⤓ تحميل</a></div>';
       }).join("");
       pv.innerHTML = '<div class="pvh"><span>📦 ' + iaEsc(m.title || id) + '</span><button id="pvx" aria-label="close">✕</button></div><div class="pvb">'
         + '<div class="pvt" dir="auto">' + iaEsc(m.title || id) + '</div>'
@@ -3182,7 +3183,7 @@ window.openIaItem = function (id) {
         +     '<div class="iah">الملفات القابلة للتحميل (' + files.length + ')' + (files.length > shown.length ? ' — أول ' + shown.length : '') + '</div>'
         +     (rows || '<div class="status">' + (locked ? "ملفات محمية على archive.org" : "مفيش ملفات قابلة للتحميل في العنصر ده.") + '</div>')
         +     ((locked && rows) ? '<div class="pvm">🔒 ' + locked + ' ملف محمي في العنصر ده مش بيظهر هنا.</div>' : '')
-        +     ((!rows && locked) ? '<div class="pvn"><a href="https://archive.org/details/' + encodeURIComponent(id) + '" target="_blank" rel="noopener noreferrer">افتح العنصر على archive.org</a></div>' : '')
+        +     
         +     '<div class="pvn">الملفات المحمية على الأرشيف بتفضل محمية، ومفيش تنزيل جماعي.</div>'
         +   '</div>'
         + '</div>'
@@ -3736,7 +3737,7 @@ window.nwLangHub = function () {
 
 /* ---------- comics shelf + in-page reader ---------- */
 (function () {
-  var CDN = "https://archive.org/download/";
+  var CDN = IA_W + "/ia/raw/";
   var SECTIONS = [
     { k: "horror", ar: "رعب وخيال", en: "Horror & sci-fi", items: [
       { id: "tales-from-the-crypt-17", ar: "حكايات من القبو #١٧", en: "Tales from the Crypt #17", y: 1950 },
@@ -3778,7 +3779,7 @@ window.nwLangHub = function () {
   function key(id) { return "nwc.cm." + id; }
   function savedPage(id) { try { var v = parseInt(localStorage.getItem(key(id)) || "0", 10); return isNaN(v) || v < 0 ? 0 : v; } catch (e) { return 0; } }
   function savePage(id, p) { try { localStorage.setItem(key(id), String(p)); } catch (e) {} }
-  function cover(it) { return "https://archive.org/services/img/" + it.id; }
+  function cover(it) { return IA_W + "/ia/img/" + it.id; }
   function coverFallback(it) { return CDN + it.id + "/page/n0_w400.jpg"; }
   function pageURL(it, p, w) { return CDN + it.id + "/page/n" + p + "_w" + (w || 800) + ".jpg"; }
 
@@ -3954,7 +3955,7 @@ window.nwIaRel = function (id, m) {
     return "";
   }
   function runQuery(q, g, id, attempt) {
-    var u = "https://archive.org/services/search/beta/page_production/?user_query=" + encodeURIComponent(q)
+    var u = IA_W + "/ia/search?user_query=" + encodeURIComponent(q)
       + "&hits_per_page=12&page=1&aggregations_size=0";
     return fetch(u, { headers: { Accept: "application/json" } })
       .then(function (r) { return r.json(); })
