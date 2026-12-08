@@ -924,19 +924,223 @@ async function cyTle(url, env) {
   return cyCache(env, 'tle:' + g, 3600, async () => {
     const target = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=' + CY_TLE_GROUPS[g] + '&FORMAT=tle';
     let last = { ok: false, error: 'celestrak unreachable' };
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       if (attempt) await new Promise((r) => setTimeout(r, 700 * attempt));
       try {
-        const r = await cyFetch(target, { headers: { Accept: 'text/plain' }, timeout: 20000 });
+        const r = await cyFetch(target, { headers: { Accept: 'text/plain' }, timeout: 8000 });
         if (!r.ok) { last = { ok: false, status: r.status, error: 'celestrak returned ' + r.status }; continue; }
         const text = await r.text();
         if (text.indexOf('1 ') < 0) { last = { ok: false, error: 'no TLE lines in response' }; continue; }
         return { ok: true, group: g, source: 'celestrak.org', fetched_at: new Date().toISOString(), tle: clip(text, 900000) };
       } catch (e) { last = { ok: false, error: String((e && e.message) || e) }; }
     }
-    last.tries = 3;
+    last.tries = 2;
     return last;
   }, { cacheFailures: false });
+}
+
+/* ---------- watchlist + scheduled monitoring ---------- */
+const WATCH_LIST = 'watch:list';
+const WATCH_EVENTS = 'watch:events';
+const WATCH_LAST = 'watch:last';
+const WATCH_SNAP = (d) => 'watch:snap:' + d;
+const WATCH_MAX = 20;
+const WATCH_PER_RUN = 3;
+const WATCH_DNS_TYPES = ['A', 'NS'];
+
+function okDomain(d) {
+  return /^[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?)+$/i.test(d) && d.length <= 253;
+}
+
+async function getWatch(env) {
+  try {
+    const raw = await env.NW.get(WATCH_LIST);
+    const j = raw ? JSON.parse(raw) : [];
+    return Array.isArray(j) ? j : [];
+  } catch (e) { return []; }
+}
+
+async function dohSet(name, type) {
+  try {
+    const r = await cyFetch('https://dns.google/resolve?name=' + encodeURIComponent(name) + '&type=' + type, { headers: { Accept: 'application/dns-json' }, timeout: 12000 });
+    if (!r.ok) return { error: 'dns HTTP ' + r.status };
+    const j = await r.json();
+    return { values: (j.Answer || []).map((a) => String(a.data)).sort() };
+  } catch (e) { return { error: String((e && e.message) || e) }; }
+}
+
+async function certInfo(d) {
+  try {
+    const r = await cyFetch('https://crt.sh/?q=' + encodeURIComponent(d) + '&output=json&exclude=expired&deduplicate=Y', { headers: { Accept: 'application/json' }, timeout: 12000 });
+    if (!r.ok) return { error: 'crt.sh HTTP ' + r.status };
+    const text = await r.text();
+    let j; try { j = JSON.parse(text); } catch (e) { return { error: 'bad crt.sh json' }; }
+    if (!Array.isArray(j) || !j.length) return { error: 'no certs found' };
+    let best = null;
+    for (const c of j) { if (!best || String(c.not_after) > String(best.not_after)) best = c; }
+    return { newest_id: String(best.id || ''), not_after: String(best.not_after || ''), issuer: clip(String(best.issuer_name || ''), 120), serial: String(best.serial_number || '') };
+  } catch (e) { return { error: String((e && e.message) || e) }; }
+}
+
+async function snapshotHost(d) {
+  const dns = {};
+  for (const t of WATCH_DNS_TYPES) { const r = await dohSet(d, t); dns[t] = r.values || []; }
+  const cert = await certInfo(d);
+  let cves = [], ports = [], cpes = [], http = null;
+  const ip = (dns.A || [])[0];
+  if (ip) {
+    try {
+      const r = await cyFetch('https://internetdb.shodan.io/' + encodeURIComponent(ip), { timeout: 12000 });
+      if (r.ok) {
+        const j = await r.json();
+        cves = (j.vulns || []).slice().sort();
+        ports = (j.ports || []).slice().sort((a, b) => a - b);
+        cpes = (j.cpes || []).slice().sort();
+      }
+    } catch (e) { }
+  }
+  try {
+    const r = await cyFetch('https://' + d + '/', { headers: { Accept: 'text/html,application/xhtml+xml' }, timeout: 15000 });
+    const text = await r.text();
+    const buf = new TextEncoder().encode(text.slice(0, 32768));
+    const h = await crypto.subtle.digest('SHA-256', buf);
+    const hash = Array.from(new Uint8Array(h)).slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+    http = { status: r.status, server: clip(r.headers.get('server') || '', 60), hash };
+  } catch (e) { http = { error: String((e && e.message) || e) }; }
+  return { at: new Date().toISOString(), dns, cert, cves, ports, cpes, http };
+}
+
+function certDaysLeft(notAfter) {
+  const ms = Date.parse(notAfter);
+  if (isNaN(ms)) return null;
+  return Math.round((ms - Date.now()) / 86400000);
+}
+
+function diffSnap(prev, cur) {
+  const ch = [];
+  for (const t of WATCH_DNS_TYPES) {
+    const a = new Set(((prev.dns || {})[t]) || []);
+    const b = new Set(((cur.dns || {})[t]) || []);
+    const added = Array.from(b).filter((x) => !a.has(x));
+    const removed = Array.from(a).filter((x) => !b.has(x));
+    if (added.length) ch.push({ kind: 'dns.' + t.toLowerCase() + '.added', detail: added.join(', ') });
+    if (removed.length) ch.push({ kind: 'dns.' + t.toLowerCase() + '.removed', detail: removed.join(', ') });
+  }
+  const pc = prev.cert || {}, cc = cur.cert || {};
+  if (pc.newest_id && cc.newest_id && pc.newest_id !== cc.newest_id) {
+    ch.push({ kind: 'cert.changed', detail: 'newest cert id ' + pc.newest_id + ' -> ' + cc.newest_id + ', not after ' + cc.not_after });
+  }
+  if (cc.not_after) {
+    const dNow = certDaysLeft(cc.not_after);
+    const dPrev = pc.not_after ? certDaysLeft(pc.not_after) : null;
+    const crossed30 = dNow !== null && dNow <= 30 && (dPrev === null || dPrev > 30);
+    const crossed7 = dNow !== null && dNow <= 7 && (dPrev === null || dPrev > 7);
+    if (crossed30 || crossed7) ch.push({ kind: 'cert.expiring', detail: 'expires in ' + dNow + ' days (' + cc.not_after + ')' });
+  }
+  const pv = new Set(prev.cves || []), cv = new Set(cur.cves || []);
+  const addedCves = Array.from(cv).filter((x) => !pv.has(x));
+  if (addedCves.length) ch.push({ kind: 'cve.new', detail: addedCves.slice(0, 25).join(', ') + (addedCves.length > 25 ? ' +' + (addedCves.length - 25) + ' more' : '') });
+  const pp = new Set(prev.ports || []), cp = new Set(cur.ports || []);
+  const addedPorts = Array.from(cp).filter((x) => !pp.has(x));
+  if (addedPorts.length) ch.push({ kind: 'port.open', detail: addedPorts.join(', ') });
+  if (prev.http && cur.http && prev.http.hash && cur.http.hash && prev.http.hash !== cur.http.hash) {
+    ch.push({ kind: 'http.content', detail: 'page content hash changed (HTTP ' + cur.http.status + ')' });
+  }
+  return ch;
+}
+
+async function runWatch(env, only) {
+  const list = await getWatch(env);
+  let hosts;
+  if (only) hosts = list.filter((x) => x.d === only);
+  else if (list.length <= WATCH_PER_RUN) hosts = list.slice();
+  else {
+    let cur = 0;
+    try { cur = parseInt((await env.NW.get('watch:cursor')) || '0', 10) || 0; } catch (e) { cur = 0; }
+    hosts = [];
+    for (let i = 0; i < WATCH_PER_RUN; i++) hosts.push(list[(cur + i) % list.length]);
+    try { await env.NW.put('watch:cursor', String((cur + WATCH_PER_RUN) % list.length)); } catch (e) { }
+  }
+  let events = [];
+  try { const raw = await env.NW.get(WATCH_EVENTS); events = raw ? JSON.parse(raw) : []; if (!Array.isArray(events)) events = []; } catch (e) { events = []; }
+  const last = { at: new Date().toISOString(), results: {} };
+  const out = [];
+  for (const h of hosts) {
+    try {
+      const cur = await snapshotHost(h.d);
+      let prev = null;
+      try { const raw = await env.NW.get(WATCH_SNAP(h.d)); prev = raw ? JSON.parse(raw) : null; } catch (e) { prev = null; }
+      const changes = prev ? diffSnap(prev, cur) : [];
+      await env.NW.put(WATCH_SNAP(h.d), JSON.stringify(cur), { expirationTtl: 60 * 60 * 24 * 180 });
+      if (prev) {
+        for (const c of changes) events.push({ at: cur.at, host: h.d, kind: c.kind, detail: c.detail });
+        h.changes = (h.changes || 0) + changes.length;
+      }
+      h.last = cur.at;
+      last.results[h.d] = { ok: true, at: cur.at, changes: changes.length, baseline: !prev };
+      out.push({ d: h.d, baseline: !prev, changes });
+    } catch (e) {
+      const msg = String((e && e.message) || e);
+      last.results[h.d] = { ok: false, at: last.at, error: msg };
+      out.push({ d: h.d, error: msg });
+    }
+  }
+  events = events.slice(-100);
+  try {
+    await env.NW.put(WATCH_EVENTS, JSON.stringify(events), { expirationTtl: 60 * 60 * 24 * 90 });
+    await env.NW.put(WATCH_LIST, JSON.stringify(list));
+    await env.NW.put(WATCH_LAST, JSON.stringify(last));
+  } catch (e) { }
+  return { checked: hosts.length, results: out, recent_events: events.slice(-10) };
+}
+
+async function cyWatch(url, env) {
+  const p = url.pathname;
+  const d = (url.searchParams.get('d') || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  if (p === '/cy/watch/list') {
+    const hosts = await getWatch(env);
+    let last = null;
+    try { const raw = await env.NW.get(WATCH_LAST); last = raw ? JSON.parse(raw) : null; } catch (e) { last = null; }
+    let events = [];
+    try { const raw = await env.NW.get(WATCH_EVENTS); events = raw ? JSON.parse(raw) : []; } catch (e) { events = []; }
+    return cyJson({ ok: true, hosts, last, events: (events || []).slice(-30).reverse() });
+  }
+  if (p === '/cy/watch/add') {
+    if (!okDomain(d)) return cyJson({ ok: false, error: 'bad domain' }, 400);
+    const list = await getWatch(env);
+    if (list.some((x) => x.d === d)) return cyJson({ ok: false, error: 'already watched', hosts: list }, 400);
+    if (list.length >= WATCH_MAX) return cyJson({ ok: false, error: 'watchlist full (' + WATCH_MAX + ')' }, 400);
+    list.push({ d, added: new Date().toISOString(), changes: 0 });
+    await env.NW.put(WATCH_LIST, JSON.stringify(list));
+    const run = await runWatch(env, d);
+    const first = run.results[0] || {};
+    return cyJson({ ok: true, host: d, baseline: first.baseline !== false, error: first.error || null, hosts: await getWatch(env) });
+  }
+  if (p === '/cy/watch/remove') {
+    const list = await getWatch(env);
+    const next = list.filter((x) => x.d !== d);
+    if (next.length === list.length) return cyJson({ ok: false, error: 'not watched' }, 400);
+    await env.NW.put(WATCH_LIST, JSON.stringify(next));
+    try { await env.NW.delete(WATCH_SNAP(d)); } catch (e) { }
+    return cyJson({ ok: true, hosts: next });
+  }
+  if (p === '/cy/watch/run') {
+    const only = d || '';
+    const list = await getWatch(env);
+    if (!only && !list.length) return cyJson({ ok: true, checked: 0, results: [], recent_events: [] });
+    if (only && !list.some((x) => x.d === only)) return cyJson({ ok: false, error: 'not watched' }, 400);
+    const run = await runWatch(env, only);
+    return cyJson(Object.assign({ ok: true }, run));
+  }
+  if (p === '/cy/watch/events') {
+    const n = Math.min(100, Math.max(1, parseInt(url.searchParams.get('n') || '20', 10) || 20));
+    let events = [];
+    try { const raw = await env.NW.get(WATCH_EVENTS); events = raw ? JSON.parse(raw) : []; } catch (e) { events = []; }
+    let last = null;
+    try { const raw = await env.NW.get(WATCH_LAST); last = raw ? JSON.parse(raw) : null; } catch (e) { last = null; }
+    return cyJson({ ok: true, last, events: (events || []).slice(-n).reverse() });
+  }
+  return cyJson({ ok: false, error: 'unknown watch route' }, 404);
 }
 
 /* ---------- breach check (HIBP when a key is set, free mirror otherwise) ---------- */
@@ -1094,6 +1298,7 @@ async function cyberRoute(req, url, env) {
   if (p === '/cy/probe') return cyProbe(url);
   if (p === '/cy/shodan') return cyJson(await cyShodan(url, env));
   if (p === '/cy/tle') return cyJson(await cyTle(url, env));
+  if (p.indexOf('/cy/watch/') === 0) return cyWatch(url, env);
   if (p === '/cy/hibp') return cyHibp(url, env);
   if (p === '/cy/breaches') return cyJson(await cyBreaches(env));
   if (p === '/cy/urlscan') return cyJson(await cyUrlscan(url, env));
@@ -1124,6 +1329,12 @@ export default {
       try {
         const r = await refresh(env, 'cron');
         console.log('cron-ok ' + JSON.stringify(r));
+        try {
+          const w = await runWatch(env);
+          console.log('watch-ok ' + JSON.stringify({ checked: w.checked, results: w.results }));
+        } catch (we) {
+          console.log('watch-error ' + String((we && we.stack) || we));
+        }
       } catch (e) {
         console.log('cron-error ' + String(e && e.stack || e));
         try {
