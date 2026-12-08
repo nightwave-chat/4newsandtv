@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-08 20:00 UTC";
+var SECSTAMP="2026-12-08 20:56 UTC";
 var SECNEWS=[
 {"t": "531 Websites Try to Trick AI Coding Agents Into Handing Over Entire Git Repositories", "d": "Cybersecurity researchers have disclosed details of an indirect prompt injection (IDPI) campaign spanning 531 domains that transmits Git repository data from a developer machine to a third-party domain. The campaign \"tries to trick AI coding agents into pushing their codebases to a suspicious git server posing as a…", "u": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html", "ts": "2026-12-08T16:41:03Z", "c": ""},
 {"t": "Fortra Revokes All Current Cobalt Strike License Keys After Reported AI-Driven Cyberattack", "d": "Fortra has taken the step of revoking all current Cobalt Strike license keys following what it described as an artificial intelligence (AI)-driven \"cybersecurity event.\" Although an investigation into the incident is ongoing, the company said it believes customer information or Cobalt Strike download packages were…", "u": "https://thehackernews.com/2026/12/fortra-revokes-all-current-cobalt.html", "ts": "2026-12-08T13:31:48Z", "c": ""},
