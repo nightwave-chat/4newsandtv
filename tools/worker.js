@@ -1229,15 +1229,15 @@ async function cyAdsb(url, env) {
   return cyCache(env, key, ADSB_TTL, async () => {
     try {
       const target = 'https://api.adsb.lol/v2/lat/' + lat + '/lon/' + lon + '/dist/' + r;
-      let rr = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 12000 });
-      if (rr.status === 429 || rr.status >= 500) {
-        await new Promise((x) => setTimeout(x, 1200));
-        rr = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 12000 });
-      }
-      if (!rr.ok) {
+      let rr = null, first = '';
+      try {
+        rr = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 10000 });
+        if (!rr.ok) first = 'adsb.lol returned ' + rr.status;
+      } catch (e) { first = 'adsb.lol ' + String((e && e.message) || e); }
+      if (!rr || !rr.ok) {
         const fb = await openskyBox(lat, lon, r);
-        if (fb && fb.ok) { fb.note = 'adsb.lol said ' + rr.status + ', fell back to OpenSky'; return fb; }
-        return { ok: false, status: rr.status, error: 'adsb.lol returned ' + rr.status + (fb && fb.error ? ' · ' + fb.error : '') };
+        if (fb && fb.ok) { fb.note = first + ', fell back to OpenSky'; return fb; }
+        return { ok: false, status: rr ? rr.status : null, error: first + (fb && fb.error ? ' · ' + fb.error : '') };
       }
       const j = await rr.json();
       const ac = [];
