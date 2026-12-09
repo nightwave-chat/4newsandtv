@@ -744,17 +744,51 @@ async function cyNvd(url, env) {
   } catch (e) { return cyFail(e && e.message || e); }
 }
 
-/* ---------- ransomware.live ---------- */
+/* ---------- ransomware.live (v2) ---------- */
+const CY_RANSOM_DISCLAIMER = 'دي إعلانات العصابات نفسها على صفحاتها، مش تأكيد مستقل إن الهجوم حصل.';
+const CY_COUNTRY = {
+  egypt: 'EG', eg: 'EG', saudi: 'SA', sa: 'SA', uae: 'AE', emirates: 'AE', ae: 'AE', qatar: 'QA', qa: 'QA',
+  kuwait: 'KW', kw: 'KW', bahrain: 'BH', bh: 'BH', oman: 'OM', om: 'OM', jordan: 'JO', jo: 'JO',
+  morocco: 'MA', ma: 'MA', algeria: 'DZ', dz: 'DZ', tunisia: 'TN', tn: 'TN', libya: 'LY', ly: 'LY',
+  iraq: 'IQ', iq: 'IQ', lebanon: 'LB', lb: 'LB', syria: 'SY', sy: 'SY', sudan: 'SD', sd: 'SD',
+  'united states': 'US', usa: 'US', us: 'US', 'united kingdom': 'GB', uk: 'GB', gb: 'GB',
+  france: 'FR', fr: 'FR', germany: 'DE', de: 'DE', india: 'IN', in: 'IN', canada: 'CA', ca: 'CA'
+};
 async function cyRansom(pathname, url) {
-  const sub = pathname.slice('/cy/ransom/'.length);
-  if (!/^[a-zA-Z0-9_\-\/]+$/.test(sub)) return cyJson({ ok: false, error: 'bad ransomware path' }, 400);
-  const qs = url.search;
+  const sub = decodeURIComponent(pathname.slice('/cy/ransom/'.length)).replace(/^\/+|\/+$/g, '');
+  if (!sub) return cyJson({ ok: false, error: 'missing ransomware path' }, 400);
+  const seg = sub.split('/');
+  const head = seg[0].toLowerCase();
+  let target = null;
+  if (head === 'recentvictims' || head === 'recentcyberattacks' || head === 'groups' || head === 'press') {
+    target = 'https://api.ransomware.live/v2/' + head;
+  } else if (head === 'countryvictims') {
+    const raw = (seg[1] || '').toLowerCase().trim();
+    const cc = (CY_COUNTRY[raw] || raw).toUpperCase();
+    if (!/^[A-Z]{2}$/.test(cc)) return cyJson({ ok: false, error: 'bad country: ' + (seg[1] || '') + ' (استخدم كود من حرفين زي EG)' }, 400);
+    target = 'https://api.ransomware.live/v2/countryvictims/' + cc;
+  } else if (head === 'groupvictims') {
+    const g = (seg[1] || '').trim();
+    if (!/^[a-zA-Z0-9._-]{2,60}$/.test(g)) return cyJson({ ok: false, error: 'bad group name' }, 400);
+    target = 'https://api.ransomware.live/v2/groupvictims/' + encodeURIComponent(g);
+  } else if (head === 'searchvictims') {
+    const q = (seg[1] || '').trim();
+    if (!/^[a-zA-Z0-9 ._-]{2,60}$/.test(q)) return cyJson({ ok: false, error: 'bad search term' }, 400);
+    target = 'https://api.ransomware.live/v2/searchvictims/' + encodeURIComponent(q);
+  } else {
+    return cyJson({ ok: false, error: 'unknown ransomware path: ' + head, paths: ['recentvictims', 'countryvictims/<EG|egypt>', 'groupvictims/<group>', 'searchvictims/<term>'] }, 400);
+  }
   try {
-    const r = await cyFetch('https://api.ransomware.live/v2/' + sub + qs, { headers: { Accept: 'application/json' }, timeout: 15000 });
+    const r = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 15000 });
     const text = await r.text();
-    if (!r.ok) return cyJson({ ok: false, error: 'ransomware.live HTTP ' + r.status, body: clip(text, 200) });
-    let j; try { j = JSON.parse(text); } catch (e) { return cyJson({ ok: false, error: 'bad json from ransomware.live' }); }
-    return cyJson({ ok: true, data: j });
+    const ct = (r.headers.get('content-type') || '').toLowerCase();
+    if (!r.ok) return cyJson({ ok: false, error: 'ransomware.live HTTP ' + r.status, url: target, body: clip(text, 200) });
+    let j;
+    try { j = JSON.parse(text); } catch (e) {
+      return cyJson({ ok: false, error: 'ransomware.live sent non-JSON (HTTP ' + r.status + ', ' + ct + ')', url: target, body: clip(text, 200) });
+    }
+    const n = Array.isArray(j) ? j.length : (j && typeof j === 'object' ? 1 : 0);
+    return cyJson({ ok: true, path: head, count: n, disclaimer: CY_RANSOM_DISCLAIMER, data: j });
   } catch (e) { return cyFail(e && e.message || e); }
 }
 
