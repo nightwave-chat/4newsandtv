@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-09 16:38 UTC";
+var SECSTAMP="2026-12-09 18:04 UTC";
 var SECNEWS=[
 {"t": "26-Year-Old glibc Flaw Could Let Local Attackers Escalate Privileges on Ubuntu and Debian", "d": "A flaw in the GNU C Library (glibc) that has existed since November 2000 could allow a local attacker to gain elevated privileges through setuid programs, the library's maintainers disclosed yesterday. glibc ships with major Linux distributions, and fixed packages are already out for Ubuntu and Debian. Tracked as…", "u": "https://thehackernews.com/2026/12/26-year-old-glibc-flaw-could-let-local.html", "ts": "2026-12-09T14:54:01Z", "c": ""},
 {"t": "New TURNTAG Malware Alters Alarm and Safety Settings on Internet-Exposed Rockwell PLCs", "d": "Cybersecurity researchers have disclosed details of the tenth Industrial Control Systems (ICS)-focused malware that has been used to target internet-exposed Rockwell Automation programmable logic controllers (PLCs) at water, wastewater, oil and gas, and manufacturing sites at scale. The malware has been codenamed…", "u": "https://thehackernews.com/2026/12/new-turntag-malware-alters-alarm-and.html", "ts": "2026-12-09T14:27:04Z", "c": ""},
