@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-09 19:19 UTC";
+var SECSTAMP="2026-12-09 20:43 UTC";
 var SECNEWS=[
 {"t": "Russia-Linked Caspian Raven Hackers Target 36 Entities in Cyber Espionage Campaign", "d": "Cybersecurity researchers have disclosed details of a cyber espionage campaign targeting energy, defense, government, and aviation organizations across Central Asia and the Caucasus. The activity, tracked by Check Point Research (CPR) under the moniker Caspian Raven, is assessed to be a Russian state-aligned…", "u": "https://thehackernews.com/2026/12/russia-linked-caspian-raven-hackers.html", "ts": "2026-12-09T17:28:54Z", "c": ""},
 {"t": "26-Year-Old glibc Flaw Could Let Local Attackers Escalate Privileges on Ubuntu and Debian", "d": "A flaw in the GNU C Library (glibc) that has existed since November 2000 could allow a local attacker to gain elevated privileges through setuid programs, the library's maintainers disclosed yesterday. glibc ships with major Linux distributions, and fixed packages are already out for Ubuntu and Debian. Tracked as…", "u": "https://thehackernews.com/2026/12/26-year-old-glibc-flaw-could-let-local.html", "ts": "2026-12-09T14:54:01Z", "c": ""},
