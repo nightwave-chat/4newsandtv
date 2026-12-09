@@ -1,15 +1,10 @@
 /* فعاليات إسكندرية — data file. A daily job can rewrite this file alone. */
 var EVENTS=[
-  {"t": "Ballet Concert 2026", "venue": "Bibliotheca Alexandrina - مكتبة الاسكندرية", "date": "2026-12-08", "time": "07:00", "link": "https://allevents.in/alexandria/ballet-concert-2026/200031167071326", "src": "allevents"},
-  {"t": "Jesuit Cinema Club : Los Golfos - بانوراما الفيلم الأوروبي", "venue": "298 Port Said Street, Cleopatra, Alexandria, Egypt, 33612", "date": "2026-12-08", "time": "18:00", "link": "https://allevents.in/alexandria/jesuit-cinema-club-los-golfos-بانوراما-الفيلم-الأوروبي/200031179040135", "src": "allevents"},
-  {"t": "نادي الاتحاد السكندري × الشرقية انبى", "venue": "استاد الأسكندرية — الاسكندرية", "date": "2026-12-08", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
-  {"t": "سيراميكا كليوباترا × نادى المقاولون العرب الرياضى", "venue": "استاد برج العرب — الاسكندرية", "date": "2026-12-08", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
   {"t": "نادى الزمالك × النادي المصري للألعاب الرياضية", "venue": "استاد برج العرب — الاسكندرية", "date": "2026-12-09", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
   {"t": "افتتاح معرض إسكندرونا 2026 | النسخة التاسعة كوم الدكة: شبكة من التراث الحي", "venue": "Anna Lindh Foundation", "date": "2026-12-10", "time": "18:00", "link": "https://allevents.in/alexandria/افتتاح-معرض-إسكندرونا-2026-النسخة-التاسعة-كوم-الدكة-شبكة-من-التراث-الحي/200031194528831", "src": "allevents"},
   {"t": "فرقة أوبرا الإسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-10", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/الإسكندرية10-12/", "src": "opera"},
   {"t": "ابو قير للاسمدة × نادي سموحة الرياضي الاجتماعي", "venue": "استاد الأسكندرية — الاسكندرية", "date": "2026-12-10", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
   {"t": "Mandela Bazaar« Season9»", "venue": "نادي شركة مصانع النحاس المصرية", "date": "2026-12-10", "link": "https://allevents.in/alexandria/mandela-bazaar«-season9»/200031132619029", "src": "allevents"},
-  {"t": "Christmas Bazaar at the Cathedral of the Resurrection", "venue": "Al Keyama Church كنيسة القيامة", "date": "2026-12-11", "time": "12:00", "link": "https://allevents.in/alexandria/christmas-bazaar-at-the-cathedral-of-the-resurrection/200031237996320", "src": "allevents"},
   {"t": "Stand-up Comedy: Alaa El Sheikh", "ar": "ستاند أب كوميدي: بلاي كراود – علاء الشيخ", "venue": "El-Shatby, Alexandria, Egypt, 21526", "date": "2026-12-11", "time": "19:00", "link": "https://allevents.in/alexandria/ستاند-أب-كوميدي-بلاي-كراود-علاء-الشيخ/200031205940234", "src": "bibalex"},
   {"t": "أوركسترا وتريات أوبرا الإسكندرية", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-11", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/وتريات11-12/", "src": "opera"},
   {"t": "Esc-Erasmus 2027 \"Alexandria info Session\"", "venue": "Shaghof شغوف", "date": "2026-12-12", "time": "13:00", "link": "https://allevents.in/alexandria/esc-erasmus-2027-alexandria-info-session/200031177553130", "src": "allevents"},
@@ -35,6 +30,7 @@ var EVENTS=[
   {"t": "عرض رقص معاصر- ايه اللي بينا", "venue": "Jesuit Cultural Center - Alexandria", "date": "2026-12-19", "time": "19:30", "link": "https://allevents.in/alexandria/عرض-رقص-معاصر-ايه-اللي-بينا/200031171484125", "src": "allevents"},
   {"t": "CHRISTMAS CAROLS CHOIR 2026", "venue": "Collège Saint-Marc d'Alexandrie", "date": "2026-12-19", "time": "20:00", "link": "https://allevents.in/alexandria/christmas-carols-choir-2026/200031237179002", "src": "allevents"},
   {"t": "كورال قلب داود", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-19", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/داود19-12/", "src": "opera"},
+  {"t": "Cineolio's Cinenights / Alexandria", "venue": "Bibliotheca Alexandrina - مكتبة الاسكندرية", "date": "2026-12-20", "time": "19:00", "link": "https://allevents.in/alexandria/cineolios-cinenights-alexandria/200030799965043", "src": "allevents"},
   {"t": "كورال قلب داود", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-20", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/داود20-12/", "src": "opera"},
   {"t": "مسرح الاختلاف – دعوة للمشاركة", "venue": "Alexandria, Egypt", "date": "2026-12-24", "time": "10:00", "link": "https://allevents.in/alexandria/مسرح-الاختلاف-دعوة-للمشاركة/200031147188043", "src": "allevents"},
   {"t": "The Final Bet", "venue": "مكتبة الإسكندرية — BACC Great Hall", "date": "2026-12-24", "time": "19:00", "link": "https://www.bibalex.org/en/events/eventdetails.aspx?id=86410", "src": "bibalex", "price": "50 EGP"},
