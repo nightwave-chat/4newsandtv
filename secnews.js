@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-09 12:52 UTC";
+var SECSTAMP="2026-12-09 14:51 UTC";
 var SECNEWS=[
 {"t": "Researchers Chain Four gVisor Flaws to Escape Container Sandbox and Gain Host Root", "d": "Four vulnerabilities in gVisor, the open-source sandbox created by Google to run untrusted code, let a malicious container image break out and run code as root on the host machine, researchers at the vulnerability discovery platform Xint said yesterday. The escape worked in gVisor's default configuration, and the…", "u": "https://thehackernews.com/2026/12/researchers-chain-four-gvisor-flaws-to.html", "ts": "2026-12-09T12:40:00Z", "c": ""},
 {"t": "The Top 5 Predictions for AI Penetration Testing in 2027", "d": "For most of the past decade, enterprises could treat penetration testing as an annual checkpoint because their infrastructure changed slowly enough for a once-a-year snapshot to stay roughly accurate. That is no longer true. As the gap between discovery and exploitation narrows to three days or less, that mismatch…", "u": "https://thehackernews.com/2026/12/the-top-5-predictions-for-ai.html", "ts": "2026-12-09T11:30:00Z", "c": ""},
