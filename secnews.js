@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-09 05:28 UTC";
+var SECSTAMP="2026-12-09 07:13 UTC";
 var SECNEWS=[
 {"t": "Anthropic Bans Use of Claude AI to Develop New Attacks on Widely Used Cryptography", "d": "Anthropic on Tuesday announced new safeguards and updated its usage policy to bar its Claude artificial intelligence (AI) models from being used to develop new methods that could be used to break cryptography. \"Starting today, our Usage Policy will prohibit using Claude to develop novel or improved methods to break…", "u": "https://thehackernews.com/2026/12/anthropic-bans-use-of-claude-ai-to.html", "ts": "2026-12-09T04:52:38Z", "c": ""},
 {"t": "531 Websites Try to Trick AI Coding Agents Into Handing Over Entire Git Repositories", "d": "Cybersecurity researchers have disclosed details of an indirect prompt injection (IDPI) campaign spanning 531 domains that transmits Git repository data from a developer machine to a third-party domain. The campaign \"tries to trick AI coding agents into pushing their codebases to a suspicious git server posing as a…", "u": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html", "ts": "2026-12-08T16:41:03Z", "c": ""},
