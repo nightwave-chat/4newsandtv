@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-09 09:21 UTC";
+var SECSTAMP="2026-12-09 11:14 UTC";
 var SECNEWS=[
 {"t": "IIS2Bleed: Researchers Turn 7.5-Rated Windows Flaw Into Unauthenticated RCE on IIS Servers", "d": "A flaw in HTTP.sys, the Windows driver that answers web requests for IIS, can leak a server's memory to anyone who can reach it over the network. Researchers at the security companies HWG Sababa and Equixly demonstrated in a lab that the leak can expose an ASP.NET application's cryptographic keys, allowing an…", "u": "https://thehackernews.com/2026/12/iis2bleed-researchers-turn-75-rated.html", "ts": "2026-12-09T07:04:21Z", "c": ""},
 {"t": "Microsoft Patches Critical ASP.NET Flaw (9.8) Enabling Unauthenticated RCE via One HTTP Request", "d": "A critical vulnerability in classic ASP.NET, the web framework that runs on the .NET Framework, allows attackers to run code without logging in on unpatched Internet Information Services (IIS) servers that have ASP.NET enabled. Microsoft fixed the flaw, tracked as CVE-2026-142748 and called NemesIIS, in yesterday's…", "u": "https://thehackernews.com/2026/12/critical-microsoft-aspnet-flaw-enables.html", "ts": "2026-12-09T06:42:54Z", "c": ""},
