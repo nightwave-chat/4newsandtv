@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-10 11:42 UTC";
+var SECSTAMP="2026-12-10 13:17 UTC";
 var SECNEWS=[
 {"t": "The Hacker's Toolkit Is Already on Your Endpoints — This Webinar Shows How to Spot It", "d": "Your security team sees PowerShell running on an endpoint. It's a legitimate Windows utility, used every day by IT administrators. But this time, it could be an attacker. How would your team tell the difference? In Bitdefender's 2025 analysis of 700,000 incidents, living-off-the-land (LOTL) binaries appeared in 84%…", "u": "https://thehackernews.com/2026/12/the-hackers-toolkit-is-already-on-your.html", "ts": "2026-12-10T11:19:29Z", "c": ""},
 {"t": "Hackers Turn OpenCode AI Coding Agent Into an Attack Tool Using Fake CAPTCHAs", "d": "Microsoft haș disclosed details of a ClickFix campaign targeting cryptocurrency users to install a malicious browser extension and abuse a legitimate artificial intelligence (AI) coding agent. \"The campaign uses a fake CAPTCHA to instruct targets to paste a PowerShell command into the Windows Run dialog box,\" the…", "u": "https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html", "ts": "2026-12-10T10:45:54Z", "c": ""},
