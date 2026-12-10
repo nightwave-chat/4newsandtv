@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-10 15:19 UTC";
+var SECSTAMP="2026-12-10 17:04 UTC";
 var SECNEWS=[
 {"t": "Critical ASP.NET NemesIIS Flaw Under Mass Exploitation, Impacting Over 2,200 Hosts", "d": "A newly patched critical ASP.NET vulnerability codenamed NemesIIS is proving to be quite the cyber nemesis as it comes under widespread exploitation following public disclosure. The vulnerability, tracked as CVE-2026-142748 (CVSS score: 9.8), was discovered by Searchlight Cyber researcher Adam Kues in the ASP.NET…", "u": "https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-under.html", "ts": "2026-12-10T14:00:57Z", "c": ""},
 {"t": "The Hacker's Toolkit Is Already on Your Endpoints — This Webinar Shows How to Spot It", "d": "Your security team sees PowerShell running on an endpoint. It's a legitimate Windows utility, used every day by IT administrators. But this time, it could be an attacker. How would your team tell the difference? In Bitdefender's 2025 analysis of 700,000 incidents, living-off-the-land (LOTL) binaries appeared in 84%…", "u": "https://thehackernews.com/2026/12/the-hackers-toolkit-is-already-on-your.html", "ts": "2026-12-10T11:19:29Z", "c": ""},
