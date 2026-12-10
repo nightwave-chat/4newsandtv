@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-10 20:11 UTC";
+var SECSTAMP="2026-12-10 21:35 UTC";
 var SECNEWS=[
 {"t": "Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation", "d": "A critical vulnerability impacting Fortinet FortiManager and FortiAnalyzer has come under active exploitation in the wild, the company has disclosed. Tracked as CVE-2026-147577 (CVSS score: 9.6), the flaw refers to a case of authentication bypass in the administrative interface. \"An improper authentication…", "u": "https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html", "ts": "2026-12-10T18:44:25Z", "c": ""},
 {"t": "Palo Alto Networks Warns of Exploited PAN-OS SAML Flaw That Can Disrupt Firewalls", "d": "Palo Alto Networks has disclosed details of a critical security flaw in PAN-OS software that has come under active exploitation in the wild. The vulnerability, tracked as CVE-2026-0342 (CVSS score: 8.3), has been described as an improper signature validation flaw. \"An improper validation vulnerability in the SAML…", "u": "https://thehackernews.com/2026/12/palo-alto-networks-warns-of-exploited.html", "ts": "2026-12-10T18:18:28Z", "c": ""},
