@@ -1484,8 +1484,8 @@ function renderMarkets(){
   var res=mktLast||[],cg=res[0],au=res[1],ag=res[2],fx=res[3],out=[];
   if(cg&&cg.bitcoin)out.push(mcard("BTC","$"+num(cg.bitcoin.usd,0),(cg.bitcoin.usd_24h_change>=0?"+":"")+num(cg.bitcoin.usd_24h_change,1)+"% 24h",cg.bitcoin.usd_24h_change>=0?"up":"down"));
   if(cg&&cg.ethereum)out.push(mcard("ETH","$"+num(cg.ethereum.usd,0),(cg.ethereum.usd_24h_change>=0?"+":"")+num(cg.ethereum.usd_24h_change,1)+"% 24h",cg.ethereum.usd_24h_change>=0?"up":"down"));
-  if(au&&au.price)out.push(mcard(T("mk.gold"),"$"+num(au.price,0),T("mk.spot"),"flat"));
-  if(ag&&ag.price)out.push(mcard(T("mk.silver"),"$"+num(ag.price,2),T("mk.spot"),"flat"));
+  if(au&&au.price)out.push(mcard(T("mk.gold"),"$"+num(au.price,0),mksub(au),"flat"));
+  if(ag&&ag.price)out.push(mcard(T("mk.silver"),"$"+num(ag.price,2),mksub(ag),"flat"));
   if(fx&&fx.rates){
     [["EGP","USD / EGP"],["EUR","EUR / USD"],["GBP","GBP / USD"],["JPY","USD / JPY"],["TRY","USD / TRY"],["AED","USD / AED"]].forEach(function(p){
       var r=fx.rates[p[0]];if(!r)return;
@@ -1498,11 +1498,33 @@ function renderMarkets(){
   var nt=document.getElementById("mktnote");
   if(nt) nt.textContent=missing.length?(T("mk.missing")+missing.join(", ")+"."):"";
 }
+function mksub(m){
+  var s=T("mk.spot");
+  try{
+    if(m&&m.ts){var d=new Date(m.ts);if(!isNaN(d.getTime())){var h=d.getUTCHours(),mi=d.getUTCMinutes();s+=" · "+(h<10?"0":"")+h+":"+(mi<10?"0":"")+mi+" UTC"}}
+  }catch(e){}
+  return s;
+}
+var MTV={XAU:"OANDA%3AXAUUSD",XAG:"TVC%3ASILVER"};
+function metalTV(sym){
+  var s=MTV[sym];if(!s)return Promise.reject(new Error("nosym"));
+  return fetch("https://scanner.tradingview.com/symbol?symbol="+s+"&fields=close,update_mode",{signal:timeout(12000)}).then(function(r){return r.json()}).then(function(j){
+    if(!j||typeof j.close!=="number")throw new Error("tv");
+    return {price:j.close,ts:null,src:"tradingview"};
+  });
+}
+function metal(sym){
+  return fetch("https://api.fxratesapi.com/latest?base="+sym+"&currencies=USD",{signal:timeout(12000)}).then(function(r){return r.json()}).then(function(j){
+    var p=j&&j.rates&&j.rates.USD;
+    if(typeof p!=="number"||!isFinite(p)||p<=0)throw new Error("fxr");
+    return {price:p,ts:(j&&j.date)||null,src:"fxratesapi"};
+  }).catch(function(){return metalTV(sym)}).catch(function(){return null});
+}
 function loadMarkets(){
   return Promise.all([
     fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true",{signal:timeout(12000)}).then(function(r){return r.json()}).catch(function(){return null}),
-    fetch("https://api.gold-api.com/price/XAU",{signal:timeout(12000)}).then(function(r){return r.json()}).catch(function(){return null}),
-    fetch("https://api.gold-api.com/price/XAG",{signal:timeout(12000)}).then(function(r){return r.json()}).catch(function(){return null}),
+    metal("XAU"),
+    metal("XAG"),
     fetch("https://open.er-api.com/v6/latest/USD",{signal:timeout(12000)}).then(function(r){return r.json()}).catch(function(){return null})
   ]).then(function(res){
     var cg=res[0],au=res[1],ag=res[2],fx=res[3];
