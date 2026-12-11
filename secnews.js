@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-11 05:19 UTC";
+var SECSTAMP="2026-12-11 07:08 UTC";
 var SECNEWS=[
 {"t": "Microsoft Releases Emergency Patch for Another Actively Exploited IIS Remote Code Execution Flaw", "d": "Microsoft has released an out-of-band security update for a critical vulnerability affecting Internet Information Services (IIS) that has been exploited in the wild. The vulnerability, CVE-2026-105519 (CVSS score: 8.1), is a case of remote code execution arising from improper resolution of path equivalence.…", "u": "https://thehackernews.com/2026/12/microsoft-releases-emergency-patch-for.html", "ts": "2026-12-11T05:03:54Z", "c": ""},
 {"t": "Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation", "d": "A critical vulnerability impacting Fortinet FortiManager and FortiAnalyzer has come under active exploitation in the wild, the company has disclosed. Tracked as CVE-2026-147577 (CVSS score: 9.6), the flaw refers to a case of authentication bypass in the administrative interface. \"An improper authentication…", "u": "https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html", "ts": "2026-12-10T18:44:25Z", "c": ""},
