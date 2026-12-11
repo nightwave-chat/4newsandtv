@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-11 22:37 UTC";
+var SECSTAMP="2026-12-11 23:44 UTC";
 var SECNEWS=[
 {"t": "Hackers Exploit Critical Vite Flaw to Deploy Havoc via Shellcode Hidden in Battery Chemistry Data", "d": "Threat actors have been observed exploiting a critical security flaw in Vite, a frontend build tool and development server, to deliver a Rust-based shellcode loader designed to deploy the Havoc command-and-control (C2) framework on compromised hosts. The vulnerability in question is CVE-2026-140097 (CVSS score:…", "u": "https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html", "ts": "2026-12-11T16:41:37Z", "c": ""},
 {"t": "Hackers Begin Probing Microsoft IIS2Bleed Flaw as NemesIIS Attacks Hit Over 3,200 Servers", "d": "Threat actors have been observed probing for a newly patched Microsoft HTTP.sys vulnerability called IIS2Bleed, according to Previdian. The threat intelligence firm said it detected activity targeting CVE-2026-145705 (CVSS score: 7.5) against its decoy honeypots. The vulnerability is a high-severity out-of-bounds…", "u": "https://thehackernews.com/2026/12/hackers-begin-probing-microsoft.html", "ts": "2026-12-11T13:37:18Z", "c": ""},
