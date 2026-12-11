@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-11 14:13 UTC";
+var SECSTAMP="2026-12-11 15:53 UTC";
 var SECNEWS=[
 {"t": "Hackers Begin Probing Microsoft IIS2Bleed Flaw as NemesIIS Attacks Hit Over 3,200 Servers", "d": "Threat actors have been observed probing for a newly patched Microsoft HTTP.sys vulnerability called IIS2Bleed, according to Previdian. The threat intelligence firm said it detected activity targeting CVE-2026-145705 (CVSS score: 7.5) against its decoy honeypots. The vulnerability is a high-severity out-of-bounds…", "u": "https://thehackernews.com/2026/12/hackers-begin-probing-microsoft.html", "ts": "2026-12-11T13:37:18Z", "c": ""},
 {"t": "Inside Pentera Apps: How an AI Agent Reasons Through an Attack", "d": "Everything looked right. A television was listed at $599.99, the shopping cart showed the correct price, and checkout worked the way it should. But an AI agent testing the retail site challenged whether checkout would accept a different price supplied by the customer. It placed an order for 1 cent, and the store…", "u": "https://thehackernews.com/2026/12/inside-pentera-apps-how-ai-agent.html", "ts": "2026-12-11T12:40:00Z", "c": ""},
