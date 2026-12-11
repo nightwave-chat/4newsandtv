@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-11 10:53 UTC";
+var SECSTAMP="2026-12-11 12:19 UTC";
 var SECNEWS=[
 {"t": "SharePoint 0-Day Exploited 2 Months Pre-Patch, NetScaler Hit With Firmware-Resistant Bootkit", "d": "A security flaw impacting Microsoft SharePoint Server was exploited as a zero-day by a suspected China-nexus cyber espionage cluster dubbed Plume Castle (formerly UNC6851) two months before it was patched by Microsoft. That's according to new findings from Google Threat Intelligence Group (GTIG) and Mandiant, which…", "u": "https://thehackernews.com/2026/12/sharepoint-0-day-exploited-2-months-pre.html", "ts": "2026-12-11T09:19:37Z", "c": ""},
 {"t": "GitLab Quietly Shipped Hidden Instructions for AI Agents, Pointing Them to a File It Controls", "d": "GitLab has been hiding instructions for AI coding agents inside issue and task pages, known in the product as work items, since its 19.2 release cycle in July. The hidden block ships in the product itself, and one of its instructions sends agents to a file on gitlab.com that the company can change at any time. An…", "u": "https://thehackernews.com/2026/12/gitlab-quietly-shipped-hidden.html", "ts": "2026-12-11T08:13:21Z", "c": ""},
