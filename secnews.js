@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-12 11:48 UTC";
+var SECSTAMP="2026-12-12 13:02 UTC";
 var SECNEWS=[
 {"t": "HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline", "d": "A breach of HashiCorp's HCP Terraform service affected some customers, the IBM-owned company said yesterday. It called them a \"small subset\" and said it has told them directly. HCP Terraform is the company's hosted Terraform service. It has been offline since Wednesday, when the company reported unauthorized access…", "u": "https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html", "ts": "2026-12-12T10:53:27Z", "c": ""},
 {"t": "NemesIIS Hackers Use ARTEX AI to Hunt for ASP.NET Keys That Could Preserve Post-Patch Access", "d": "Attackers using the ARTEX AI framework searched for machine keys, database credentials, and other secrets on servers they had broken into via the NemesIIS flaw in classic ASP.NET, Microsoft said on Friday. On one server, the first command came about a second after the server compiled the attackers' code, and the…", "u": "https://thehackernews.com/2026/12/nemesiis-hackers-use-artex-ai-to-hunt.html", "ts": "2026-12-12T10:10:06Z", "c": ""},
