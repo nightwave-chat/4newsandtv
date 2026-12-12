@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-12 14:36 UTC";
+var SECSTAMP="2026-12-12 15:41 UTC";
 var SECNEWS=[
 {"t": "Ledger Urges Affected Users to Move Funds as Signing Flaw Risks Private Keys in 8 Crypto Apps", "d": "A flaw in Ledger devices can allow an attacker to derive a private key once that key has signed enough transactions, the hardware wallet maker said yesterday. It affects Taproot accounts that sent bitcoin using a Ledger Bitcoin app older than version 2.6.0, as well as 7 other apps that run on the devices. Updates…", "u": "https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html", "ts": "2026-12-12T11:48:35Z", "c": ""},
 {"t": "HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline", "d": "A breach of HashiCorp's HCP Terraform service affected some customers, the IBM-owned company said yesterday. It called them a \"small subset\" and said it has told them directly. HCP Terraform is the company's hosted Terraform service. It has been offline since Wednesday, when the company reported unauthorized access…", "u": "https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html", "ts": "2026-12-12T10:53:27Z", "c": ""},
