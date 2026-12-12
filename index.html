@@ -2155,7 +2155,6 @@ function renderHalt() {
 }
 /* ---------- مباريات اليوم : ESPN public scoreboard, live ---------- */
 var SPORTS = [
-  { id: "egy.1", sport: "soccer", ar: "الدوري المصري" },
   { id: "esp.1", sport: "soccer", ar: "الدوري الإسباني" },
   { id: "eng.1", sport: "soccer", ar: "الدوري الإنجليزي" },
   { id: "uefa.champions", sport: "soccer", ar: "دوري أبطال أوروبا" },
@@ -2229,7 +2228,7 @@ function sportRow(lg, e) {
 function loadSports() {
   var d = cairoYmd();
   var jobs = SPORTS.map(function (lg) {
-    var u = "https://site.api.espn.com/apis/site/v2/sports/" + lg.sport + "/" + lg.id + "/scoreboard?dates=" + d;
+    var u = IA_W + "/sp/score?league=" + encodeURIComponent(lg.id);
     return fetch(u).then(function (r) { return r.json(); })
       .then(function (j) { sportCache[lg.id] = { events: j.events || [] }; })
       .catch(function () { sportCache[lg.id] = { events: [], err: 1 }; });
