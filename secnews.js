@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-13 10:21 UTC";
+var SECSTAMP="2026-12-13 11:44 UTC";
 var SECNEWS=[
 {"t": "China-Linked Hackers Use Nepal-Tibet Flood Lures in Sliver Phishing Campaign Targeting Over 200", "d": "A China-nexus threat actor has been observed leveraging lures related to the August 2026 Nepal-Tibet floods to target Tibetan organizations with an aim to deliver the Sliver implant. The targeted spear-phishing campaigns have been attributed to a cyber espionage group that Volexity tracks as StormBamboo (formerly…", "u": "https://thehackernews.com/2026/12/china-linked-hackers-use-nepal-tibet.html", "ts": "2026-12-13T06:14:43Z", "c": ""},
 {"t": "Ledger Urges Affected Users to Move Funds as Signing Flaw Risks Private Keys in 8 Crypto Apps", "d": "A flaw in Ledger devices can allow an attacker to derive a private key once that key has signed enough transactions, the hardware wallet maker said yesterday. It affects Taproot accounts that sent bitcoin using a Ledger Bitcoin app older than version 2.6.0, as well as 7 other apps that run on the devices. Updates…", "u": "https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html", "ts": "2026-12-12T11:48:35Z", "c": ""},
