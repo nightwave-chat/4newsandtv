@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-14 15:39 UTC";
+var SECSTAMP="2026-12-14 17:18 UTC";
 var SECNEWS=[
 {"t": "Researchers Identify Kryptos Logic as Supplier of Zero-Days Used in Predator Spyware Attacks", "d": "Kryptos Logic, a U.S. security company, supplied the zero-day exploits that Intellexa's Predator spyware used to break into phones from at least 2021 to 2024, Amnesty International's Security Lab and the investigative newsroom Lighthouse Reports reported today. The company confirms it worked with Intellexa and says…", "u": "https://thehackernews.com/2026/12/researchers-identify-kryptos-logic-as.html", "ts": "2026-12-14T13:16:33Z", "c": ""},
 {"t": "Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS", "d": "Threat actors compromised \"zotero-mcp-server,\" a Python package used for connecting artificial intelligence (AI) assistants to Zotero, to deliver a malware loader targeting Windows and macOS systems. \"Zotero-mcp-server\" is a Python package that allows AI assistants to directly interact with Zotero, a reference…", "u": "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html", "ts": "2026-12-14T13:16:08Z", "c": ""},
