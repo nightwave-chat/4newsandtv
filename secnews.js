@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-14 21:27 UTC";
+var SECSTAMP="2026-12-14 22:47 UTC";
 var SECNEWS=[
 {"t": "Microsoft 365 Flaw Let Attackers Spoof Over 100 Brands and Bypass Email Authentication", "d": "Attackers impersonated over 100 trusted brands, including GitHub, Cisco, Accenture, Hilton, American Airlines, and UBS, in an active malicious campaign that abused Microsoft 365 to bypass email authentication checks and land on users' inboxes. The campaign, which started in October 2026, has been codenamed SoftSeal…", "u": "https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html", "ts": "2026-12-14T17:01:55Z", "c": ""},
 {"t": "Police Seize Over 300 Servers and Domains, €3 Million in Akira Ransomware Takedown", "d": "An international law enforcement operation dubbed Dystopia has announced the takedown of infrastructure operated by Akira, a notorious ransomware group responsible for hundreds of victims globally and hundreds of millions of dollars in extorted funds. The effort, carried out on December 9, 2026, also led to the…", "u": "https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html", "ts": "2026-12-14T16:52:05Z", "c": ""},
