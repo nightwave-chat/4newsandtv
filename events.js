@@ -1,13 +1,13 @@
 /* فعاليات إسكندرية — data file. A daily job can rewrite this file alone. */
 var EVENTS=[
-  {"t": "نادي سموحة الرياضي الاجتماعي × نادى الزمالك", "venue": "استاد برج العرب — الاسكندرية", "date": "2026-12-14", "time": "17:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
-  {"t": "Cross-Cultural Collaboration: Hiba Elgizouli (Sudan/Egypt) & Andi Stecher (Austria)", "venue": "298 Port Said Street, Cleopatra, Alexandria, Alexandria Governorate, Egypt", "date": "2026-12-14", "time": "19:00", "link": "https://allevents.in/alexandria/cross-cultural-collaboration-hiba-elgizouli-sudan-egypt-and-andi-stecher-austria/200031165810319", "src": "allevents"},
   {"t": "Archives: Realities and Beyond | الأرشيفات: الواقع وما وراءه", "venue": "Shelter Art Space", "date": "2026-12-15", "time": "19:00", "link": "https://allevents.in/alexandria/archives-realities-and-beyond-الأرشيفات-الواقع-وما-وراءه/200031256726109", "src": "allevents"},
   {"t": "Dr. Khaled Ghattass X Bibliotheca Alexandrina", "venue": "مكتبة الاسكندرية - Bibliotheca Alexandrina", "date": "2026-12-16", "time": "19:00", "link": "https://allevents.in/alexandria/dr-khaled-ghattass-x-bibliotheca-alexandrina/200030976288639", "src": "allevents"},
   {"t": "أمسية ثقافية", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-16", "time": "19:00", "link": "https://www.cairoopera.org/الحفلات/أمسية-ثقافية16-12/", "src": "opera"},
+  {"t": "بيوت عمرانة - بازار", "venue": "298 Port Said Street, Cleopatra, Alexandria, Egypt, 33612", "date": "2026-12-17", "time": "16:00", "link": "https://allevents.in/alexandria/بيوت-عمرانة-بازار/200031191457848", "src": "allevents"},
   {"t": "Goethe-Chor in Concert | حفل كورال جوته", "venue": "Jesuit Cultural Center - Alexandria", "date": "2026-12-17", "time": "19:00", "link": "https://allevents.in/alexandria/goethe-chor-in-concert-حفل-كورال-جوته/200031194725422", "src": "allevents"},
   {"t": "نسمة عبد العزيز", "venue": "دار أوبرا اسكندرية،مسرح سيد درويش", "date": "2026-12-17", "time": "20:00", "link": "https://allevents.in/alexandria/نسمة-عبد-العزيز-دار-أوبرا-الإسكندرية/200031199225029", "src": "allevents"},
   {"t": "الطلعه سانت كاترين 🏔️", "venue": "Saint Catherine , Mousa Mountain", "date": "2026-12-18", "time": "01:00", "link": "https://allevents.in/alexandria/الطلعه-سانت-كاترين/200031191473325", "src": "allevents"},
+  {"t": "MACTECH Visit", "venue": "El-horreya avenue, Alexandria, Egypt, 21544", "date": "2026-12-18", "time": "07:00", "link": "https://allevents.in/alexandria/mactech-visit/200031292624514", "src": "allevents"},
   {"t": "Teseenaty Band", "ar": "حفل موسيقي فريق تسعيناتي", "venue": "El-Shatby, Alexandria, Egypt, 21526", "date": "2026-12-18", "time": "19:00", "link": "https://allevents.in/alexandria/حفل-موسيقي-فريق-تسعيناتي/200031133070457", "src": "bibalex", "price": "500 EGP, 400 EGP"},
   {"t": "كريسماس بالعربي مع كلاكس-كيات - حفل موسيقي", "venue": "298 Port Said Street, Cleopatra, Alexandria, Egypt, 33612", "date": "2026-12-18", "time": "20:00", "link": "https://allevents.in/alexandria/كريسماس-بالعربي-مع-كلاكس-كيات-حفل-موسيقي/200031205940940", "src": "allevents"},
   {"t": "فرقة اوبرا الأسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-18", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/18-12اوبرا-الأسكندرية/", "src": "opera"},
@@ -50,7 +50,7 @@ var EVENT_SOURCES=[
  {id:"allevents", n:"allevents.in (مجمّع)", url:"https://allevents.in/alexandria-eg", state:"ok"},
  {id:"opera", n:"دار الأوبرا — مسرح سيد درويش", url:"https://www.cairoopera.org/الحفلات/", state:"ok"},
  {id:"bibalex", n:"مكتبة الإسكندرية", url:"https://www.bibalex.org/en/Events/ShowEvents.aspx", state:"ok"},
- {id:"tazkarti", n:"تذكرتي", url:"https://tazkarti.com/", state:"ok"},
+ {id:"tazkarti", n:"تذكرتي", url:"https://tazkarti.com/", state:"empty"},
  {id:"jesuit", n:"المركز الثقافي اليسوعي", url:"https://jesuitalex.org/ar/events-alex/", state:"empty"},
  {id:"cdf", n:"قصور الثقافة — إسكندرية", url:"https://www.cdf.gov.eg/", state:"unread"}
 ];
