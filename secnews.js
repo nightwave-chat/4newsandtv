@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-15 14:37 UTC";
+var SECSTAMP="2026-12-15 16:17 UTC";
 var SECNEWS=[
 {"t": "Apple iOS 27.3 Brings Back iCloud Private Relay Bug Exposing Real IP Addresses", "d": "Apple has reintroduced the iCloud Private Relay IP address leak bug with the latest release of iOS. The iPhone maker, on Monday, shipped iOS 27.3 with numerous security fixes, along with an improved Siri AI, a revamped Health app, and new features to Safari, including an Adaptive Dark Mode and a new Global Privacy…", "u": "https://thehackernews.com/2026/12/apple-ios-273-brings-back-icloud.html", "ts": "2026-12-15T14:27:17Z", "c": ""},
 {"t": "2026 Cyber Threat Trends No SOC Can Afford to Ignore in 2027", "d": "By Q4 2026, EvilTokens and Forg365 accounted for 38.8% of tracked phishing detections in ANY.RUN’s data. Loaders also overtook infostealers in the broader 2026 rankings. For SOC teams, both shifts make it more important to establish what happened after the first alert. Did someone grant an attacker access to a…", "u": "https://thehackernews.com/2026/12/2026-cyber-threat-trends-no-soc-can.html", "ts": "2026-12-15T12:40:00Z", "c": ""},
