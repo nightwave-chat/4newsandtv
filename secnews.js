@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-16 15:25 UTC";
+var SECSTAMP="2026-12-16 16:07 UTC";
 var SECNEWS=[
 {"t": "Two Redis Engineers' GitHub Accounts Hijacked in Attack Targeting Linux Package-Signing Key", "d": "An attacker used two Redis engineers' GitHub accounts on Monday to push secret-dumping workflows to nine of Redis's code repositories, according to two security firms. Two of those workflows reached for the part of Redis's build system that holds the key used to sign its Linux software packages. Whether the…", "u": "https://thehackernews.com/2026/12/two-redis-engineers-github-accounts.html", "ts": "2026-12-16T12:54:08Z", "c": ""},
 {"t": "Rebuild the planet", "d": "For the last twelve months, I’ve worried that I was overestimating how fast this would change. Every time I looked back, I’d underestimated it. I hope I’m not making that mistake again right now. Every single person and company I’ve talked to with frontier access is staring at a wall. We are too. We’re finding more…", "u": "https://thehackernews.com/2026/12/rebuild-planet.html", "ts": "2026-12-16T11:46:04Z", "c": ""},
