@@ -192,9 +192,12 @@ def update_status():
         json.dump(new, open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 
 
-PAPERS = [  # (slug the page keys on, url template for one day's edition)
- ('wafd', 'https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf'),
- ('watan', 'https://www.elwatannews.com/data/iframe/pdf/{ymd}.pdf'),
+PAPERS = [  # (slug the page keys on, url template for one day's edition, how to read an unclear answer)
+ # wafd answers a Cloudflare challenge to anything automated while its PDF opens fine in a browser,
+ # so a 403 there means "cannot tell" and the button stays. Watan's date-based link is dead outright
+ # (404 for every day since 14 Dec; it moved to numeric issue ids), so anything short of a real PDF hides it.
+ ('wafd', 'https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf', 'lenient'),
+ ('watan', 'https://www.elwatannews.com/data/iframe/pdf/{ymd}.pdf', 'strict'),
 ]
 PAPER_UA = 'Mozilla/5.0'   # a browser-looking UA gets a Cloudflare challenge instead of the server's own answer
 
@@ -217,14 +220,16 @@ def job_papers():
     now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=2)  # Cairo
     yest = now - datetime.timedelta(days=1)
     out = {'date': now.strftime('%Y-%m-%d'), 'checked': now.strftime('%H:%M'), 'papers': {}}
-    for slug, tpl in PAPERS:
+    for slug, tpl, mode in PAPERS:
         def u_for(d):
             return tpl.replace('{dmy}', d.strftime('%d-%m-%Y')).replace('{ymd}', d.strftime('%Y%m%d'))
         u, uy = u_for(now), u_for(yest)
         code, ct = paper_code(u)
-        row = {'url': u, 'code': code}
+        row = {'url': u, 'code': code, 'mode': mode}
         if code == 200 and ('pdf' in ct or not ct):
             row['status'] = 'ok'
+        elif mode == 'strict':
+            row['status'] = 'broken'
         elif code in (404, 410) or (code == 200 and 'html' in ct):
             ycode, yct = paper_code(uy)
             row['yesterday'] = ycode
