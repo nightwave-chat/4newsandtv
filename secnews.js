@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-16 09:11 UTC";
+var SECSTAMP="2026-12-16 10:03 UTC";
 var SECNEWS=[
 {"t": "New RandReaper UEFI Wiper Targets Israeli Defense-Linked Firm to Destroy Disk Data", "d": "A newly identified Iran-aligned threat group has been observed targeting an Israeli company with military ties using a Rust-based Unified Extensible Firmware Interface (UEFI) wiper called RandReaper with an aim to render systems inoperable. According to ESET, the target of the attack was an Israeli construction and…", "u": "https://thehackernews.com/2026/12/new-randreaper-uefi-wiper-targets.html", "ts": "2026-12-16T07:14:09Z", "c": ""},
 {"t": "24-Year-Old Oracle24Shell Database Flaw Lets Attackers Run Server Commands Without a Login", "d": "A flaw in Oracle Database allows an attacker to run operating-system commands on the server that hosts it, with network access to the database but no account on the database. Oracle fixed the flaw yesterday in its monthly security update, and Xint, the security firm that discovered it, calls it \"Oracle24Shell\". It…", "u": "https://thehackernews.com/2026/12/24-year-old-oracle24shell-database-flaw.html", "ts": "2026-12-16T06:26:32Z", "c": ""},
