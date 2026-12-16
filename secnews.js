@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-16 18:55 UTC";
+var SECSTAMP="2026-12-16 19:32 UTC";
 var SECNEWS=[
 {"t": "Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself", "d": "Germany's Federal Office for Information Security (BSI) has begun displaying a warning on the screens of Android devices infected with Keenadu, a backdoor that ships from the factory in the firmware and preinstalled apps of low-cost tablets. The agency said it sends commands to the malware itself, over connections…", "u": "https://thehackernews.com/2026/12/germany-sends-security-alerts-to.html", "ts": "2026-12-16T17:00:55Z", "c": ""},
 {"t": "Hackers Breach Julia Programming Language CI Systems, Steal AWS Keys and PyPI Tokens", "d": "Attackers stole live secrets from the continuous integration (CI) systems that build and ship the Julia programming language, including 4 AWS access keys and 2 PyPI publishing tokens, the project's maintainers disclosed this week. The access issue has been mitigated, and the maintainers do not believe users need to…", "u": "https://thehackernews.com/2026/12/hackers-breach-julia-programming.html", "ts": "2026-12-16T16:56:17Z", "c": ""},
