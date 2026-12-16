@@ -192,6 +192,49 @@ def update_status():
         json.dump(new, open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 
 
+PAPERS = [  # (slug the page keys on, url template for one day's edition)
+ ('wafd', 'https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf'),
+ ('watan', 'https://www.elwatannews.com/data/iframe/pdf/{ymd}.pdf'),
+]
+PAPER_UA = 'Mozilla/5.0'   # a browser-looking UA gets a Cloudflare challenge instead of the server's own answer
+
+def paper_code(url):
+    """(code, content-type) for one PDF url, or (None, '') when the answer is unclear."""
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': PAPER_UA}, method='HEAD')
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status, (r.headers.get('Content-Type') or '').lower()
+    except urllib.error.HTTPError as e:
+        return e.code, (e.headers.get('Content-Type') or '').lower() if e.headers else ''
+    except Exception:
+        return None, ''
+
+def job_papers():
+    """Is today's print edition really there on the paper's own server?
+    Today and yesterday are both asked, so a dead link pattern (both days missing) is
+    never reported as "today's edition is not out yet". Anything unclear - a Cloudflare
+    challenge, a timeout - stays 'unknown' and the page keeps offering the link."""
+    now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=2)  # Cairo
+    yest = now - datetime.timedelta(days=1)
+    out = {'date': now.strftime('%Y-%m-%d'), 'checked': now.strftime('%H:%M'), 'papers': {}}
+    for slug, tpl in PAPERS:
+        def u_for(d):
+            return tpl.replace('{dmy}', d.strftime('%d-%m-%Y')).replace('{ymd}', d.strftime('%Y%m%d'))
+        u, uy = u_for(now), u_for(yest)
+        code, ct = paper_code(u)
+        row = {'url': u, 'code': code}
+        if code == 200 and ('pdf' in ct or not ct):
+            row['status'] = 'ok'
+        elif code in (404, 410) or (code == 200 and 'html' in ct):
+            ycode, yct = paper_code(uy)
+            row['yesterday'] = ycode
+            yok = ycode == 200 and ('pdf' in yct or not yct)
+            row['status'] = 'notyet' if yok else 'broken'
+        else:
+            row['status'] = 'unknown'
+        out['papers'][slug] = row
+    return out
+
 COUNTRIES = [  # (geo, Arabic name, flag): the Middle East and North Africa first, then the big countries
  ('EG','مصر','🇪🇬'),('SA','السعودية','🇸🇦'),('AE','الإمارات','🇦🇪'),('KW','الكويت','🇰🇼'),('QA','قطر','🇶🇦'),('JO','الأردن','🇯🇴'),
  ('LB','لبنان','🇱🇧'),('IQ','العراق','🇮🇶'),('PS','فلسطين','🇵🇸'),('SY','سوريا','🇸🇾'),('MA','المغرب','🇲🇦'),('DZ','الجزائر','🇩🇿'),
@@ -356,7 +399,12 @@ if __name__ == '__main__':
             if os.path.exists(p): files[f] = open(p, encoding='utf-8').read()
     gen = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     health = {'failed': failed, 'consec': consec, 'sources': {u: s for u, s in SRC.items()}}
+    try: papers = job_papers()
+    except Exception as e:
+        print('papers check failed, keeping the previous answer:', e); papers = prev.get('papers')
     out = os.environ.get('LIVE_OUT', '/tmp/live.json')
-    json.dump({'gen': gen, 'files': files, 'status': st, 'health': health}, open(out, 'w', encoding='utf-8'), ensure_ascii=False)
+    payload = {'gen': gen, 'files': files, 'status': st, 'health': health}
+    if papers: payload['papers'] = papers
+    json.dump(payload, open(out, 'w', encoding='utf-8'), ensure_ascii=False)
     print('wrote', out, len(files), 'files; failed sections:', failed)
     if len([x for x in failed if x in FILES]) == len(FILES): sys.exit(3)   # nothing refreshed at all: mark the run as failed so it shows red
