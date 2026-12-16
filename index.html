@@ -1749,8 +1749,8 @@ document.querySelectorAll("#tvswitch button").forEach(function(b){b.onclick=func
 
 /* ---------- صحف اليوم : Egyptian print editions ---------- */
 var PAPERS=[
- {n:"الوفد",sub:"العدد الورقي",pdf:"https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوفد نفسه. الموقع محمي بـ Cloudflare، فقد يطلب تحققًا قبل التنزيل."},
- {n:"الوطن",sub:"العدد الورقي",pdf:"https://www.elwatannews.com/data/iframe/pdf/{ymd}.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوطن نفسه. قد يطلب الموقع تحققًا قبل التنزيل."},
+ {n:"الوفد",k:"wafd",sub:"العدد الورقي",pdf:"https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوفد نفسه. الموقع محمي بـ Cloudflare، فقد يطلب تحققًا قبل التنزيل."},
+ {n:"الوطن",k:"watan",sub:"العدد الورقي",pdf:"https://www.elwatannews.com/data/iframe/pdf/{ymd}.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوطن نفسه. قد يطلب الموقع تحققًا قبل التنزيل."},
  {n:"الأهرام",sub:"العدد اليومي",note:"صفحة العدد على موقع الأهرام واقعى دلوقتي (خطأ سيرفر عند الناشر)، فمفيش زرار لحد ما ترجع."},
  {n:"الجمهورية",sub:"العدد الورقي",note:"صفحة العدد الورقي على موقع الجمهورية بترجع 404، فمفيش زرار."},
  {n:"الأخبار",sub:"إصدارات أخبار اليوم",ed:"https://akhbarelyom.com/Landing/index.aspx",note:"صفحة إصدارات أخبار اليوم على موقع المؤسسة نفسها."},
@@ -1765,14 +1765,27 @@ function cairoNow(){
   return {d:p[0],m:p[1],y:p[2],ymd:p[2]+p[1]+p[0],dmy:p[0]+"-"+p[1]+"-"+p[2]};
 }
 function paperURL(p){var c=cairoNow();return p.pdf?p.pdf.replace("{dmy}",c.dmy).replace("{ymd}",c.ymd):p.url}
-function renderPapers(){
+/* اليوم اللي نزل فيه العدد فعلاً؟ الفحص بييجي من live.json (سكريبت التحديث بيسأل سيرفر الجريدة
+   عن عدد النهاردة وإمبارح). لو مفيش فحص لليوم، بنسيب الزرار زي ما هو بدل ما نخفي عدد شغال. */
+var PAPSTAT=null;
+function papSt(p){
+  if(!p||!p.pdf||!PAPSTAT||!PAPSTAT.papers) return "unknown";
   var c=cairoNow();
-  $("#papers").innerHTML='<div class="pph">'+T("tab.pap")+' · '+c.d+"/"+c.m+"/"+c.y+'</div>'+
+  if(String(PAPSTAT.date||"")!==(c.y+"-"+c.m+"-"+c.d)) return "unknown";
+  var e=PAPSTAT.papers[p.k],s=e&&e.status;
+  return (s==="ok"||s==="notyet"||s==="broken")?s:"unknown";
+}
+function papLive(st){ return st==="ok"||st==="unknown"; }
+function renderPapers(){
+  var c=cairoNow(),box=$("#papers");if(!box)return;
+  box.innerHTML='<div class="pph">'+T("tab.pap")+' · '+c.d+"/"+c.m+"/"+c.y+'</div>'+
    '<div class="pgrid">'+PAPERS.map(function(p,i){
-     var u=p.pdf?paperURL(p):"";
-     return '<div class="ptile'+(p.pdf?"":" off")+'" data-i="'+i+'"><div class="pn">'+esc(p.n)+'</div><div class="ps">'+esc(p.sub)+'</div>'+
-       '<div class="pt">'+(p.pdf?"تحميل PDF اليوم":(p.ed?"صفحة العدد على موقع الجريدة":"مفيش رابط متاح"))+'</div>'+
-       (p.pdf?'<a class="pdl" href="'+esc(u)+'" download target="_blank" rel="noopener">تنزيل العدد ⤓</a>':'')+
+     var u=p.pdf?paperURL(p):"",st=papSt(p),live=papLive(st);
+     var sub=st==="notyet"?("العدد مش منشور النهاردة لحد "+(PAPSTAT.checked||"")+" بتوقيت القاهرة"):(st==="broken"?"رابط العدد على سيرفر الجريدة مش شغال":p.sub);
+     var pt=st==="notyet"?"الزرار بيرجع أول ما العدد ينزل":(st==="broken"?"مفيش زرار لحد ما الرابط يرجع":(p.pdf?"تحميل PDF اليوم":(p.ed?"صفحة العدد على موقع الجريدة":"مفيش رابط متاح")));
+     return '<div class="ptile'+((p.pdf&&live)?"":" off")+'" data-i="'+i+'"><div class="pn">'+esc(p.n)+'</div><div class="ps">'+esc(sub)+'</div>'+
+       '<div class="pt">'+pt+'</div>'+
+       ((p.pdf&&live)?'<a class="pdl" href="'+esc(u)+'" download target="_blank" rel="noopener">تنزيل العدد ⤓</a>':'')+
        (p.ed?'<a class="pdl" href="'+esc(p.ed)+'" target="_blank" rel="noopener">افتح صفحة العدد على '+esc(p.n)+' ↗</a>':'')+
        '</div>';
    }).join("")+'</div>'+
@@ -1785,11 +1798,18 @@ function renderPapers(){
   });
 }
 function openPaper(p){
-  var box=$("#ppv"),u=p.pdf?paperURL(p):"";
+  var box=$("#ppv"),u=p.pdf?paperURL(p):"",st=papSt(p),live=papLive(st);
   box.classList.add("on");
+  var body = (p.pdf&&live)
+    ? '<a class="pva" href="'+esc(u)+'" download target="_blank" rel="noopener">تنزيل PDF عدد اليوم ⤓</a><div class="ppurl">'+esc(u)+'</div>'
+    : st==="notyet"
+    ? '<div class="ppn">العدد مش منشور النهاردة لحد '+(PAPSTAT.checked||"")+' بتوقيت القاهرة. الزرار بيرجع أول ما العدد ينزل على سيرفر الجريدة.</div>'
+    : st==="broken"
+    ? '<div class="ppn">رابط العدد بتاريخ اليوم على سيرفر الجريدة بيرجع «مش موجود» — فحصناه للنهاردة ولإمبارح. الزرار اتشال لحد ما الرابط يرجع.</div>'
+    : '<div class="ppn" style="color:var(--dim2)">مفيش ملف PDF مباشر عام للعدد ده.</div>';
   box.innerHTML='<div class="pvh"><span>'+esc(p.n)+'</span><span style="color:var(--dim2)">'+esc(p.sub)+'</span><button id="ppx">✕</button></div>'+
-    '<div class="ppb"><div class="ppn">'+esc(p.note)+'</div>'+
-    (p.pdf?'<a class="pva" href="'+esc(u)+'" download target="_blank" rel="noopener">تنزيل PDF عدد اليوم ⤓</a><div class="ppurl">'+esc(u)+'</div>':'<div class="ppn" style="color:var(--dim2)">مفيش ملف PDF مباشر عام للعدد ده.</div>')+
+    '<div class="ppb"><div class="ppn">'+esc(p.note)+'</div>'+body+
+    (p.ed?'<a class="pva" href="'+esc(p.ed)+'" target="_blank" rel="noopener">افتح صفحة العدد على '+esc(p.n)+' ↗</a>':'')+
     '</div>';
   $("#ppx").onclick=function(){box.classList.remove("on");box.innerHTML=""};
 }
@@ -2718,6 +2738,7 @@ function liveApply(d){
       try{ (0, eval)(txt); m[1](); n++; }catch(e){ liveInfo.err = "apply " + f; }
     }
   });
+  if(d.papers){ PAPSTAT = d.papers; if(typeof renderPapers === "function") renderPapers(); }
   return n;
 }
 function liveFoot(){
@@ -2737,7 +2758,10 @@ function loadLive(){
     .catch(function(){
       return liveGet(LIVE_RAW + "?t=" + Date.now()).then(function(d){ liveInfo.src = "raw.githubusercontent (كاش ٥ دقايق)"; return d; });
     })
-    .then(function(d){ liveInfo.gen = d.gen || ""; liveInfo.err = ""; liveApply(d); liveFoot(); })
+    .then(function(d){ liveInfo.gen = d.gen || ""; liveInfo.err = ""; liveApply(d); liveFoot();
+      if(!d.papers && !window.__papTry){ window.__papTry = 1;
+        liveGet(LIVE_RAW + "?t=" + Date.now()).then(function(r){ if(r && r.papers) liveApply({ papers: r.papers }); }).catch(function(){}); }
+    })
     .catch(function(e){ liveInfo.err = String(e && e.message || e); liveInfo.gen = ""; liveInfo.src = "baked"; liveFoot(); });
 }
 window.liveInfo = liveInfo; window.loadLive = loadLive;
