@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-17 13:32 UTC";
+var SECSTAMP="2026-12-17 14:29 UTC";
 var SECNEWS=[
 {"t": "Hackers Abuse jsDelivr and Lowe's CDNs to Deploy WebRTC Payment Card Skimmers", "d": "Cybersecurity researchers have disclosed details of a WebRTC-based skimmer malware on eight sites by abusing the jsDelivr content delivery network (CDN). \"It serves malicious JavaScript from the genuine jsDelivr CDN, disguised as Vue, jQuery and Bootstrap,\" Reflectiz security researcher Or Sahar said. \"The loader…", "u": "https://thehackernews.com/2026/12/hackers-abuse-jsdelivr-and-lowes-cdns.html", "ts": "2026-12-17T12:57:41Z", "c": ""},
 {"t": "When Attackers Move at Machine Speed: 7 Predictions for Cybersecurity in 2027", "d": "AI systems are getting better at finding and exploiting software flaws, changing the cybersecurity world in ways I haven’t seen in thirty years in the industry. While this is a big area of concern, it is also tremendously exciting and presents numerous areas of opportunities. On December 9, CISA added six…", "u": "https://thehackernews.com/2026/12/when-attackers-move-at-machine-speed-7.html", "ts": "2026-12-17T12:40:00Z", "c": ""},
