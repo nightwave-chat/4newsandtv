@@ -1,7 +1,5 @@
 /* فعاليات إسكندرية — data file. A daily job can rewrite this file alone. */
 var EVENTS=[
-  {"t": "Dr. Khaled Ghattass X Bibliotheca Alexandrina", "venue": "مكتبة الاسكندرية - Bibliotheca Alexandrina", "date": "2026-12-16", "time": "19:00", "link": "https://allevents.in/alexandria/dr-khaled-ghattass-x-bibliotheca-alexandrina/200030976288639", "src": "allevents"},
-  {"t": "أمسية ثقافية", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-16", "time": "19:00", "link": "https://www.cairoopera.org/الحفلات/أمسية-ثقافية16-12/", "src": "opera"},
   {"t": "Goethe-Chor in Concert | حفل كورال جوته", "venue": "Jesuit Cultural Center - Alexandria", "date": "2026-12-17", "time": "19:00", "link": "https://allevents.in/alexandria/goethe-chor-in-concert-حفل-كورال-جوته/200031194725422", "src": "allevents"},
   {"t": "نسمة عبد العزيز", "venue": "دار أوبرا اسكندرية،مسرح سيد درويش", "date": "2026-12-17", "time": "20:00", "link": "https://allevents.in/alexandria/نسمة-عبد-العزيز-دار-أوبرا-الإسكندرية/200031199225029", "src": "allevents"},
   {"t": "الطلعه سانت كاترين 🏔️", "venue": "Saint Catherine , Mousa Mountain", "date": "2026-12-18", "time": "01:00", "link": "https://allevents.in/alexandria/الطلعه-سانت-كاترين/200031191473325", "src": "allevents"},
@@ -11,7 +9,7 @@ var EVENTS=[
   {"t": "فرقة اوبرا الأسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-18", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/18-12اوبرا-الأسكندرية/", "src": "opera"},
   {"t": "🕌 فوه \"مدينة المساجد\" 🕌", "venue": "فوه كفر الشيخ", "date": "2026-12-19", "time": "07:00", "link": "https://allevents.in/alexandria/فوه-مدينة-المساجد/200031162280323", "src": "allevents"},
   {"t": "Jesuit Cinema Club : Il Messia", "venue": "298 Port Said Street, Cleopatra, Alexandria, Egypt, 33612", "date": "2026-12-19", "time": "18:00", "link": "https://allevents.in/alexandria/jesuit-cinema-club-il-messia/200031170694210", "src": "allevents"},
-  {"t": "Maktoub Band", "ar": "حفل موسيقي : مكتوب", "venue": "El-Shatby, Alexandria, Egypt, 21526", "date": "2026-12-19", "time": "19:00", "link": "https://allevents.in/alexandria/حفل-موسيقي-مكتوب/200031133070055", "src": "bibalex", "price": "250 EGP"},
+  {"t": "Maktoub Band", "ar": "حفل موسيقي : مكتوب", "venue": "El-Shatby, Alexandria, Egypt, 21526", "date": "2026-12-19", "time": "19:00", "link": "https://allevents.in/alexandria/حفل-موسيقي-مكتوب/200031133070055", "src": "bibalex"},
   {"t": "عرض رقص معاصر- ايه اللي بينا", "venue": "Jesuit Cultural Center - Alexandria", "date": "2026-12-19", "time": "19:30", "link": "https://allevents.in/alexandria/عرض-رقص-معاصر-ايه-اللي-بينا/200031171484125", "src": "allevents"},
   {"t": "CHRISTMAS CAROLS CHOIR 2026", "venue": "Collège Saint-Marc d'Alexandrie", "date": "2026-12-19", "time": "20:00", "link": "https://allevents.in/alexandria/christmas-carols-choir-2026/200031237179002", "src": "allevents"},
   {"t": "كورال قلب داود", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-19", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/داود19-12/", "src": "opera"},
@@ -34,6 +32,7 @@ var EVENTS=[
   {"t": "أوكسترا الكونسرفتوار السيمفونى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-02", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/أوكسترا-الكونسرفتوار-السيمفونى-2-1-2027/", "src": "opera"},
   {"t": "فرقة أوبرا الإسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-07", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/فرقة-أوبرا-الإسكندرية-للموسيقى7-1/", "src": "opera"},
   {"t": "فرقة وصال للانشاد الصوفى و المولوى قيادة: الدرويش عبدالله", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-08", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/وصال-8-1/", "src": "opera"},
+  {"t": "EDUGATE Alexandria 2027: International Higher Education Fair", "venue": "Hilton Alexandria Green Plaza, 14th of May Bridge Road, Smouha, Alexandria, Egypt", "date": "2027-02-04", "time": "11:00", "link": "https://allevents.in/alexandria-egypt/edugate-alexandria-2027-international-higher-education-fair-tickets/80003211606955", "src": "allevents"},
   {"t": "الاولمبياد المصري للذكاء الاصطناعي 2027", "venue": "Bibliotheca Alexandrina - مكتبة الاسكندرية", "date": "2027-02-24", "time": "10:00", "link": "https://allevents.in/alexandria/الاولمبياد-المصري-للذكاء-الاصطناعي-2027/200031025124954", "src": "allevents"},
   {"t": "English Club", "venue": "Alexandria, Egypt", "date": "2027-04-11", "time": "18:30", "link": "https://allevents.in/alexandria/english-club/200030687964118", "src": "allevents"},
   {"t": "احنا بتوع الحلويات 😉✨", "venue": "كوبري المكس, Alexandria, Alexandria Governorate, Egypt", "date": "2027-05-09", "link": "https://allevents.in/alexandria/احنا-بتوع-الحلويات/200030881633147", "src": "allevents"},
@@ -43,7 +42,8 @@ var EVENTS=[
   {"t": "25th Annual Conference of Delta Union of Pediatricians 2027", "venue": "Golden jewel Alexandria", "date": "2027-06-24", "time": "19:00", "link": "https://allevents.in/alexandria/25th-annual-conference-of-delta-union-of-pediatricians-2027/200030963735511", "src": "allevents"},
   {"t": "معرض الشيخ اشرف", "venue": "اسكندريه السيوف, Alexandria, Alexandria Governorate, Egypt", "date": "2027-07-01", "time": "10:00", "link": "https://allevents.in/alexandria/معرض-الشيخ-اشرف/200030526718931", "src": "allevents"},
   {"t": "El-Beheira Pedia Forum", "venue": "Tolip Hotel, Alexandria", "date": "2027-07-24", "time": "07:00", "link": "https://allevents.in/alexandria/el-beheira-pedia-forum/200031098836623", "src": "allevents"},
-  {"t": "Αίγυπτος - Ολική έκλειψη ηλίου", "venue": "Siwa Oasis", "date": "2027-07-30", "time": "12:00", "link": "https://allevents.in/alexandria/Αίγυπτος-Ολική-έκλειψη-ηλίου/200030881636107", "src": "allevents"}
+  {"t": "Αίγυπτος - Ολική έκλειψη ηλίου", "venue": "Siwa Oasis", "date": "2027-07-30", "time": "12:00", "link": "https://allevents.in/alexandria/Αίγυπτος-Ολική-έκλειψη-ηλίου/200030881636107", "src": "allevents"},
+  {"t": "EDUGATE Summer Alexandria 2027: International Higher Education Fair", "venue": "Hilton Alexandria Green Plaza, 14th of May Bridge Road, Smouha, Alexandria, Egypt", "date": "2027-08-08", "time": "11:00", "link": "https://allevents.in/alexandria-egypt/edugate-summer-alexandria-2027-international-higher-education-fair-tickets/80002597048098", "src": "allevents"}
 ];
 var EVENT_SOURCES=[
  {id:"allevents", n:"allevents.in (مجمّع)", url:"https://allevents.in/alexandria-eg", state:"ok"},
