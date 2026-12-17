@@ -1749,7 +1749,7 @@ document.querySelectorAll("#tvswitch button").forEach(function(b){b.onclick=func
 
 /* ---------- صحف اليوم : Egyptian print editions ---------- */
 var PAPERS=[
- {n:"الوفد",k:"wafd",sub:"العدد الورقي",pdf:"https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوفد نفسه. الموقع محمي بـ Cloudflare، فقد يطلب تحققًا قبل التنزيل."},
+ {n:"الوفد",k:"wafd",cut:10,sub:"العدد الورقي",pdf:"https://www.alwafd.news/Upload/pdf/{dmy}/1.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوفد نفسه. الموقع محمي بـ Cloudflare، فقد يطلب تحققًا قبل التنزيل."},
  {n:"الوطن",k:"watan",sub:"العدد الورقي",pdf:"https://www.elwatannews.com/data/iframe/pdf/{ymd}.pdf",note:"رابط ملف PDF بتاريخ اليوم على سيرفر الوطن نفسه. قد يطلب الموقع تحققًا قبل التنزيل."},
  {n:"الأهرام",sub:"العدد اليومي",note:"صفحة العدد على موقع الأهرام واقعى دلوقتي (خطأ سيرفر عند الناشر)، فمفيش زرار لحد ما ترجع."},
  {n:"الجمهورية",sub:"العدد الورقي",note:"صفحة العدد الورقي على موقع الجمهورية بترجع 404، فمفيش زرار."},
@@ -1769,23 +1769,38 @@ function paperURL(p){var c=cairoNow();return p.pdf?p.pdf.replace("{dmy}",c.dmy).
    عن عدد النهاردة وإمبارح). لو مفيش فحص لليوم، بنسيب الزرار زي ما هو بدل ما نخفي عدد شغال. */
 var PAPSTAT=null;
 function papSt(p){
-  if(!p||!p.pdf||!PAPSTAT||!PAPSTAT.papers) return "unknown";
+  if(!p||!p.pdf||!PAPSTAT||!PAPSTAT.papers) return "nodata";
   var c=cairoNow();
-  if(String(PAPSTAT.date||"")!==(c.y+"-"+c.m+"-"+c.d)) return "unknown";
+  if(String(PAPSTAT.date||"")!==(c.y+"-"+c.m+"-"+c.d)) return "nodata";
   var e=PAPSTAT.papers[p.k],s=e&&e.status;
-  return (s==="ok"||s==="notyet"||s==="broken")?s:"unknown";
+  return (s==="ok"||s==="notyet"||s==="broken"||s==="unknown")?s:"nodata";
 }
-function papLive(st){ return st==="ok"||st==="unknown"; }
+function papHour(){
+  var s=new Date().toLocaleString("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",hour12:false});
+  return +String(s).split(":")[0];
+}
+/* سيرفر الوفد بيرفض الفحص الآلي (Cloudflare)، فالإجابة "مش عارفين". قبل المعاد المعتاد للعدد
+   (cut) بنسيب الزرار مع تنبيه، وبعد المعاد بنشيل الزرار ونسيب الرابط سطر صغير ومكتوب جانبه
+   إننا مش متأكدين — ما بنخفيش عدد ممكن يكون موجود، وما بنقدمش زرار بيعرض صفحة "مش موجود". */
+function papLate(p,st){ return st==="unknown" && typeof p.cut==="number" && papHour()>=p.cut; }
+function papLive(p,st){ return st==="ok"||st==="nodata"||(st==="unknown"&&!papLate(p,st)); }
 function renderPapers(){
   var c=cairoNow(),box=$("#papers");if(!box)return;
   box.innerHTML='<div class="pph">'+T("tab.pap")+' · '+c.d+"/"+c.m+"/"+c.y+'</div>'+
    '<div class="pgrid">'+PAPERS.map(function(p,i){
-     var u=p.pdf?paperURL(p):"",st=papSt(p),live=papLive(st);
-     var sub=st==="notyet"?("العدد مش منشور النهاردة لحد "+(PAPSTAT.checked||"")+" بتوقيت القاهرة"):(st==="broken"?"رابط العدد على سيرفر الجريدة مش شغال":p.sub);
-     var pt=st==="notyet"?"الزرار بيرجع أول ما العدد ينزل":(st==="broken"?"مفيش زرار لحد ما الرابط يرجع":(p.pdf?"تحميل PDF اليوم":(p.ed?"صفحة العدد على موقع الجريدة":"مفيش رابط متاح")));
+     var u=p.pdf?paperURL(p):"",st=papSt(p),live=papLive(p,st),late=(st==="unknown"&&papLate(p,st));
+     var sub=st==="notyet"?("العدد مش منشور النهاردة لحد "+(PAPSTAT.checked||"")+" بتوقيت القاهرة")
+            :(st==="broken"?"رابط العدد على سيرفر الجريدة مش شغال"
+            :(late?"مش قادرين نتأكد إن عدد النهاردة نزل"
+            :(st==="unknown"?"لسه بنتأكد إن العدد نزل — سيرفر الجريدة بيرفض الفحص الآلي":p.sub)));
+     var pt=st==="notyet"?"الزرار بيرجع أول ما العدد ينزل"
+           :(st==="broken"?"مفيش زرار لحد ما الرابط يرجع"
+           :(late?"لو حابب تجرب بنفسك:"
+           :(p.pdf?"تحميل PDF اليوم":(p.ed?"صفحة العدد على موقع الجريدة":"مفيش رابط متاح"))));
      return '<div class="ptile'+((p.pdf&&live)?"":" off")+'" data-i="'+i+'"><div class="pn">'+esc(p.n)+'</div><div class="ps">'+esc(sub)+'</div>'+
        '<div class="pt">'+pt+'</div>'+
        ((p.pdf&&live)?'<a class="pdl" href="'+esc(u)+'" download target="_blank" rel="noopener">تنزيل العدد ⤓</a>':'')+
+       (late?'<a class="pdl" style="border:0;background:none;padding:0;margin-top:4px;font-weight:400;text-decoration:underline;color:var(--dim2)" href="'+esc(u)+'" target="_blank" rel="noopener">افتح رابط العدد (مش متأكدين) ↗</a>':'')+
        (p.ed?'<a class="pdl" href="'+esc(p.ed)+'" target="_blank" rel="noopener">افتح صفحة العدد على '+esc(p.n)+' ↗</a>':'')+
        '</div>';
    }).join("")+'</div>'+
@@ -1798,10 +1813,12 @@ function renderPapers(){
   });
 }
 function openPaper(p){
-  var box=$("#ppv"),u=p.pdf?paperURL(p):"",st=papSt(p),live=papLive(st);
+  var box=$("#ppv"),u=p.pdf?paperURL(p):"",st=papSt(p),live=papLive(p,st),late=(st==="unknown"&&papLate(p,st));
   box.classList.add("on");
   var body = (p.pdf&&live)
     ? '<a class="pva" href="'+esc(u)+'" download target="_blank" rel="noopener">تنزيل PDF عدد اليوم ⤓</a><div class="ppurl">'+esc(u)+'</div>'
+    : late
+    ? '<div class="ppn">سيرفر الجريدة بيرفض الفحص الآلي، فمش قادرين نتأكد إن عدد النهاردة نزل (آخر محاولة '+(PAPSTAT.checked||"")+' بتوقيت القاهرة). لو حابب تجرب بنفسك: <a href="'+esc(u)+'" target="_blank" rel="noopener">افتح رابط العدد ↗</a></div>'
     : st==="notyet"
     ? '<div class="ppn">العدد مش منشور النهاردة لحد '+(PAPSTAT.checked||"")+' بتوقيت القاهرة. الزرار بيرجع أول ما العدد ينزل على سيرفر الجريدة.</div>'
     : st==="broken"
