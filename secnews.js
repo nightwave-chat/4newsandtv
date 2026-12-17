@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-17 19:37 UTC";
+var SECSTAMP="2026-12-17 20:16 UTC";
 var SECNEWS=[
 {"t": "ThreatsDay: 18-Second Account Hijack, AI-Powered Bank Hacks, 100+ Critical Flaws and 17 More Stories", "d": "How much work does a hacker actually have to do these days? Less than you might think. Taking over an account can be a matter of seconds. Finding vulnerable servers has become a numbers game. And AI is getting rather good at handling the tedious bits of breaking into things. What's interesting this week is how…", "u": "https://thehackernews.com/2026/12/threatsday-18-second-account-hijack-ai.html", "ts": "2026-12-17T18:55:47Z", "c": ""},
 {"t": "PHP Patches 5 Critical Flaws, Including Decades-Old Command Execution Bugs in Its Apache Module", "d": "The PHP development team has fixed 15 security flaws across all supported versions of the language, five of them rated critical. Two of the five have been part of PHP's Apache module since 2003 and 2005, according to the advisories published today. Where a server's setup allows it, each of the two lets an attacker…", "u": "https://thehackernews.com/2026/12/php-patches-four-potential-rce-flaws.html", "ts": "2026-12-17T14:55:00Z", "c": ""},
