@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-17 17:28 UTC";
+var SECSTAMP="2026-12-17 18:04 UTC";
 var SECNEWS=[
 {"t": "PHP Patches 5 Critical Flaws, Including Decades-Old Command Execution Bugs in Its Apache Module", "d": "The PHP development team has fixed 15 security flaws across all supported versions of the language, five of them rated critical. Two of the five have been part of PHP's Apache module since 2003 and 2005, according to the advisories published today. Where a server's setup allows it, each of the two lets an attacker…", "u": "https://thehackernews.com/2026/12/php-patches-four-potential-rce-flaws.html", "ts": "2026-12-17T14:55:00Z", "c": ""},
 {"t": "AI Agents at Fortune 500 Firms Download Researcher-Planted Packages in Supply Chain Experiment", "d": "Cybersecurity researchers have disclosed details of a new software supply chain attack vector that enables attackers to potentially deliver malicious code into Fortune 500 companies through their artificial intelligence (AI) agents without the need for compromising a single repository, modifying agent instructions,…", "u": "https://thehackernews.com/2026/12/ai-agents-at-fortune-500-firms-download.html", "ts": "2026-12-17T14:49:19Z", "c": ""},
