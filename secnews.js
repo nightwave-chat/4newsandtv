@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-16 23:43 UTC";
+var SECSTAMP="2026-12-17 00:16 UTC";
 var SECNEWS=[
 {"t": "New Linux 'Dirty Wrap' Exploit Lets Unprivileged Users Gain Root Across Major Distributions", "d": "A newly disclosed flaw in the Linux kernel, called Dirty Wrap, lets an unprivileged local user gain root on affected systems. A security researcher also reported using it to escape from Docker containers to the host under certain conditions. The flaw is tracked as CVE-2026-145930 and sits in kTLS, the part of the…", "u": "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html", "ts": "2026-12-16T19:26:51Z", "c": ""},
 {"t": "Cisco Discloses Actively Exploited CVSS 10.0 VPN RCE Flaw in ASA and FTD Firewalls", "d": "A critical flaw in Cisco Secure Firewall ASA and FTD software has been exploited in the wild, Cisco warned yesterday. Tracked as CVE-2026-131524 (CVSS score: 10.0), the bug could allow a remote attacker with no login access to run code as root or crash the device. It sits in the VPN web server, which runs when…", "u": "https://thehackernews.com/2026/12/cisco-discloses-actively-exploited-cvss.html", "ts": "2026-12-16T18:49:03Z", "c": ""},
