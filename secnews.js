@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-17 10:14 UTC";
+var SECSTAMP="2026-12-17 10:59 UTC";
 var SECNEWS=[
 {"t": "To Me, My PHP Admins! Get Ready for a Critical Security Release Coming December 17", "d": "The maintainer of the PHP programming language issued an advisory on Wednesday announcing an upcoming critical security release. The security release, per the PHP Foundation, is scheduled for December 17, 2026, between 2:00 and 2:30 p.m. UTC. \"These releases are part of PHP's regular four-week release cycle and…", "u": "https://thehackernews.com/2026/12/to-me-my-php-admins-get-ready-for.html", "ts": "2026-12-17T08:47:35Z", "c": ""},
 {"t": "Hackers Exploit Critical Barracuda Flaw to Hijack Email Security Gateways and Erase Logs", "d": "Attackers have exploited a critical flaw in Barracuda Email Security Gateway (ESG) appliances to gain root access, install persistent malicious files, and remove log entries, Barracuda said yesterday. The appliances filter an organization's email. The company has released a patch and said it has \"identified…", "u": "https://thehackernews.com/2026/12/hackers-exploit-critical-barracuda-flaw.html", "ts": "2026-12-17T08:36:28Z", "c": ""},
