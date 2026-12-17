@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-17 08:21 UTC";
+var SECSTAMP="2026-12-17 09:18 UTC";
 var SECNEWS=[
 {"t": "Hackers Breach U.S. Justice Department Emergency Alert System Using AI-Assisted Attack Tools", "d": "Hackers broke into a U.S. Justice Department system used to send emergency alerts to federal personnel, according to security researchers and people familiar with the incident. Files copied from the system's databases are believed to include employees' phone numbers and text communications. The department has taken…", "u": "https://thehackernews.com/2026/12/hackers-breach-us-justice-department.html", "ts": "2026-12-17T08:01:26Z", "c": ""},
 {"t": "Drupal Warns of Actively Exploited Critical JSON:API Flaw That Can Expose Restricted Data", "d": "Attackers are exploiting a critical vulnerability in Drupal's core JSON:API module that can expose restricted site data, the Drupal security team said yesterday. The module gives applications a web interface to site content, and only sites with it installed are affected. Fixed versions were released yesterday for…", "u": "https://thehackernews.com/2026/12/drupal-warns-of-actively-exploited.html", "ts": "2026-12-17T07:14:15Z", "c": ""},
