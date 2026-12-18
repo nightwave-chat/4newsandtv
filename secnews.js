@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-18 14:20 UTC";
+var SECSTAMP="2026-12-18 15:12 UTC";
 var SECNEWS=[
 {"t": "Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft", "d": "Flaws in the LiteLLM proxy could let a caller with any valid key take full administrative control of the gateway and read the secrets it holds, including AI provider keys and its master key, the project's maintainers disclosed today in five security advisories. LiteLLM is an open-source AI gateway that sits between…", "u": "https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html", "ts": "2026-12-18T12:02:23Z", "c": ""},
 {"t": "Suspected Iranian Hackers Use Fake Atlantic Council and CBS News Sites to Deliver Backdoors", "d": "A suspected Iranian cyber espionage campaign has leveraged fake Atlantic Council and CBS News pages to host macOS and Windows backdoors, according to new findings from Iru. It's assessed that the goal of the campaign is to target think-tank fellows, former officials, and outside experts. First signs of the activity…", "u": "https://thehackernews.com/2026/12/suspected-iranian-hackers-use-fake.html", "ts": "2026-12-18T11:37:38Z", "c": ""},
