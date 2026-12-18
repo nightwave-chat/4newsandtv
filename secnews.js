@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-18 09:16 UTC";
+var SECSTAMP="2026-12-18 10:14 UTC";
 var SECNEWS=[
 {"t": "CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal", "d": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) has added three security flaws impacting Ping Identity PingAM, Barracuda Email Security Gateway (ESG), and Drupal Core to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The first vulnerability is…", "u": "https://thehackernews.com/2026/12/cisa-flags-21-flaws-under-active-attack.html", "ts": "2026-12-18T08:56:08Z", "c": ""},
 {"t": "1Password Hack Began With a Fake Job Interview and Led to Customer Account Data Theft", "d": "An attacker used a stolen developer token to push unreviewed code to one of 1Password's production services and download customer account records before responders rolled the service back, the password manager said in two reports published yesterday. The company found no evidence that encrypted vaults or the keys…", "u": "https://thehackernews.com/2026/12/1password-hack-began-with-fake-job.html", "ts": "2026-12-18T06:04:58Z", "c": ""},
