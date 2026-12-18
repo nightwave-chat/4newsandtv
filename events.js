@@ -1,7 +1,5 @@
 /* فعاليات إسكندرية — data file. A daily job can rewrite this file alone. */
 var EVENTS=[
-  {"t": "Goethe-Chor in Concert | حفل كورال جوته", "venue": "Jesuit Cultural Center - Alexandria", "date": "2026-12-17", "time": "19:00", "link": "https://allevents.in/alexandria/goethe-chor-in-concert-حفل-كورال-جوته/200031194725422", "src": "allevents"},
-  {"t": "نسمة عبد العزيز", "venue": "دار أوبرا اسكندرية،مسرح سيد درويش", "date": "2026-12-17", "time": "20:00", "link": "https://allevents.in/alexandria/نسمة-عبد-العزيز-دار-أوبرا-الإسكندرية/200031199225029", "src": "allevents"},
   {"t": "الطلعه سانت كاترين 🏔️", "venue": "Saint Catherine , Mousa Mountain", "date": "2026-12-18", "time": "01:00", "link": "https://allevents.in/alexandria/الطلعه-سانت-كاترين/200031191473325", "src": "allevents"},
   {"t": "MACTECH Visit", "venue": "El-horreya avenue, Alexandria, Egypt, 21544", "date": "2026-12-18", "time": "07:00", "link": "https://allevents.in/alexandria/mactech-visit/200031292624514", "src": "allevents"},
   {"t": "Teseenaty Band", "ar": "حفل موسيقي فريق تسعيناتي", "venue": "El-Shatby, Alexandria, Egypt, 21526", "date": "2026-12-18", "time": "19:00", "link": "https://allevents.in/alexandria/حفل-موسيقي-فريق-تسعيناتي/200031133070457", "src": "bibalex", "price": "500 EGP, 400 EGP"},
@@ -10,7 +8,6 @@ var EVENTS=[
   {"t": "🕌 فوه \"مدينة المساجد\" 🕌", "venue": "فوه كفر الشيخ", "date": "2026-12-19", "time": "07:00", "link": "https://allevents.in/alexandria/فوه-مدينة-المساجد/200031162280323", "src": "allevents"},
   {"t": "Jesuit Cinema Club : Il Messia", "venue": "298 Port Said Street, Cleopatra, Alexandria, Egypt, 33612", "date": "2026-12-19", "time": "18:00", "link": "https://allevents.in/alexandria/jesuit-cinema-club-il-messia/200031170694210", "src": "allevents"},
   {"t": "Maktoub Band", "ar": "حفل موسيقي : مكتوب", "venue": "El-Shatby, Alexandria, Egypt, 21526", "date": "2026-12-19", "time": "19:00", "link": "https://allevents.in/alexandria/حفل-موسيقي-مكتوب/200031133070055", "src": "bibalex"},
-  {"t": "عرض رقص معاصر- ايه اللي بينا", "venue": "Jesuit Cultural Center - Alexandria", "date": "2026-12-19", "time": "19:30", "link": "https://allevents.in/alexandria/عرض-رقص-معاصر-ايه-اللي-بينا/200031171484125", "src": "allevents"},
   {"t": "CHRISTMAS CAROLS CHOIR 2026", "venue": "Collège Saint-Marc d'Alexandrie", "date": "2026-12-19", "time": "20:00", "link": "https://allevents.in/alexandria/christmas-carols-choir-2026/200031237179002", "src": "allevents"},
   {"t": "كورال قلب داود", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-19", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/داود19-12/", "src": "opera"},
   {"t": "كورال قلب داود", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-20", "time": "17:00", "link": "https://www.cairoopera.org/الحفلات/داود20-12-1/", "src": "opera"},
@@ -20,8 +17,8 @@ var EVENTS=[
   {"t": "فرقة أوبرا الإسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-24", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/أوبرا-الإسكندرية24-12/", "src": "opera"},
   {"t": "Clayton bazar", "venue": "Alexandria, Alexandria Governorate, Egypt", "date": "2026-12-25", "time": "16:00", "link": "https://allevents.in/alexandria/clayton-bazar/200030742006533", "src": "allevents"},
   {"t": "Shadi Nagi", "venue": "مكتبة الإسكندرية — BACC Small Theater", "date": "2026-12-25", "time": "19:00", "link": "https://www.bibalex.org/en/events/eventdetails.aspx?id=86496", "src": "bibalex"},
-  {"t": "DevFest Alexandria 2026", "venue": "الصفحه الرسمية لقصر ثقافة الانفوشي", "date": "2026-12-26", "time": "09:00", "link": "https://allevents.in/alexandria/devfest-alexandria-2026/200031255895617", "src": "allevents"},
   {"t": "Current Horizons in diagnostic Pathology and academic publishing", "venue": "Faculty of Medicine . Alexandria University", "date": "2026-12-26", "time": "09:30", "link": "https://allevents.in/alexandria/current-horizons-in-diagnostic-pathology-and-academic-publishing/200031177553029", "src": "allevents"},
+  {"t": "الإسكندرية تحكي / Alexandria Speaks", "venue": "جمعية الكشافة البحرية الاسكندرية، رأس التين، الجمرك، مصر", "date": "2026-12-26", "time": "10:00", "link": "https://allevents.in/alexandria/الإسكندرية-تحكي-alexandria-speaks-tickets/80001688239602", "src": "allevents"},
   {"t": "Beethoven Works", "venue": "مكتبة الإسكندرية — BACC Great Hall", "date": "2026-12-26", "time": "19:00", "link": "https://www.bibalex.org/en/events/eventdetails.aspx?id=86527", "src": "bibalex"},
   {"t": "اوركسترا وتريات أوبرا الإسكندرية", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-27", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/وتريات-27-12/", "src": "opera"},
   {"t": "نادى السينما", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-28", "time": "19:00", "link": "https://www.cairoopera.org/الحفلات/نادى-السينما28-12/", "src": "opera"},
@@ -30,6 +27,7 @@ var EVENTS=[
   {"t": "كاردي تريكو", "venue": "الحضره", "date": "2027-01-01", "link": "https://allevents.in/alexandria/كاردي-تريكو/200030799923910", "src": "allevents"},
   {"t": "حلول سحرية لانتقائية الأطفال", "venue": "Egypt, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-01", "link": "https://allevents.in/alexandria/حلول-سحرية-لانتقائية-الأطفال/200031271915526", "src": "allevents"},
   {"t": "أوكسترا الكونسرفتوار السيمفونى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-02", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/أوكسترا-الكونسرفتوار-السيمفونى-2-1-2027/", "src": "opera"},
+  {"t": "Mid-year Camp⛺️", "venue": "32 Mahmoud Salama St, Moharam Bek, Alexandria Governorate, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-03", "time": "22:00", "link": "https://allevents.in/alexandria/mid-year-camp/200031315154609", "src": "allevents"},
   {"t": "فرقة أوبرا الإسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-07", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/فرقة-أوبرا-الإسكندرية-للموسيقى7-1/", "src": "opera"},
   {"t": "فرقة وصال للانشاد الصوفى و المولوى قيادة: الدرويش عبدالله", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-08", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/وصال-8-1/", "src": "opera"},
   {"t": "EDUGATE Alexandria 2027: International Higher Education Fair", "venue": "Hilton Alexandria Green Plaza, 14th of May Bridge Road, Smouha, Alexandria, Egypt", "date": "2027-02-04", "time": "11:00", "link": "https://allevents.in/alexandria-egypt/edugate-alexandria-2027-international-higher-education-fair-tickets/80003211606955", "src": "allevents"},
