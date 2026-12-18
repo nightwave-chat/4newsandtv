@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-18 07:16 UTC";
+var SECSTAMP="2026-12-18 08:21 UTC";
 var SECNEWS=[
 {"t": "1Password Hack Began With a Fake Job Interview and Led to Customer Account Data Theft", "d": "An attacker used a stolen developer token to push unreviewed code to one of 1Password's production services and download customer account records before responders rolled the service back, the password manager said in two reports published yesterday. The company found no evidence that encrypted vaults or the keys…", "u": "https://thehackernews.com/2026/12/1password-hack-began-with-fake-job.html", "ts": "2026-12-18T06:04:58Z", "c": ""},
 {"t": "Hackers Exploit Two More Acronis Backup Flaws in cPanel Privilege Escalation Attacks", "d": "Attackers have used two more flaws in the Acronis Backup plugin for cPanel & WHM in \"limited, targeted attacks,\" Acronis, the backup and data protection company, said this week. Both are high-severity privilege escalation flaws, meaning an attacker who already holds a low-privileged account on an affected Linux…", "u": "https://thehackernews.com/2026/12/hackers-exploit-two-more-acronis-backup.html", "ts": "2026-12-18T06:00:54Z", "c": ""},
