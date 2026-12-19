@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-19 02:23 UTC";
+var SECSTAMP="2026-12-19 03:09 UTC";
 var SECNEWS=[
 {"t": "New Rust-Based SUOMIRAT Backdoor With Worming Capabilities Deployed via ClickFix Attacks", "d": "ClickFix social engineering lures served on compromised WordPress sites and delivered via the KongTuke traffic distribution system (TDS) are being used to deploy a new Rust-based backdoor called SUOMIRAT. \"SUOMIRAT is delivered as a malicious loader DLL that decrypts, decompresses, and manually maps an embedded…", "u": "https://thehackernews.com/2026/12/new-rust-based-suomirat-backdoor-with.html", "ts": "2026-12-18T17:45:31Z", "c": ""},
 {"t": "Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs", "d": "Mitel on Thursday confirmed that threat actors are exploiting eight vulnerabilities in MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI), days after it released an updated hardening script to help customers mitigate their exposure. The list of exploited vulnerabilities is below - CVE-2026-146888…", "u": "https://thehackernews.com/2026/12/hackers-exploit-eight-mitel-micollab.html", "ts": "2026-12-18T17:44:35Z", "c": ""},
