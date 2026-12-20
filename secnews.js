@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-20 17:34 UTC";
+var SECSTAMP="2026-12-20 18:26 UTC";
 var SECNEWS=[
 {"t": "Google Finds New Way to Trigger Critical Linux Kernel Flaw Without Multipath TCP", "d": "A critical flaw in the Linux kernel's TCP code has been triggered over a single ordinary TCP connection, in a lab test that Google Project Zero researcher Jann Horn published yesterday. The result shows that a server is not out of the flaw's reach just because Multipath TCP is switched off. A kernel fix has been…", "u": "https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html", "ts": "2026-12-19T07:23:54Z", "c": ""},
 {"t": "Five Fake Meta Muse Apps on Apple's App Store Hijack Facebook Accounts Despite 2FA", "d": "Meta is introducing a new optional feature called Interests to its Muse artificial intelligence (AI) agent that lets it share users' interests and shopping preferences with Facebook and Instagram. \"This will help personalise your experience and show you better content, including more relevant ads and shopping…", "u": "https://thehackernews.com/2026/12/five-fake-meta-muse-apps-on-apples-app.html", "ts": "2026-12-19T06:57:04Z", "c": ""},
