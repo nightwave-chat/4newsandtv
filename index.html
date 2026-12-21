@@ -759,7 +759,6 @@ var FEEDS=[
  {id:"bbcsport",name:"BBC Sport",lang:"en",tier:"broadcaster",grp:"sport",url:"https://feeds.bbci.co.uk/sport/rss.xml"},
  {id:"skysport",name:"Sky Sports",lang:"en",tier:"broadcaster",grp:"sport",url:"https://www.skysports.com/rss/12040"},
  {id:"espn",name:"ESPN",lang:"en",tier:"specialist",grp:"sport",url:"https://www.espn.com/espn/rss/news"},
- {id:"rtsport",name:"RT عربية رياضة",lang:"ar",tier:"broadcaster",grp:"sport",url:"https://arabic.rt.com/rss/sport/"},
  {id:"youm7",name:"اليوم السابع",lang:"ar",tier:"specialist",grp:"egy",url:"https://www.youm7.com/rss/SectionRss?SectionID=65"},
  {id:"dostor",name:"الدستور",lang:"ar",tier:"specialist",grp:"egy",url:"https://www.dostor.org/rss"},
  {id:"veto",name:"فيتو",lang:"ar",tier:"specialist",grp:"egy",url:"https://www.vetogate.com/rss"},
@@ -1586,7 +1585,7 @@ var TV=[
  {n:"Al Jazeera English",direct:"https://live-hls-apps-aje-v3-fa.getaj.net/AJE/index.m3u8",yt:ytLive("UCNye-wNBqNL5ZzHSJj3l8Bg"),page:"https://www.aljazeera.com/live"},
  {n:"Al Jazeera Arabic",direct:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8",yt:ytVid("bNyUyrR0PHo"),page:"https://www.aljazeera.net/live"},
  {n:"Al Hadath",direct:"https://live.alarabiya.net/alarabiapublish/alhadath.smil/playlist.m3u8",yt:ytLive("UCrj5BGAhtWxDfqbza9T9hqA"),page:"https://www.alarabiya.net/live"},
- {n:"Al Arabiya",direct:"https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8",yt:ytLive("UCahpxixMCwoANAftn6IxkTg"),page:"https://www.alarabiya.net/live"},
+ {n:"Al Arabiya",fjs:1,direct:"https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8",yt:ytLive("UCahpxixMCwoANAftn6IxkTg"),page:"https://www.alarabiya.net/live"},
  {n:"Sky News Arabia",direct:"https://stream.skynewsarabia.com/hls/sna.m3u8",yt:ytLive("UCIJXOvggjKtCagMfxvcCzAA"),page:"https://www.skynewsarabia.com/live"},
  {n:"France 24 English",yt:ytLive("UCQfwfsi5VrQ8yKZ-UWmAEFg"),page:"https://www.france24.com/en/live"},
  {n:"France 24 Arabic",yt:ytLive("UCdTyuXgmJkG_O8_75eqej-w"),page:"https://www.france24.com/ar/live"},
@@ -1621,7 +1620,7 @@ var TVALL=TV.concat(TVX), TVX_START=TV.length;
 var JER=[
  {n:"Western Wall: prayer hall",direct:"https://cdn1.cast-tv.com/23595/Live_Kotel1_ABR/playlist.m3u8",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfc",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
  {n:"Western Wall: the Wall",direct:"https://cdn2.cast-tv.com/23595/Live_Kotel2_ABR/playlist.m3u8",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmfd",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
- {n:"Western Wall: plaza",direct:"https://cdn2.cast-tv.com/23595/Live_Kotel3_ABR/playlist.m3u8",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmgg",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
+ {n:"Western Wall: plaza",fjs:1,direct:"https://cdn2.cast-tv.com/23595/Live_Kotel3_ABR/playlist.m3u8",src:"https://wm.cast-tv.com/player;clid=23595;movId=djkmgg",page:"https://thekotel.org/en/western-wall/western-wall-cameras"},
  {n:"Western Wall & Dome of the Rock",yt:ytVid("AKGqd20ik_A"),page:"https://www.youtube.com/watch?v=AKGqd20ik_A",tag:"YT"},
  {n:"Western Wall: EarthCam",yt:ytVid("LAo1ww3zkkQ"),page:"https://www.youtube.com/watch?v=LAo1ww3zkkQ",tag:"YT"},
  {n:"Old City (Daystar)",yt:ytVid("3CGGTwSf9Q4"),page:"https://www.youtube.com/watch?v=3CGGTwSf9Q4",tag:"YT"}
@@ -1731,7 +1730,7 @@ function playJer(i){
   var c=JER[i],box=$("#jerframe");
   var src=c.src||c.yt;
   var frame=function(){if(window.__hls){try{window.__hls.destroy()}catch(e){}window.__hls=null}box.innerHTML='<iframe src="'+esc(src)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'};
-  if(c.direct)hlsPlay(box,c.direct,frame);else frame();
+  if(c.direct)hlsPlay(box,c.direct,frame,c.fjs);else frame();
   $("#jername").innerHTML="<b>"+esc(c.n)+"</b>"+(c.tag?" <span style='color:var(--mg);font-size:11px'>"+c.tag+"</span>":"");
   $("#jerlink").href=c.page;
   $("#jerbar").querySelectorAll(".chip").forEach(function(x,k){x.classList.toggle("on",k===i)});
