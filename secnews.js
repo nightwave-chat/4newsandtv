@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-21 13:37 UTC";
+var SECSTAMP="2026-12-21 14:30 UTC";
 var SECNEWS=[
 {"t": "Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer", "d": "Thousands of fake skills for AI coding agents have flooded skills.sh, a skill directory credited to Vercel, software supply chain security company JFrog said today. The campaign is built to install an information stealer on Windows machines, and it pushed the site's rankings up based on install counts that the…", "u": "https://thehackernews.com/2026/12/nearly-5000-fake-ai-agent-skills-flood.html", "ts": "2026-12-21T12:29:54Z", "c": ""},
 {"t": "Attackers Run Malicious Code in Gemini CLI and Other Builds via Unmerged Pull Requests", "d": "Pull requests that nobody merged ran attacker code in the builds of Gemini CLI, Genesis, tRPC, and other open-source projects late last week, researchers found, and a near-identical wave followed yesterday. The clearest exposure is the API key that the Gemini CLI's test jobs use, which one script captured in an…", "u": "https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html", "ts": "2026-12-21T12:21:36Z", "c": ""},
