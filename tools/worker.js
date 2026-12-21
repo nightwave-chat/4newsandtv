@@ -1,9 +1,16 @@
 /* Nightwave live data Worker.
+ * This file mirrors the script deployed as nightwave-live in production, byte for byte.
+ * Deploy it with tools/deploy_worker.sh (or wrangler deploy --keep-vars, which keeps the
+ * two secret bindings). Never push an older copy here: production also carries /sp/score,
+ * the archive proxy and the secret-guarded routes that a stale file would silently drop.
+
  * One cron trigger, round-robin tasks, one KV write per invocation.
  * Serves the same live.json shape as the GitHub data branch, with CORS:
  *   { gen, files: { "<name>.js": "<text>" }, status: {...}, health: { failed:[], consec:{}, sources:{} } }
  * Last good text per section is kept in KV, so a blocked source never blanks the site.
  */
+import { connect } from 'cloudflare:sockets';
+
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 const STATE_KEY = 'state';
 const CORS = {
@@ -72,9 +79,20 @@ async function get(url, tries = 1) {
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'en,ar;q=0.8' }, cf: { cacheTtl: 0 } });
-      if (!r.ok) { last = new Error('HTTP ' + r.status); continue; }
-      return await r.text();
-    } catch (e) { last = e; }
+      if (r.ok) return await r.text();
+      const err = new Error('HTTP ' + r.status);
+      err.status = r.status;
+      // 429/503 is the source asking us to slow down: wait (Retry-After if it says), then try again
+      if (r.status === 429 || r.status === 503) {
+        err.rate = true;
+        const ra = parseInt(r.headers.get('retry-after') || '', 10);
+        const wait = Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, 20000) : Math.min(1500 * Math.pow(2, i), 12000);
+        if (i < tries - 1) { await new Promise(x => setTimeout(x, wait + Math.floor(Math.random() * 600))); }
+        last = err; continue;
+      }
+      last = err;
+      if (i < tries - 1) await new Promise(x => setTimeout(x, 700 * (i + 1)));
+    } catch (e) { last = e; if (i < tries - 1) await new Promise(x => setTimeout(x, 700 * (i + 1))); }
   }
   throw last || new Error('fetch failed');
 }
@@ -156,7 +174,7 @@ const TASKS = {
   },
 
   async trendG(s, env, src) {
-    const x = await get('https://trends.google.com/trending/rss?geo=EG');
+    const x = await get('https://trends.google.com/trending/rss?geo=EG', 3);
     const gt = [];
     for (const b of items(x)) {
       const t = strip(tag(b, 'title')), v = strip(tag(b, 'ht:approx_traffic'));
@@ -188,7 +206,7 @@ const TASKS = {
     let ok = 0;
     for (const [geo] of slice) {
       try {
-        const x = await get('https://trends.google.com/trending/rss?geo=' + geo);
+        const x = await get('https://trends.google.com/trending/rss?geo=' + geo, 2);
         const rows = [];
         for (const b of items(x)) {
           const t = strip(tag(b, 'title')), v = strip(tag(b, 'ht:approx_traffic'));
@@ -196,6 +214,7 @@ const TASKS = {
         }
         if (rows.length >= 3) { s.kw[geo] = rows.slice(0, 10); ok++; }
       } catch (e) { /* keep last good for this country */ }
+      await new Promise(x => setTimeout(x, 600));
     }
     if (!ok) throw new Error('no country fetched');
     s.kwStamp = stamp();
@@ -234,10 +253,21 @@ async function runTask(name, s, env) {
     else if (name.startsWith('pagan')) detail = await TASKS.pagan(s, env, src, parseInt(name.slice(5), 10));
     else detail = await TASKS[name](s, env, src);
     s.health.consec[name] = 0;
+    if (s.cool) delete s.cool[name];
+    if (s.health.rate && s.health.rate.task === name) delete s.health.rate;
     return detail;
   } catch (e) {
     s.health.consec[name] = (s.health.consec[name] || 0) + 1;
-    s.health.failed = [...new Set([...(s.health.failed || []), name])];
+    if (e && e.rate) {
+      // the source is rate limiting us: keep the last good data, stay out of health.failed,
+      // and leave this task alone for a while instead of hammering it next turn
+      s.health.failed = (s.health.failed || []).filter(x => x !== name);
+      s.health.rate = { task: name, detail: String(e.message || e), at: stamp() };
+      s.cool = s.cool || {};
+      s.cool[name] = Date.now() + 45 * 60 * 1000;
+    } else {
+      s.health.failed = [...new Set([...(s.health.failed || []), name])];
+    }
     throw e;
   }
 }
@@ -245,8 +275,16 @@ async function runTask(name, s, env) {
 async function refresh(env, how) {
   const s = await loadState(env);
   const turn = (s.turn || 0) + 1;
-  const failedNow = (s.health.failed || []).filter(n => (s.health.consec[n] || 0) <= 2 && PLAN.indexOf(n) >= 0);
-  const name = failedNow.length ? failedNow[0] : PLAN[turn % PLAN.length];
+  const nowMs = Date.now();
+  const cooled = n => !!(s.cool && s.cool[n] && s.cool[n] > nowMs);
+  const failedNow = (s.health.failed || []).filter(n => (s.health.consec[n] || 0) <= 2 && PLAN.indexOf(n) >= 0 && !cooled(n));
+  let name = failedNow.length ? failedNow[0] : PLAN[turn % PLAN.length];
+  if (cooled(name)) {
+    for (let k = 1; k <= PLAN.length; k++) {
+      const cand = PLAN[(turn + k) % PLAN.length];
+      if (!cooled(cand)) { name = cand; break; }
+    }
+  }
   const started = stamp();
   let detail = '', err = '';
   try { detail = await runTask(name, s, env); }
@@ -626,7 +664,105 @@ async function iaImage(url, prefix) {
    never talks to a filtered host directly. Fixed-host allowlists only.
    ============================================================ */
 const CY_H = { ...CORS, 'Content-Type': 'application/json; charset=utf-8' };
-function cyJson(o, status = 200) { return new Response(JSON.stringify(o), { status, headers: CY_H }); }
+
+/* ---------- sports scores (ESPN) through the worker, CORS-free for the page ---------- */
+const SP_LEAGUES = { 'egy.1': 'soccer', 'esp.1': 'soccer', 'eng.1': 'soccer', 'uefa.champions': 'soccer', 'nfl': 'football' };
+async function spScore(url) {
+  const lg = url.searchParams.get('league') || '';
+  const sport = SP_LEAGUES[lg];
+  if (!sport) return cyFail('unknown league', 400);
+  let d = url.searchParams.get('date') || '';
+  if (!/^\d{8}$/.test(d)) {
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-');
+    d = p[0] + p[1] + p[2];
+  }
+  const target = 'https://site.api.espn.com/apis/site/v2/sports/' + sport + '/' + lg + '/scoreboard?dates=' + d;
+  try {
+    const r = await cyFetch(target, { headers: { Accept: 'application/json' }, timeout: 12000 });
+    const txt = await r.text();
+    if (!r.ok) return cyJson({ ok: false, error: 'espn HTTP ' + r.status, league: lg, date: d, body: txt.slice(0, 200) }, 502);
+    return new Response(txt, { status: 200, headers: CY_H });
+  } catch (e) {
+    return cyJson({ ok: false, error: 'espn failed: ' + String(e && e.message || e), league: lg, date: d }, 502);
+  }
+}
+
+
+/* ---------- read-only archive.org passthrough: GET /ia/pass?u=<encoded absolute URL> ---------- */
+const IA_PASS_HOSTS = /^(archive\.org|ia\d+\.us\.archive\.org)$/i;
+const IA_PASS_PATHS = ['/details/', '/download/', '/metadata/', '/services/', '/bookreader/', '/includes/', '/static/', '/css/', '/js/', '/images/', '/components/', '/common/', '/favicon.ico'];
+const IA_PASS_HTML_CAP = 4 * 1024 * 1024;
+
+function iaPassAbs(u) {
+  const s = String(u || '').trim();
+  if (!s) return null;
+  if (s[0] === '#' || /^(data|mailto|javascript|tel|blob):/i.test(s)) return null;
+  if (s.indexOf('/ia/pass?u=') === 0) return null;
+  if (s.indexOf('//archive.org/') === 0) return 'https://archive.org' + s.slice(13);
+  if (/^\/\/ia\d+\.us\.archive\.org\//i.test(s)) return 'https:' + s;
+  if (/^https?:\/\/(archive\.org|ia\d+\.us\.archive\.org)\//i.test(s)) return s.replace(/^http:/i, 'https:');
+  if (s[0] === '/' && s[1] !== '/') return 'https://archive.org' + s;
+  return null;
+}
+function iaPassLink(u) {
+  const abs = iaPassAbs(u);
+  return abs ? '/ia/pass?u=' + encodeURIComponent(abs) : u;
+}
+function iaPassRewriteHtml(html) {
+  let out = html;
+  out = out.replace(/(\s(?:src|href|poster|data-src|data-original|data-srcset|action)\s*=\s*")([^"]*)(")/gi, function (m, a, v, b) { return a + iaPassLink(v) + b; });
+  out = out.replace(/(\s(?:src|href|poster|data-src|data-original|action)\s*=\s*')([^']*)(')/gi, function (m, a, v, b) { return a + iaPassLink(v) + b; });
+  out = out.replace(/(\s(?:srcset|data-srcset)\s*=\s*")([^"]*)(")/gi, function (m, a, v, b) {
+    return a + v.split(',').map(function (part) {
+      const bits = part.trim().split(/\s+/);
+      if (!bits[0]) return part;
+      bits[0] = iaPassLink(bits[0]);
+      return bits.join(' ');
+    }).join(', ') + b;
+  });
+  out = out.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, function (m, q, v) { return 'url(' + q + iaPassLink(v) + q + ')'; });
+  return out;
+}
+function iaPassRewriteCss(css) {
+  return css.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, function (m, q, v) { return 'url(' + q + iaPassLink(v) + q + ')'; });
+}
+function iaPass(url, req) {
+  if (req.method !== 'GET') return new Response('method not allowed', { status: 405, headers: { ...CORS, Allow: 'GET', 'Content-Type': 'text/plain; charset=utf-8' } });
+  let t = null;
+  try { t = new URL(url.searchParams.get('u') || ''); } catch (e) { t = null; }
+  if (!t || t.protocol !== 'https:') return new Response('bad archive url', { status: 400, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } });
+  if (!IA_PASS_HOSTS.test(t.hostname)) return new Response('host not allowed', { status: 400, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } });
+  const p = t.pathname.toLowerCase();
+  if (!IA_PASS_PATHS.some(function (x) { return p.indexOf(x) === 0; })) return new Response('path not allowed', { status: 400, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } });
+  const target = 'https://' + t.hostname + t.pathname + t.search;
+  return fetch(target, { method: 'GET', redirect: 'follow', headers: { Accept: 'text/html,application/xhtml+xml,text/css,application/json;q=0.9,*/*;q=0.8', 'User-Agent': UA } })
+    .then(function (r) {
+      const ct = r.headers.get('Content-Type') || 'application/octet-stream';
+      if (!r.ok) {
+        return new Response('archive.org returned ' + r.status, { status: 502, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+      }
+      const isHtml = /text\/html|application\/xhtml/i.test(ct);
+      const isCss = /text\/css/i.test(ct);
+      if (isHtml || isCss) {
+        const len = parseInt(r.headers.get('Content-Length') || '0', 10);
+        if (len > IA_PASS_HTML_CAP) return new Response('archive.org page too large', { status: 502, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+        return r.text().then(function (txt) {
+          if (txt.length > IA_PASS_HTML_CAP) return new Response('archive.org page too large', { status: 502, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+          const body = isHtml ? iaPassRewriteHtml(txt) : iaPassRewriteCss(txt);
+          return new Response(body, { status: 200, headers: { ...CORS, 'Content-Type': ct, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+        });
+      }
+      return new Response(r.body, { status: 200, headers: { ...CORS, 'Content-Type': ct, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    })
+    .catch(function (e) {
+      return new Response('archive.org failed', { status: 502, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+    });
+}
+
+function cyJson(o, status = 200) {
+  try { if (o && typeof o === 'object' && !Array.isArray(o) && o.ok === true && !o.fetched_at) o.fetched_at = new Date().toISOString(); } catch (e) { }
+  return new Response(JSON.stringify(o), { status, headers: CY_H });
+}
 function cyFail(msg, status = 502) { return cyJson({ ok: false, error: String(msg) }, status); }
 
 async function cyFetch(url, opt = {}) {
@@ -640,9 +776,16 @@ async function cyCache(env, key, ttl, loader, opts) {
   const isFail = (v) => !!v && v.ok === false;
   try {
     const raw = await env.NW.get('cy:' + key);
-    if (raw) { const o = JSON.parse(raw); if (o && o.exp > Date.now() && (keepFailures || !isFail(o.v))) return o.v; }
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && o.exp > Date.now() && (keepFailures || !isFail(o.v))) {
+        try { if (o.v && typeof o.v === 'object' && !Array.isArray(o.v) && o.v.ok !== false && !o.v.fetched_at) o.v.fetched_at = new Date(o.exp - ttl * 1000).toISOString(); } catch (e) { }
+        return o.v;
+      }
+    }
   } catch (e) { }
   const v = await loader();
+  try { if (v && typeof v === 'object' && !Array.isArray(v) && v.ok !== false && !v.fetched_at) v.fetched_at = new Date().toISOString(); } catch (e) { }
   if (keepFailures || !isFail(v)) {
     try { await env.NW.put('cy:' + key, JSON.stringify({ exp: Date.now() + ttl * 1000, v }), { expirationTtl: Math.max(120, ttl) }); } catch (e) { }
   }
@@ -652,7 +795,7 @@ async function cyCache(env, key, ttl, loader, opts) {
 /* ---------- threat feeds ---------- */
 const CY_FEEDS = {
   thn: 'https://feeds.feedburner.com/TheHackersNews',
-  bleeping: 'https://www.bleepingcomputer.com/feed/',
+  therecord: 'https://therecord.media/feed',
   krebs: 'https://krebsonsecurity.com/feed/',
   securityweek: 'https://www.securityweek.com/feed/',
   cisa: 'https://www.cisa.gov/cybersecurity-advisories/all.xml',
@@ -737,11 +880,88 @@ async function cyNvd(url, env) {
           return { total: j.totalResults || 0, items: (j.vulnerabilities || []).map(x => cyCve(x.cve)) };
         } catch (e) { last = String(e && e.message || e); await new Promise(x => setTimeout(x, 2000)); }
       }
+      /* NVD is blocked from Cloudflare's network right now (HTTP 526 on its origin cert).
+         CIRCL (CERT Luxembourg) mirrors the same CVE records, so serve those instead of a dead tab. */
+      try {
+        const cveId = p.get('cveId');
+        const kw = p.get('keywordSearch');
+        let items = [];
+        if (cveId) {
+          const cr = await cyFetch('https://cve.circl.lu/api/cve/' + encodeURIComponent(cveId), { headers: { Accept: 'application/json' }, timeout: 20000 });
+          if (cr.ok) {
+            const cj = await cr.json();
+            const rec = cyCirclRecord(cj);
+            if (rec.id) items = [rec];
+          } else last = (last ? last + ' | ' : '') + 'CIRCL HTTP ' + cr.status;
+        } else if (kw) {
+          const cr = await cyFetch('https://cve.circl.lu/api/search/' + encodeURIComponent(kw) + '/' + encodeURIComponent(kw), { headers: { Accept: 'application/json' }, timeout: 20000 });
+          if (cr.ok) {
+            const cj = await cr.json();
+            const res = (cj && cj.results) || {};
+            Object.keys(res).forEach(k => {
+              const arr = res[k];
+              if (!Array.isArray(arr)) return;
+              arr.forEach(pair => { const o = Array.isArray(pair) ? pair[1] : pair; if (o && o.id) items.push(cyCirclCve(o)); });
+            });
+          } else last = (last ? last + ' | ' : '') + 'CIRCL HTTP ' + cr.status;
+        } else {
+          const br = await cyFetch('https://cve.circl.lu/api/browse/CVE', { headers: { Accept: 'application/json' }, timeout: 20000 });
+          if (br.ok) {
+            const raw = await br.json();
+            const ids = (Array.isArray(raw) ? raw : [])
+              .map(x => (/^(cve-\d{4}-\d+)/i.exec(String(x).trim()) || [])[1])
+              .filter(Boolean).slice(0, 12);
+            const recs = await Promise.all(ids.map(id =>
+              cyFetch('https://cve.circl.lu/api/cve/' + id.toUpperCase(), { headers: { Accept: 'application/json' }, timeout: 15000 })
+                .then(r => (r.ok ? r.json() : null)).catch(() => null)));
+            items = recs.filter(Boolean).map(cyCirclRecord).filter(x => x.id);
+          } else last = (last ? last + ' | ' : '') + 'CIRCL browse HTTP ' + br.status;
+        }
+        const seen = new Set();
+        items = items.filter(x => { if (!x.id || seen.has(x.id)) return false; seen.add(x.id); return true; });
+        items.sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')));
+        if (items.length) return { ok: true, total: items.length, items: items.slice(0, 60), source: 'circl' };
+        last = (last ? last + ' | ' : '') + 'CIRCL returned no records';
+      } catch (e) { last = (last ? last + ' | ' : '') + 'CIRCL ' + String(e && e.message || e); }
       return { ok: false, error: last || 'NVD unavailable', items: [] };
     });
     if (data.ok === false) return cyJson(data);
-    return cyJson({ ok: true, total: data.total, count: (data.items || []).length, items: data.items || [] });
+    return cyJson({ ok: true, total: data.total, count: (data.items || []).length, items: data.items || [], source: data.source || 'nvd' });
   } catch (e) { return cyFail(e && e.message || e); }
+}
+
+function cyCirclRecord(cj) {
+  const meta = (cj && cj.cveMetadata) || {};
+  const cna = (cj && cj.containers && cj.containers.cna) || {};
+  const dd = (cna.descriptions || []).filter(x => x && x.lang === 'en')[0];
+  const mt = (cna.metrics || [])[0] || {};
+  const cv = mt.cvssV3_1 || mt.cvssV3_0 || mt.cvssV4_0 || {};
+  return {
+    id: meta.cveId || '',
+    desc: clip((dd && dd.value) || '', 320),
+    score: cv.baseScore || '',
+    sev: cv.baseSeverity || '',
+    published: meta.datePublished || '',
+    cwe: ''
+  };
+}
+
+function cyCirclCve(o) {
+  if (!o) return { id: '' };
+  const d = (o.descriptions || []).filter(x => x && x.lang === 'en')[0];
+  const m = o.metrics || {};
+  const pick = (k) => { const a = m[k]; if (Array.isArray(a) && a[0] && a[0].cvssData) return a[0].cvssData; return null; };
+  const cd = pick('cvssMetricV31') || pick('cvssMetricV30') || pick('cvssMetricV2');
+  const w = (m.cvssMetricV31 || m.cvssMetricV30 || [])[0];
+  const score = (cd && cd.baseScore) || (typeof o.cvss === 'number' ? o.cvss : '') || '';
+  return {
+    id: o.id || '',
+    desc: clip((d && d.value) || o.summary || '', 320),
+    score: score,
+    sev: (w && w.cvssData && w.cvssData.baseSeverity) || (cd && cd.baseSeverity) || '',
+    published: o.published || o.Published || '',
+    cwe: (Array.isArray(o.cwe) ? o.cwe[0] : (o.cwe || '')) || ''
+  };
 }
 
 /* ---------- ransomware.live (v2) ---------- */
@@ -856,15 +1076,171 @@ async function cyCrtsh(url, env) {
         return { ok: true, certs: certs.slice(0, 200), total: certs.length, subdomains: [...names].sort().slice(0, 300) };
       } catch (e) { last = String(e && e.message || e); }
     }
-    return { ok: false, error: (last || 'crt.sh unavailable') + ' — crt.sh بطيء/واقع دلوقتي، جرّب تاني بعد شوية' };
+    try {
+      const r2 = await cyFetch('https://api.certspotter.com/v1/issuances?domain=' + encodeURIComponent(d) + '&include_subdomains=true&expand=dns_names', { headers: { Accept: 'application/json' }, timeout: 15000 });
+      if (r2.ok) {
+        const j2 = await r2.json();
+        if (Array.isArray(j2) && j2.length) {
+          const certs = j2.map(c => ({ id: c.id, issuer: (c.issuer || {}).name, name: (c.dns_names || []).join('\n'), not_before: c.not_before, not_after: c.not_after }));
+          const names = new Set();
+          for (const c of certs) String(c.name).split('\n').forEach(n => { n = n.trim().toLowerCase(); if (n && !n.startsWith('*')) names.add(n); });
+          return { ok: true, source: 'certspotter', certs: certs.slice(0, 200), total: certs.length, subdomains: [...names].sort().slice(0, 300) };
+        }
+        last = (last ? last + ' | ' : '') + 'certspotter returned no certificates';
+      } else last = (last ? last + ' | ' : '') + 'certspotter HTTP ' + r2.status;
+    } catch (e) { last = (last ? last + ' | ' : '') + 'certspotter: ' + String(e && e.message || e); }
+    return { ok: false, error: last || 'مصدر الشهادات مش متاح' };
   });
   return cyJson(cached);
 }
 
+/* ip-api.com supplies the fields api.ip.sb does not return: lat, lon, timezone, mobile, proxy, hosting.
+   Its free endpoint is http only, so the call stays server-side. Any failure leaves the geo object untouched. */
+async function geoMerge(ip, g) {
+  try {
+    const u = 'http://ip-api.com/json/' + encodeURIComponent(ip) + '?fields=status,country,regionName,city,lat,lon,timezone,isp,org,as,mobile,proxy,hosting,query';
+    const r = await cyFetch(u, { headers: { Accept: 'application/json' }, timeout: 8000 });
+    if (!r.ok) return g;
+    const j = await r.json();
+    if (!j || j.status !== 'success') return g;
+    const out = Object.assign({}, g);
+    if (typeof j.lat === 'number' && isFinite(j.lat)) out.lat = j.lat;
+    if (typeof j.lon === 'number' && isFinite(j.lon)) out.lon = j.lon;
+    if (typeof j.timezone === 'string' && j.timezone) out.timezone = j.timezone;
+    if (typeof j.mobile === 'boolean') out.mobile = j.mobile;
+    if (typeof j.proxy === 'boolean') out.proxy = j.proxy;
+    if (typeof j.hosting === 'boolean') out.hosting = j.hosting;
+    return out;
+  } catch (e) { return g; }
+}
+/* ---------- ping: does the address answer a TCP connect? reachability only ---------- */
+function cyPingReserved(ip) {
+  const s = String(ip).toLowerCase();
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
+  if (v4) {
+    const o = [+v4[1], +v4[2], +v4[3], +v4[4]];
+    if (o.some(x => x > 255)) return true;
+    const a = o[0], b = o[1], c = o[2];
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a === 198 && (b === 18 || b === 19)) return true;
+    if (a === 192 && b === 0 && (c === 0 || c === 2)) return true;
+    if (a === 198 && b === 51 && c === 100) return true;
+    if (a === 203 && b === 0 && c === 113) return true;
+    if (a >= 224) return true;
+    return false;
+  }
+  if (s.indexOf(':') >= 0) {
+    if (s === '::' || s === '::1') return true;
+    if (/^f[cd]/.test(s)) return true;
+    if (/^fe[89ab]/.test(s)) return true;
+    if (/^ff/.test(s)) return true;
+    return false;
+  }
+  return true;
+}
+async function cyPingPort(ip, port, timeoutMs) {
+  const t0 = Date.now();
+  let sock = null, tls = null;
+  try {
+    sock = connect({ hostname: ip, port: port });
+    await Promise.race([
+      sock.opened,
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs))
+    ]);
+    const ms = Date.now() - t0;
+    let http = null;
+    let stream = sock;
+    if (port === 443) {
+      try {
+        tls = sock.startTls();
+        await Promise.race([
+          tls.opened,
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), Math.max(600, timeoutMs - ms)))
+        ]);
+        stream = tls;
+      } catch (e) { stream = null; }
+    }
+    if (stream) {
+      try {
+        const w = stream.writable.getWriter();
+        const r = stream.readable.getReader();
+        await w.write(new TextEncoder().encode('HEAD / HTTP/1.1\r\nHost: ' + ip + '\r\nUser-Agent: NightWavePing/1.0\r\nAccept: */*\r\nConnection: close\r\n\r\n'));
+        const chunk = await Promise.race([
+          r.read(),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('read timeout')), Math.max(600, timeoutMs - (Date.now() - t0))))
+        ]);
+        if (chunk && chunk.value) {
+          const head = new TextDecoder().decode(chunk.value.slice(0, 160));
+          const m = /^HTTP\/\d(?:\.\d)?\s+(\d{3})/.exec(head);
+          if (m) http = parseInt(m[1], 10);
+        }
+      } catch (e) { }
+    }
+    try { if (tls) tls.close(); } catch (e) { }
+    try { sock.close(); } catch (e) { }
+    return { status: 'answered', http: http, ms: ms };
+  } catch (e) {
+    const ms = Date.now() - t0;
+    try { if (tls) tls.close(); } catch (x) { }
+    try { if (sock) sock.close(); } catch (x) { }
+    const msg = String((e && e.message) || e);
+    if (/proxy request failed|cannot connect to the specified address|looks like you/i.test(msg)) {
+      return { status: 'blocked', http: null, ms: ms, note: msg.slice(0, 160) };
+    }
+    if (/timeout/i.test(msg)) return { status: 'timeout', http: null, ms: ms, note: msg.slice(0, 80) };
+    if (/refused|reset|closed|unreachable|disallowed|network|failed/i.test(msg)) return { status: 'refused', http: null, ms: ms, note: msg.slice(0, 80) };
+    return { status: 'timeout', http: null, ms: ms, note: msg.slice(0, 80) };
+  }
+}
+async function cyPingFetch(ip, port, timeoutMs) {
+  const t0 = Date.now();
+  try {
+    const r = await fetch((port === 443 ? 'https://' : 'http://') + ip + '/', {
+      method: 'HEAD',
+      redirect: 'manual',
+      headers: { 'User-Agent': 'NightWavePing/1.0', Accept: '*/*' },
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+    return { status: 'answered', http: r.status, ms: Date.now() - t0 };
+  } catch (e) {
+    const ms = Date.now() - t0;
+    const msg = String((e && e.message) || e);
+    if (/timeout|timed out/i.test(msg)) return { status: 'timeout', http: null, ms: ms, note: msg.slice(0, 80) };
+    if (/cert|tls|ssl|handshake|self.signed|verify/i.test(msg)) return { status: 'answered', http: null, ms: ms, note: 'tcp answered, tls handshake rejected' };
+    return { status: 'refused', http: null, ms: ms, note: msg.slice(0, 80) };
+  }
+}
+async function cyPing(url) {
+  const ip = (url.searchParams.get('ip') || '').trim().replace(/^\[|\]$/g, '');
+  if (!ip || !/^[0-9a-fA-F:.]+$/.test(ip)) return cyJson({ ok: false, error: 'bad ip' }, 400);
+  if (cyPingReserved(ip)) {
+    return cyJson({ ok: false, ip: ip, blocked: true, error: 'العنوان في نطاق خاص أو محلي أو محجوز (' + ip + ') — مفيش فحص.' }, 400);
+  }
+  const ms = 4000;
+  const probe = async (port) => {
+    const a = await cyPingPort(ip, port, ms);
+    if (a.status === 'blocked') return await cyPingFetch(ip, port, ms);
+    return a;
+  };
+  const r = await Promise.all([probe(443), probe(80)]);
+  const answers = r[0].status === 'answered' || r[1].status === 'answered';
+  const blocked = r[0].status === 'blocked' && r[1].status === 'blocked';
+  return cyJson({
+    ok: true, ip: ip,
+    port443: r[0], port80: r[1],
+    answers: answers, blocked: blocked,
+    note: 'قياس وصول على مستوى TCP بس، محاولة واحدة لكل منفذ. لو الاتنين timeout فمعناه إن مفيش رد خلال 4 ثواني — مش دليل إن الهدف واقع.'
+  });
+}
 async function cyGeo(url) {
   const ip = (url.searchParams.get('ip') || '').trim();
   if (!/^[a-fA-F0-9:.]+$/.test(ip)) return cyJson({ ok: false, error: 'bad ip' }, 400);
   const tries = [
+    ['api.ip.sb', 'https://api.ip.sb/geoip/' + encodeURIComponent(ip), j => ({ ok: !!j.ip, ip: j.ip, country: j.country, code: j.country_code, region: j.region, city: j.city, isp: j.isp, org: j.organization, asn: j.asn })],
     ['ipwho.is', 'https://ipwho.is/' + encodeURIComponent(ip), j => ({ ok: !!j.success, ip: j.ip, country: j.country, code: j.country_code, region: j.region, city: j.city, isp: (j.connection || {}).isp, org: (j.connection || {}).org, asn: (j.connection || {}).asn })],
     ['freeipapi.com', 'https://freeipapi.com/api/json/' + encodeURIComponent(ip), j => ({ ok: !!j.ipAddress, ip: j.ipAddress, country: j.countryName, code: j.countryCode, region: j.regionName, city: j.cityName, isp: '', org: '', asn: '' })],
   ];
@@ -875,11 +1251,713 @@ async function cyGeo(url) {
       if (!r.ok) { errs.push(name + ' HTTP ' + r.status); continue; }
       const j = await r.json();
       const g = norm(j);
-      if (g.ok) return cyJson({ ok: true, source: name, geo: g });
+      if (g.ok) return cyJson({ ok: true, source: name, geo: await geoMerge(ip, g) });
       errs.push(name + ': ' + (j.message || 'no data'));
     } catch (e) { errs.push(name + ': ' + String(e && e.message || e)); }
   }
   return cyJson({ ok: false, error: errs.join(' | ') });
+}
+
+
+/* ---------- pentest: TCP connect scan via cloudflare:sockets ---------- */
+const PT_BLOCK_PORTS = [25];
+function ptV4Private(ip) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip);
+  if (!m) return false;
+  const a = +m[1], b = +m[2];
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a === 198 && (b === 18 || b === 19)) return true;
+  if (a >= 224) return true;
+  return false;
+}
+function ptV6Private(ip) {
+  const s = String(ip).toLowerCase();
+  return s === '::1' || s.startsWith('fc') || s.startsWith('fd') || s.startsWith('fe80');
+}
+async function ptResolve(host) {
+  const out = { a: [], aaaa: [] };
+  for (const t of ['A', 'AAAA']) {
+    try {
+      const r = await cyFetch('https://dns.google/resolve?name=' + encodeURIComponent(host) + '&type=' + t, { headers: { Accept: 'application/dns-json' }, timeout: 8000 });
+      if (!r.ok) continue;
+      const j = await r.json();
+      (j.Answer || []).forEach(x => { if (x.type === 1) out.a.push(x.data); if (x.type === 28) out.aaaa.push(x.data); });
+    } catch (e) { }
+  }
+  return out;
+}
+async function ptPort(ip, port, timeoutMs) {
+  const t0 = Date.now();
+  let sock = null;
+  try {
+    sock = connect({ hostname: ip, port: port });
+    await Promise.race([
+      sock.opened,
+      new Promise((_, rej) => setTimeout(() => rej(new Error('connect timeout')), timeoutMs))
+    ]);
+    const ms = Date.now() - t0;
+    try { sock.close(); } catch (e) { }
+    return { port: port, state: 'open', ms: ms };
+  } catch (e) {
+    const ms = Date.now() - t0;
+    try { if (sock) sock.close(); } catch (x) { }
+    const msg = String((e && e.message) || e);
+    if (/timeout/i.test(msg)) return { port: port, state: 'filtered', ms: ms };
+    if (/refused|reset|closed|unreachable|network|failed|disallowed/i.test(msg)) return { port: port, state: 'closed', ms: ms, note: msg.slice(0, 70) };
+    return { port: port, state: 'filtered', ms: ms, note: msg.slice(0, 70) };
+  }
+}
+async function ptScan(url) {
+  const host = (url.searchParams.get('host') || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  if (!/^[a-z0-9][a-z0-9.\-]{1,252}$/.test(host)) return cyJson({ ok: false, error: 'bad host' }, 400);
+  let ip = (url.searchParams.get('ip') || '').trim();
+  if (!ip) {
+    const r = await ptResolve(host);
+    ip = (r.a || [])[0] || (r.aaaa || [])[0] || '';
+    if (!ip) return cyJson({ ok: false, error: 'الاسم مش بيتحلش لـ IP من شبكة الوركر' });
+  }
+  if (ptV4Private(ip) || ptV6Private(ip)) {
+    return cyJson({ ok: false, blocked: true, ip: ip, error: 'الهدف في نطاق خاص أو محلي (' + ip + ') — مفيش فحص.' });
+  }
+  const from = Math.max(1, Math.min(65535, parseInt(url.searchParams.get('from') || '1', 10) || 1));
+  const count = Math.max(1, Math.min(40, parseInt(url.searchParams.get('count') || '30', 10) || 30));
+  const timeoutMs = Math.max(400, Math.min(8000, parseInt(url.searchParams.get('t') || '2000', 10) || 2000));
+  const blocked = [];
+  const queue = [];
+  const pl = (url.searchParams.get('ports') || '').split(',').map(x => parseInt(x, 10)).filter(x => x >= 1 && x <= 65535);
+  const list = pl.length ? pl.slice(0, 40) : (() => { const a = []; for (let p = from; p < from + count && p <= 65535; p++) a.push(p); return a; })();
+  for (const p of list) {
+    if (PT_BLOCK_PORTS.indexOf(p) >= 0) blocked.push({ port: p, state: 'blocked', ms: 0 });
+    else queue.push(p);
+  }
+  const results = blocked.slice();
+  const t0 = Date.now();
+  async function lane() {
+    while (queue.length) {
+      const p = queue.shift();
+      results.push(await ptPort(ip, p, timeoutMs));
+    }
+  }
+  const lanes = [];
+  for (let i = 0; i < 6; i++) lanes.push(lane());
+  await Promise.all(lanes);
+  results.sort((a, b) => a.port - b.port);
+  return cyJson({
+    ok: true, host: host, ip: ip, from: from, count: count, took: Date.now() - t0,
+    ports: results, blockedPorts: PT_BLOCK_PORTS,
+    note: 'connect scan من الوركر: 6 اتصالات متزامنة كحد أقصى، المنفذ 25 محجوب عند Cloudflare'
+  });
+}
+
+
+/* ---------- pentest: web checks (headers, cookies, TLS, DNS, exposed files) ---------- */
+const PT_SEC_HEADERS = [
+  ['strict-transport-security', 'HSTS'],
+  ['content-security-policy', 'CSP'],
+  ['x-frame-options', 'X-Frame-Options'],
+  ['x-content-type-options', 'X-Content-Type-Options'],
+  ['referrer-policy', 'Referrer-Policy'],
+  ['permissions-policy', 'Permissions-Policy'],
+  ['cross-origin-opener-policy', 'COOP'],
+  ['cross-origin-resource-policy', 'CORP']
+];
+const PT_PATHS = ['/.env', '/.git/config', '/.git/HEAD', '/robots.txt', '/sitemap.xml', '/.well-known/security.txt', '/admin', '/wp-login.php', '/server-status', '/backup.zip', '/config.json', '/phpinfo.php', '/.DS_Store', '/api', '/graphql'];
+
+function ptHostOf(url) {
+  return (url.searchParams.get('host') || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+}
+function ptHostOk(host) { return /^[a-z0-9][a-z0-9.\-]{1,252}$/.test(host); }
+
+async function ptGuard(host) {
+  if (!ptHostOk(host)) return { error: 'bad host' };
+  const r = await ptResolve(host);
+  const ip = (r.a || [])[0] || (r.aaaa || [])[0] || '';
+  if (!ip) return { error: 'الاسم مش بيتحلش لـ IP من شبكة الوركر' };
+  if (ptV4Private(ip) || ptV6Private(ip)) return { blocked: true, ip: ip, error: 'الهدف في نطاق خاص أو محلي (' + ip + ') — مفيش فحص.' };
+  return { ip: ip, dns: r };
+}
+
+async function ptHopChain(start, maxHops) {
+  const chain = [];
+  let cur = start, last = null;
+  for (let i = 0; i < maxHops; i++) {
+    const t0 = Date.now();
+    let r;
+    try {
+      r = await fetch(cur, {
+        redirect: 'manual',
+        headers: { 'user-agent': 'Mozilla/5.0 (compatible; NightWaveCheck/1.0)', accept: 'text/html,application/xhtml+xml,*/*;q=0.8' },
+        signal: AbortSignal.timeout(12000)
+      });
+    } catch (e) {
+      chain.push({ url: cur, status: 0, ms: Date.now() - t0, error: String(e && e.message || e) });
+      return { chain: chain, last: null, finalUrl: cur, failed: true };
+    }
+    const loc = r.headers.get('location') || null;
+    chain.push({ url: cur, status: r.status, ms: Date.now() - t0, location: loc });
+    last = r;
+    if (r.status >= 300 && r.status < 400 && loc) {
+      try { cur = new URL(loc, cur).href; } catch (e) { break; }
+      continue;
+    }
+    break;
+  }
+  return { chain: chain, last: last, finalUrl: cur };
+}
+
+function ptCookieFlags(list) {
+  return (list || []).map(function (raw) {
+    const parts = raw.split(';').map(function (x) { return x.trim(); });
+    const name = (parts[0] || '').split('=')[0];
+    const low = raw.toLowerCase();
+    return {
+      name: name,
+      secure: low.indexOf('secure') >= 0,
+      httpOnly: low.indexOf('httponly') >= 0,
+      sameSite: (/(^|;)\s*samesite=([a-z]+)/i.exec(raw) || [])[2] || null
+    };
+  });
+}
+
+
+const PT_SLD = ['co.uk', 'org.uk', 'ac.uk', 'com.au', 'co.jp', 'com.br', 'co.za', 'com.tr', 'com.eg', 'co.il', 'com.sa', 'com.ae'];
+function ptParent(host) {
+  const p = host.split('.');
+  if (p.length < 3) return host;
+  const last2 = p.slice(-2).join('.');
+  if (PT_SLD.indexOf(last2) >= 0) return p.slice(-3).join('.');
+  return last2;
+}
+async function ptCt(domain) {
+  const r = await fetch('https://api.certspotter.com/v1/issuances?domain=' + encodeURIComponent(domain) + '&include_subdomains=false&expand=dns_names&expand=issuer&expand=not_after', { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+  if (!r.ok) return [];
+  const arr = await r.json().catch(function () { return []; });
+  return Array.isArray(arr) ? arr : [];
+}
+async function ptCrtsh(domain) {
+  try {
+    const r = await fetch('https://crt.sh/?q=' + encodeURIComponent(domain) + '&output=json&exclude=expired', { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return [];
+    const arr = await r.json().catch(function () { return []; });
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function (x) {
+      return { dns_names: String(x.name_value || '').split('\n'), issuer: { name: x.issuer_name || '' }, not_after: x.not_after || '' };
+    });
+  } catch (e) { return []; }
+}
+async function ptTls(host) {
+  let list = await ptCt(host);
+  let src = 'سجلات الشفافية (Cert Spotter)';
+  if (!list.length) { list = await ptCrtsh(host); if (list.length) src = 'سجلات الشفافية (crt.sh)'; }
+  let scope = 'host';
+  if (!list.length) {
+    const parent = ptParent(host);
+    if (parent !== host) {
+      const wild = '*.' + parent;
+      list = (await ptCt(parent)).filter(function (c) { return (c.dns_names || []).indexOf(wild) >= 0; });
+      if (!list.length) { list = (await ptCrtsh(parent)).filter(function (c) { return (c.dns_names || []).indexOf(wild) >= 0; }); if (list.length) src = 'سجلات الشفافية (crt.sh)'; }
+      scope = 'wildcard:' + parent;
+    }
+  }
+  if (!list.length) return null;
+  list.sort(function (a, b) { return String(b.not_after || '').localeCompare(String(a.not_after || '')); });
+  const c = list[0];
+  const days = c.not_after ? Math.round((new Date(c.not_after).getTime() - Date.now()) / 86400000) : null;
+  return {
+    issuer: (c.issuer && (c.issuer.friendly_name || c.issuer.name)) || '',
+    notAfter: c.not_after || '',
+    daysLeft: days,
+    dnsNames: (c.dns_names || []).slice(0, 12),
+    scope: scope,
+    source: src
+  };
+}
+
+async function ptWeb(url) {
+  const host = ptHostOf(url);
+  const g = await ptGuard(host);
+  if (g.error) return cyJson({ ok: false, blocked: !!g.blocked, ip: g.ip || '', error: g.error }, g.blocked ? 400 : 400);
+
+  const out = { ok: true, host: host, ip: g.ip, when: new Date().toISOString() };
+
+  const http = await ptHopChain('http://' + host + '/', 4);
+  out.http = { chain: http.chain, finalUrl: http.finalUrl };
+
+  const https = await ptHopChain('https://' + host + '/', 5);
+  out.https = { chain: https.chain, finalUrl: https.finalUrl };
+
+  const r = https.last;
+  if (!r) {
+    out.reachable = false;
+    out.error = 'الهدف ماردّش على HTTPS من شبكة الوركر.';
+    return cyJson(out);
+  }
+  out.reachable = true;
+  out.status = r.status;
+
+  const h = {};
+  r.headers.forEach(function (v, k) { h[k.toLowerCase()] = v; });
+  out.headers = h;
+  out.server = h['server'] || '';
+  out.poweredBy = h['x-powered-by'] || '';
+
+  out.security = PT_SEC_HEADERS.map(function (pair) {
+    return { name: pair[1], key: pair[0], present: !!h[pair[0]], value: h[pair[0]] || '' };
+  });
+  out.missing = out.security.filter(function (x) { return !x.present; }).map(function (x) { return x.name; });
+
+  let cookies = [];
+  try { if (typeof r.headers.getSetCookie === 'function') cookies = r.headers.getSetCookie(); } catch (e) { cookies = []; }
+  if (!cookies.length && h['set-cookie']) cookies = [h['set-cookie']];
+  out.cookies = ptCookieFlags(cookies);
+
+  const ct = (h['content-type'] || '').toLowerCase();
+  if (/text|html|json|xml/.test(ct)) {
+    try {
+      const body = await r.text();
+      const title = (/<title[^>]*>([\s\S]{0,200}?)<\/title>/i.exec(body) || [])[1] || '';
+      const gen = (/<meta[^>]+name=["']generator["'][^>]+content=["']([^"']{0,80})/i.exec(body) || [])[1] || '';
+      out.title = title.trim();
+      out.generator = gen.trim();
+      out.bytes = body.length;
+      out.tech = [];
+      if (gen) out.tech.push(gen.trim());
+      if (h['cf-ray']) out.tech.push('Cloudflare');
+      if (h['x-vercel-id'] || h['x-vercel-cache']) out.tech.push('Vercel');
+      if (h['x-amz-cf-id']) out.tech.push('CloudFront');
+      if (h['x-github-request-id']) out.tech.push('GitHub Pages');
+      if (/^nginx/i.test(h['server'] || '')) out.tech.push('nginx');
+      if (/^apache/i.test(h['server'] || '')) out.tech.push('Apache');
+      if (/^AmazonS3/i.test(h['server'] || '')) out.tech.push('S3');
+      if (out.poweredBy) out.tech.push(out.poweredBy);
+      out.tech = out.tech.filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+    } catch (e) { out.bodyError = String(e && e.message || e); }
+  }
+
+  try { out.tls = await ptTls(host); } catch (e) { out.tlsError = String(e && e.message || e); }
+
+  return cyJson(out);
+}
+
+async function ptDoh(name, type) {
+  try {
+    const r = await fetch('https://cloudflare-dns.com/dns-query?name=' + encodeURIComponent(name) + '&type=' + type, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(9000) });
+    if (!r.ok) return [];
+    const j = await r.json();
+    return (j.Answer || []).map(function (a) { return String(a.data || '').replace(/^"|"$/g, ''); });
+  } catch (e) { return []; }
+}
+
+async function ptDns(url) {
+  const host = ptHostOf(url);
+  const g = await ptGuard(host);
+  if (g.error) return cyJson({ ok: false, blocked: !!g.blocked, ip: g.ip || '', error: g.error }, 400);
+  const types = ['A', 'AAAA', 'MX', 'NS', 'TXT', 'CAA'];
+  const out = { ok: true, host: host, ip: g.ip, records: {} };
+  const res = await Promise.all(types.map(function (t) { return ptDoh(host, t); }));
+  types.forEach(function (t, i) { out.records[t] = res[i]; });
+  const dmarc = await ptDoh('_dmarc.' + host, 'TXT');
+  out.records.DMARC = dmarc;
+  const txt = out.records.TXT || [];
+  out.spf = txt.filter(function (x) { return /^v=spf1/i.test(x); });
+  out.dmarc = dmarc.filter(function (x) { return /^v=DMARC1/i.test(x); });
+  const dnssec = await ptDoh(host, 'DNSKEY');
+  out.dnssec = dnssec.length > 0;
+  return cyJson(out);
+}
+
+async function ptPathOne(base, p, timeoutMs) {
+  const t0 = Date.now();
+  try {
+    const r = await fetch(base + p, {
+      redirect: 'manual',
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; NightWaveCheck/1.0)' },
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+    let text = '';
+    try { text = (await r.text()).slice(0, 8000); } catch (e) { text = ''; }
+    return {
+      path: p, status: r.status, bytes: text.length, type: (r.headers.get('content-type') || '').split(';')[0],
+      location: r.headers.get('location') || '', body: text, ms: Date.now() - t0
+    };
+  } catch (e) {
+    return { path: p, status: 0, bytes: 0, type: '', location: '', body: '', ms: Date.now() - t0, error: String(e && e.message || e) };
+  }
+}
+
+function ptNorm(t) {
+  return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/* Verdict rules for one probed path.
+   exposed  : 2xx with a real body that is neither the soft-404 baseline, nor a login page, nor an error page
+   redirect : 301/302/303/307/308 — reported with its Location, never as exposure
+   protected: 401/403
+   login    : 2xx login form (/wp-login.php and friends) — an attack surface to consider, not an exposed file
+   notfound : matches the site's soft-404 baseline
+   error    : 2xx/5xx generic error page
+   other    : anything else, reported with its status */
+function ptVerdict(row, baseline) {
+  const st = row.status || 0;
+  const body = row.body || '';
+  if (st >= 300 && st < 400 && row.location) return 'redirect';
+  if (st === 401 || st === 403) return 'protected';
+  const baseBody = baseline ? (baseline.body || '') : '';
+  const baseLen = baseline ? (baseline.bytes || 0) : 0;
+  const soft = baseline && (
+    (st === baseline.status && Math.abs((row.bytes || 0) - baseLen) < 64) ||
+    (baseBody && ptNorm(body) === ptNorm(baseBody)) ||
+    (baseBody && ptNorm(baseBody).length > 40 && ptNorm(body).indexOf(ptNorm(baseBody).slice(0, 120)) >= 0)
+  );
+  if (soft) return 'notfound';
+  if (st >= 200 && st < 300) {
+    if (/type=["']?password["']?/i.test(body) && /<form/i.test(body)) return 'login';
+    if (/wp-login|signin|sign-in|log\s*in|تسجيل الدخول/i.test(body) && /<form|password/i.test(body)) return 'login';
+    if (/\b(404|403)\b|not found|access denied|forbidden|page not found|خطأ|غير موجودة/i.test(body) && body.length < 1200) return 'error';
+    return 'exposed';
+  }
+  if (st >= 500) return 'error';
+  return 'other';
+}
+
+async function ptPaths(url) {
+  const host = ptHostOf(url);
+  const g = await ptGuard(host);
+  if (g.error) return cyJson({ ok: false, blocked: !!g.blocked, ip: g.ip || '', error: g.error }, 400);
+  const base = 'https://' + host;
+  const timeoutMs = Math.max(1500, Math.min(8000, parseInt(url.searchParams.get('t') || '4000', 10) || 4000));
+  const probe = ptPathOne(base, '/nw-' + Date.now().toString(36) + '-nothere', timeoutMs);
+  const rest = PT_PATHS.map(function (p) { return ptPathOne(base, p, timeoutMs); });
+  const all = await Promise.all([probe].concat(rest));
+  const baseline = { status: all[0].status, bytes: all[0].bytes, body: all[0].body };
+  const rows = all.slice(1).map(function (x) {
+    const v = ptVerdict(x, baseline);
+    return { path: x.path, status: x.status, bytes: x.bytes, type: x.type, location: x.location, ms: x.ms, verdict: v, soft404: v === 'notfound' };
+  });
+  return cyJson({ ok: true, host: host, ip: g.ip, baseline: baseline, paths: rows, note: 'خط الأساس من مسار عشوائي بيكشف لو السيرفر بيرجّع 200 لكل حاجة (soft 404). 301/302 بيتحسب تحويل مش كشف، و 403 محمي، وصفحة دخول زي /wp-login.php سطح هجوم محتمل مش ملف مكشوف.' });
+}
+
+
+/* ---------- pentest: SQL injection checks (error / boolean / time) ---------- */
+const PT_SQL_ERR = [
+  ['MySQL', /you have an error in your sql syntax|check the manual that corresponds to your (mysql|mariadb) server/i],
+  ['MySQL', /warning:\s*mysql_|mysql_fetch_(array|assoc)\(\)/i],
+  ['PostgreSQL', /pg_query\(\)|PostgreSQL.{0,40}ERROR|unterminated quoted string at or near/i],
+  ['MSSQL', /Microsoft OLE DB Provider for SQL Server|Unclosed quotation mark after the character string|System\.Data\.SqlClient/i],
+  ['Oracle', /ORA-\d{4,5}/],
+  ['SQLite', /SQLite\/JDBCDriver|sqlite3\.OperationalError|SQLITE_ERROR/i]
+];
+
+async function ptFetchText(u, timeoutMs) {
+  const t0 = Date.now();
+  try {
+    const r = await fetch(u, {
+      redirect: 'follow',
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; NightWaveCheck/1.0)', accept: 'text/html,application/json,*/*;q=0.8' },
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+    let body = '';
+    try { body = await r.text(); } catch (e) { body = ''; }
+    return { status: r.status, len: body.length, ms: Date.now() - t0, body: body.slice(0, 60000), ok: true };
+  } catch (e) {
+    return { status: 0, len: 0, ms: Date.now() - t0, body: '', ok: false, error: String(e && e.message || e) };
+  }
+}
+
+function ptErrSig(body) {
+  for (let i = 0; i < PT_SQL_ERR.length; i++) {
+    if (PT_SQL_ERR[i][1].test(body)) return PT_SQL_ERR[i][0];
+  }
+  return '';
+}
+
+function ptWithParam(base, name, value) {
+  const u = new URL(base);
+  u.searchParams.set(name, value);
+  return u.href;
+}
+
+async function ptSqli(url) {
+  const raw = url.searchParams.get('u') || '';
+  let t;
+  try { t = new URL(raw); } catch (e) { return cyJson({ ok: false, error: 'الرابط مش صحيح. لازم يبدأ بـ http أو https.' }, 400); }
+  if (!/^https?:$/.test(t.protocol)) return cyJson({ ok: false, error: 'الرابط مش صحيح.' }, 400);
+  const host = t.hostname.toLowerCase();
+  const g = await ptGuard(host);
+  if (g.error) return cyJson({ ok: false, blocked: !!g.blocked, ip: g.ip || '', error: g.error }, 400);
+
+  const params = Array.from(t.searchParams.keys()).slice(0, 6);
+  if (!params.length) return cyJson({ ok: false, error: 'الرابط مفيهوش باراميتر في الاستعلام (زي ?id=1). الفحص بيشتغل على باراميترات الـ GET.' }, 400);
+
+  const timeoutMs = Math.max(3000, Math.min(12000, parseInt(url.searchParams.get('t') || '8000', 10) || 8000));
+  const base = await ptFetchText(t.href, timeoutMs);
+  if (!base.ok) return cyJson({ ok: false, error: 'الهدف ماردّش على الرابط ده من شبكة الوركر.', detail: base.error || '' }, 400);
+
+  const out = { ok: true, host: host, ip: g.ip, url: t.href, baseline: { status: base.status, len: base.len, ms: base.ms }, params: [], findings: [], when: new Date().toISOString() };
+
+  for (const name of params) {
+    const cur = t.searchParams.get(name) || '';
+    const rec = { name: name, value: cur, errorSig: '', boolean: null, time: null };
+    const quote = cur + "'";
+    const r1 = await ptFetchText(ptWithParam(t.href, name, quote), timeoutMs);
+    const sig = ptErrSig(r1.body);
+    if (sig) {
+      rec.errorSig = sig;
+      out.findings.push({ param: name, kind: 'error', db: sig, payload: quote, status: r1.status, ms: r1.ms, note: 'رد السيرفر فيه نص خطأ قاعدة بيانات بعد اقتباس مفرد.' });
+    }
+    const tTrue = await ptFetchText(ptWithParam(t.href, name, cur + "' AND '1'='1"), timeoutMs);
+    const tFalse = await ptFetchText(ptWithParam(t.href, name, cur + "' AND '1'='2"), timeoutMs);
+    const sameShape = tTrue.ok && tFalse.ok && tTrue.status === tFalse.status;
+    const diff = Math.abs(tTrue.len - tFalse.len);
+    if (sameShape && diff > Math.max(30, Math.round(base.len * 0.05))) {
+      rec.boolean = { trueLen: tTrue.len, falseLen: tFalse.len, diff: diff };
+      out.findings.push({ param: name, kind: 'boolean', payload: "' AND '1'='1 / ' AND '1'='2", diff: diff, note: 'الرد بيتغير بين شرط صحيح وشرط غلط بنفس الشكل.' });
+    }
+    const slow = await ptFetchText(ptWithParam(t.href, name, cur + "' AND SLEEP(3)-- -"), timeoutMs);
+    if (slow.ok && slow.ms - base.ms > 2200) {
+      rec.time = { baseMs: base.ms, slowMs: slow.ms };
+      out.findings.push({ param: name, kind: 'time', payload: "' AND SLEEP(3)-- -", baseMs: base.ms, slowMs: slow.ms, note: 'الرد اتأخر 3 ثواني تقريبًا مع SLEEP — مؤشر حقن على MySQL/MariaDB.' });
+    }
+    out.params.push(rec);
+  }
+
+  out.verdict = out.findings.length
+    ? 'فيه مؤشرات — محتاج تأكيد يدوي قبل أي تصنيف.'
+    : ('مفيش مؤشرات في ' + out.params.length + ' باراميتر. ده مش دليل إن الهدف سليم: الفحص جرب 3 اختبارات لكل باراميتر (نص خطأ، فرق بولياني، تأخير SLEEP) ومجابش دليل على حقن. مفيش سحب بيانات ولا حقن أعمى كامل، والنتيجة دي مش بديل عن فحص يدوي.');
+  return cyJson(out);
+}
+
+
+/* ---------- pentest self-test endpoint (our own host, for verifying the detector) ---------- */
+function ptSelfTest(url) {
+  const v = url.searchParams.get('id') || '1';
+  const head = '<html><body><h1>self test</h1>';
+  let body;
+  if (v.indexOf("'") >= 0 && v.indexOf("'1'='1") < 0) {
+    return new Response(head + 'You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near \'\' at line 1</body></html>', { headers: { 'content-type': 'text/html; charset=utf-8', 'access-control-allow-origin': '*' } });
+  }
+  if (v.indexOf("'1'='2") >= 0) body = '<p>no rows</p>';
+  else body = '<p>row 1: ' + 'x'.repeat(400) + '</p>';
+  return new Response(head + body + '</body></html>', { headers: { 'content-type': 'text/html; charset=utf-8', 'access-control-allow-origin': '*' } });
+}
+
+
+/* ---------- click-test store (/rows) + proxy prober (/probe) ---------- */
+const CT_ORIGIN = 'https://nightwave-cyber.vercel.app';
+const CT_OWNER_HEADER = 'X-NW-Owner-Key';
+const CT_PROBE_HEADER = 'X-NW-Probe-Secret';
+const CT_CAP = 500;
+const CT_TTL = 2592000;
+
+function ctCors(extra) {
+  const h = {
+    'access-control-allow-origin': CT_ORIGIN,
+    'access-control-allow-methods': 'GET,POST,OPTIONS',
+    'access-control-allow-headers': CT_OWNER_HEADER + ', ' + CT_PROBE_HEADER + ', Content-Type',
+    'access-control-max-age': '86400',
+    'cache-control': 'no-store'
+  };
+  if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+  return h;
+}
+function ctJson(obj, status) { return new Response(JSON.stringify(obj), { status: status || 200, headers: ctCors({ 'content-type': 'application/json; charset=utf-8' }) }); }
+function ctSlug(x) { return typeof x === 'string' && /^[a-z0-9][a-z0-9_-]{0,39}$/i.test(x); }
+
+async function ctRows(url, req, env) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: ctCors() });
+  if (req.method === 'POST') {
+    let body;
+    try { body = await req.json(); } catch (e) { return ctJson({ ok: false, error: 'bad json' }, 400); }
+    const id = body && body.id;
+    if (!ctSlug(id)) return ctJson({ ok: false, error: 'bad id' }, 400);
+    const auto = body.auto !== false;
+    if (!auto) {
+      const key = req.headers.get(CT_OWNER_HEADER) || '';
+      if (!env.NW_OWNER_KEY || key !== env.NW_OWNER_KEY) return ctJson({ ok: false, error: 'unauthorized' }, 401);
+    }
+    const data = (body.data && typeof body.data === 'object') ? body.data : {};
+    const row = { at: new Date().toISOString(), auto: auto, data: data };
+    const k = 'ct:' + id.toLowerCase();
+    let list = [];
+    try { const cur = await env.NW.get(k, 'json'); if (Array.isArray(cur)) list = cur; } catch (e) { list = []; }
+    list.push(row);
+    if (list.length > CT_CAP) list = list.slice(list.length - CT_CAP);
+    await env.NW.put(k, JSON.stringify(list), { expirationTtl: CT_TTL });
+    return ctJson({ ok: true, id: id, count: list.length });
+  }
+  if (req.method === 'GET') {
+    const key = req.headers.get(CT_OWNER_HEADER) || '';
+    if (!env.NW_OWNER_KEY || key !== env.NW_OWNER_KEY) return ctJson({ ok: false, error: 'unauthorized' }, 401);
+    const idq = url.searchParams.get('id') || '';
+    if (idq && !ctSlug(idq)) return ctJson({ ok: false, error: 'bad id' }, 400);
+    if (idq) {
+      const rows = (await env.NW.get('ct:' + idq.toLowerCase(), 'json')) || [];
+      return ctJson({ rows: rows });
+    }
+    const out = {};
+    let cursor;
+    do {
+      const page = await env.NW.list({ prefix: 'ct:', cursor: cursor });
+      for (const k of page.keys) {
+        out[k.name.slice(3)] = ((await env.NW.get(k.name, 'json')) || []).length;
+      }
+      cursor = page.list_complete ? null : page.cursor;
+    } while (cursor);
+    return ctJson({ links: out });
+  }
+  return ctJson({ ok: false, error: 'method' }, 405);
+}
+
+function prU8(a, b) {
+  const o = new Uint8Array(a.length + b.length);
+  o.set(a, 0); o.set(b, a.length);
+  return o;
+}
+function prHex(str) {
+  const o = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i++) o[i] = str.charCodeAt(i) & 0xff;
+  return o;
+}
+function prBadHost(h) {
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (v4) {
+    const a = +v4[1], b = +v4[2];
+    if (a === 10 || a === 127 || a === 0) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+  }
+  if (/^\[?::1\]?$/.test(h) || /^\[?f[cd][0-9a-f]{2}:/i.test(h)) return true;
+  if (/^(localhost|metadata|metadata\.google\.internal)$/i.test(h)) return true;
+  return false;
+}
+async function prSock(host, port, ms) {
+  const s = connect({ hostname: host, port: port }, { secureTransport: 'off', allowHalfOpen: false });
+  await s.opened;
+  const w = s.writable.getWriter();
+  const r = s.readable.getReader();
+  let buf = new Uint8Array(0);
+  const api = {
+    async write(bytes) { await w.write(bytes); },
+    async readN(n) {
+      while (buf.length < n) {
+        const { value, done } = await r.read();
+        if (done) break;
+        if (value) buf = prU8(buf, value);
+      }
+      const out = buf.slice(0, n);
+      buf = buf.slice(n);
+      return out;
+    },
+    async readAll() {
+      let all = buf;
+      buf = new Uint8Array(0);
+      for (;;) {
+        const { value, done } = await r.read();
+        if (done) break;
+        if (value) all = prU8(all, value);
+      }
+      return all;
+    },
+    close() { try { w.close(); } catch (e) {} try { r.cancel(); } catch (e) {} }
+  };
+  return api;
+}
+function prText(u8) { return new TextDecoder().decode(u8); }
+function prIpOf(text) {
+  const m4 = /\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/.exec(text);
+  if (m4) return m4[1];
+  const m6 = /\b([0-9a-f]{0,4}:[0-9a-f:]{2,})\b/i.exec(text);
+  return m6 ? m6[1] : '';
+}
+async function prOne(p, echo, timeoutMs) {
+  const t0 = Date.now();
+  const host = String(p.host || '').trim();
+  const port = parseInt(p.port, 10);
+  const label = host + ':' + port;
+  const fail = function (msg) { return { proxy: label, ok: false, ms: Date.now() - t0, exitIp: null, error: String(msg || 'failed').slice(0, 79) }; };
+  if (!host || !(port > 0 && port < 65536)) return fail('bad host/port');
+  if (prBadHost(host)) return fail('private address refused');
+  let sock = null;
+  try {
+    const work = (async function () {
+      sock = await prSock(host, port, timeoutMs);
+      const eu = new URL(echo);
+      const hostHdr = eu.host;
+      if (String(p.type || 'http').toLowerCase() === 'socks5') {
+        const greet = (p.user ? new Uint8Array([5, 2, 0, 2]) : new Uint8Array([5, 1, 0]));
+        await sock.write(greet);
+        const g = await sock.readN(2);
+        if (g[0] !== 5) throw new Error('socks: bad greeting');
+        if (g[1] === 2) {
+          const u = prHex(String(p.user || '')), pw = prHex(String(p.pass || ''));
+          const msg = prU8(prU8(new Uint8Array([1, u.length]), u), prU8(new Uint8Array([pw.length]), pw));
+          await sock.write(msg);
+          const a = await sock.readN(2);
+          if (a[1] !== 0) throw new Error('socks: auth rejected');
+        } else if (g[1] !== 0) {
+          throw new Error('socks: no acceptable auth');
+        }
+        const hb = prHex(eu.hostname);
+        const req = prU8(prU8(prU8(prU8(new Uint8Array([5, 1, 0, 3, hb.length]), hb), new Uint8Array([(eu.port || 80) >> 8, (eu.port || 80) & 255])), new Uint8Array(0)), new Uint8Array(0));
+        await sock.write(req);
+        const rep = await sock.readN(4);
+        if (rep[1] !== 0) throw new Error('socks: connect failed ' + rep[1]);
+        if (rep[3] === 1) await sock.readN(4 + 2);
+        else if (rep[3] === 4) await sock.readN(16 + 2);
+        else { const l = await sock.readN(1); await sock.readN(l[0] + 2); }
+      }
+      const auth = (p.user ? 'Proxy-Authorization: Basic ' + btoa(String(p.user) + ':' + String(p.pass || '')) + '\r\n' : '');
+      const get = 'GET ' + eu.href + ' HTTP/1.1\r\nHost: ' + hostHdr + '\r\nUser-Agent: nw-prober\r\nAccept: */*\r\nConnection: close\r\n' + auth + '\r\n';
+      await sock.write(prHex(get));
+      const all = await sock.readAll();
+      const text = prText(all);
+      const ip = prIpOf(text);
+      const okStatus = /^HTTP\/1\.[01] 2\d\d/.test(text.split('\r\n')[0] || '');
+      if (!text) throw new Error('no response');
+      if (!ip) throw new Error(okStatus ? 'no ip in echo' : 'bad response');
+      return { proxy: label, ok: true, ms: Date.now() - t0, exitIp: ip, error: null };
+    })();
+    const res = await Promise.race([work, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout ' + timeoutMs + 'ms')); }, timeoutMs); })]);
+    if (sock) sock.close();
+    return res;
+  } catch (e) {
+    if (sock) sock.close();
+    return fail((e && e.message) || e);
+  }
+}
+async function prProbe(url, req, env) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: ctCors() });
+  if (req.method !== 'POST') return ctJson({ ok: false, error: 'method' }, 405);
+  const origin = req.headers.get('origin') || '';
+  if (origin !== CT_ORIGIN) return ctJson({ ok: false, error: 'origin' }, 403);
+  const secret = req.headers.get(CT_PROBE_HEADER) || '';
+  if (!env.NW_PROBE_SECRET || secret !== env.NW_PROBE_SECRET) return ctJson({ ok: false, error: 'unauthorized' }, 401);
+  const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+  const rk = 'rl:probe:' + ip;
+  let n = 0;
+  try { n = parseInt(await env.NW.get(rk), 10) || 0; } catch (e) { n = 0; }
+  if (n >= 60) return ctJson({ ok: false, error: 'rate limit: 60 proxies per hour' }, 429);
+  let body;
+  try { body = await req.json(); } catch (e) { return ctJson({ ok: false, error: 'bad json' }, 400); }
+  const list = (body && Array.isArray(body.proxies)) ? body.proxies.slice(0, 25) : [];
+  if (!list.length) return ctJson({ ok: false, error: 'no proxies' }, 400);
+  const echo = (body && typeof body.echo === 'string' && /^https?:\/\//.test(body.echo)) ? body.echo : 'http://api.ipify.org/?format=json';
+  try { await env.NW.put(rk, String(n + list.length), { expirationTtl: 3600 }); } catch (e) {}
+  let proberIp = '';
+  const ipP = fetch('https://api.ipify.org?format=json', { signal: AbortSignal.timeout(6000) }).then(function (r) { return r.json(); }).then(function (j) { return j && j.ip || ''; }).catch(function () { return ''; });
+  const t0 = Date.now();
+  const results = await Promise.all(list.map(function (p) {
+    const left = Math.max(1000, 25000 - (Date.now() - t0));
+    return prOne(p, echo, Math.min(8000, left));
+  }));
+  try { proberIp = await ipP; } catch (e) { proberIp = ''; }
+  return ctJson({ results: results, echo: new URL(echo).host, at: new Date().toISOString(), proberIp: proberIp });
 }
 
 /* ---------- recon probe (headers + html for one target host) ---------- */
@@ -951,26 +2029,37 @@ async function cyShodan(url, env) {
 }
 
 /* ---------- satellite TLEs: Celestrak (fixed group allowlist, 1h cache) ---------- */
-const CY_TLE_GROUPS = { stations: 'stations', active: 'active', weather: 'weather', science: 'science' };
+const CY_TLE_GROUPS = { stations: 'stations', weather: 'weather', science: 'science', visual: 'visual', geo: 'geo' };
 async function cyTle(url, env) {
   const g = (url.searchParams.get('g') || 'stations').toLowerCase();
-  if (!CY_TLE_GROUPS[g]) return cyJson({ ok: false, error: 'unknown group' }, 400);
-  return cyCache(env, 'tle:' + g, 3600, async () => {
+  if (!CY_TLE_GROUPS[g]) return { ok: false, error: 'unknown group' };
+  const v = await cyCache(env, 'tle:' + g, 3600, async () => {
     const target = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=' + CY_TLE_GROUPS[g] + '&FORMAT=tle';
     let last = { ok: false, error: 'celestrak unreachable' };
     for (let attempt = 0; attempt < 2; attempt++) {
-      if (attempt) await new Promise((r) => setTimeout(r, 700 * attempt));
+      if (attempt) await new Promise((r) => setTimeout(r, 900 * attempt));
       try {
-        const r = await cyFetch(target, { headers: { Accept: 'text/plain' }, timeout: 8000 });
+        const r = await cyFetch(target, { headers: { Accept: 'text/plain' }, timeout: 15000 });
         if (!r.ok) { last = { ok: false, status: r.status, error: 'celestrak returned ' + r.status }; continue; }
         const text = await r.text();
         if (text.indexOf('1 ') < 0) { last = { ok: false, error: 'no TLE lines in response' }; continue; }
-        return { ok: true, group: g, source: 'celestrak.org', fetched_at: new Date().toISOString(), tle: clip(text, 900000) };
+        const out = { ok: true, group: g, source: 'celestrak.org', fetched_at: new Date().toISOString(), tle: clip(text, 900000) };
+        try { await env.NW.put('tle-last:' + g, JSON.stringify({ fetched_at: out.fetched_at, group: g, tle: out.tle }), { expirationTtl: 7 * 24 * 3600 }); } catch (e) { }
+        return out;
       } catch (e) { last = { ok: false, error: String((e && e.message) || e) }; }
     }
     last.tries = 2;
     return last;
   }, { cacheFailures: false });
+  if (v && v.ok) return v;
+  try {
+    const raw = await env.NW.get('tle-last:' + g);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && o.tle) return { ok: true, group: g, source: 'celestrak.org', stale: true, fetched_at: o.fetched_at, tle: o.tle };
+    }
+  } catch (e) { }
+  return v;
 }
 
 /* ---------- watchlist + scheduled monitoring ---------- */
@@ -1446,10 +2535,12 @@ async function cyBounty(url, env) {
 
 /* ---------- camera stream proxy (HLS, MJPEG, mp4) ---------- */
 const CAM_HOSTS = [ "61e0c5d388c2e.streamlock.net", "atcs-dishub.bandung.go.id", "atcs.cianjurkab.go.id", "atcs.denpasarkota.go.id", "atcs.tasikmalayakota.go.id", "cctv.cirebonkota.go.id", "cctv.kebumenkab.go.id", "cctv.klcg.gov.tw", "cctv.pekanbaru.go.id", "cctvjss.jogjakota.go.id", "cdn3.wowza.com", "dev.cctv.magelangkota.go.id", "itsstreamingbr.dotd.la.gov", "itsstreamingbr2.dotd.la.gov", "itsstreamingno.dotd.la.gov", "kamera.vegvesen.no", "mata.wonosobokab.go.id", "media-sfs2.vdotcameras.com", "media-sfs3.vdotcameras.com", "media-sfs4.vdotcameras.com", "media-sfs5.vdotcameras.com", "media-sfs6.vdotcameras.com", "media-sfs7.vdotcameras.com", "media-sfs8.vdotcameras.com", "restreamer.magelangkota.go.id", "restreamer.salatiga.go.id", "stream.palembang.go.id", "streamcctv.padang.go.id", "streaming1.highwaytraffic.go.th", "streaming2.highwaytraffic.go.th", "strmr3.sha.maryland.gov", "strmr5.sha.maryland.gov", "verkehrsservice.hessen.de", "video.deldot.gov", "video.dot.state.mn.us", "video2.iowadot.gov", "video3.iowadot.gov", "video4.iowadot.gov", "wzmedia.dot.ca.gov" ];
+const CAM_EXACT = [ "cdn.skylinewebcams.com", "www.drivebc.ca", "weathercam.digitraffic.fi" ];
 function camAllowed(u) {
   let x; try { x = new URL(u); } catch (e) { return null; }
   if (!/^https?:$/.test(x.protocol)) return null;
   const h = x.hostname.toLowerCase();
+  for (const a of CAM_EXACT) if (h === a) return x;
   for (const a of CAM_HOSTS) if (h === a || h.endsWith('.' + a)) return x;
   return null;
 }
@@ -1517,7 +2608,16 @@ async function cyberRoute(req, url, env) {
   if (p === '/cy/rdap') return cyRdap(url);
   if (p === '/cy/crtsh') return cyCrtsh(url, env);
   if (p === '/cy/geo') return cyGeo(url);
+  if (p === '/cy/ping') return cyPing(url);
   if (p === '/cy/probe') return cyProbe(url);
+  if (p === '/pt/scan') return ptScan(url);
+  if (p === '/pt/web') return ptWeb(url);
+  if (p === '/pt/dns') return ptDns(url);
+  if (p === '/pt/paths') return ptPaths(url);
+  if (p === '/pt/sqli') return ptSqli(url);
+  if (p === '/pt/selftest') return ptSelfTest(url);
+  if (p === '/rows') return ctRows(url, req, env);
+  if (p === '/probe') return prProbe(url, req, env);
   if (p === '/cy/shodan') return cyJson(await cyShodan(url, env));
   if (p === '/cy/tle') return cyJson(await cyTle(url, env));
   if (p.indexOf('/cy/watch/') === 0) return cyWatch(url, env);
@@ -1525,7 +2625,6 @@ async function cyberRoute(req, url, env) {
   if (p === '/cy/hibp') return cyHibp(url, env);
   if (p === '/cy/breaches') return cyJson(await cyBreaches(env));
   if (p === '/cy/urlscan') return cyJson(await cyUrlscan(url, env));
-  if (p === '/cy/bounty') return cyJson(await cyBounty(url, env));
   if (p === '/cy/cam/pl') {
     const u = url.searchParams.get('u') || '';
     if (!camAllowed(u)) return new Response('camera host not allowed', { status: 400, headers: CORS });
@@ -1572,7 +2671,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
-    if (url.pathname.indexOf('/cy/') === 0) {
+    if (url.pathname.indexOf('/cy/') === 0 || url.pathname.indexOf('/pt/') === 0 || url.pathname === '/rows' || url.pathname === '/probe') {
       try { return await cyberRoute(req, url, env); }
       catch (e) { return cyFail(String(e && e.message || e)); }
     }
@@ -1615,6 +2714,8 @@ export default {
     if (url.pathname.indexOf('/ia/img/') === 0) return iaImage(url, '/ia/img/');
     if (url.pathname.indexOf('/ia/raw/') === 0) return iaStream(url, req, '/ia/raw/', false);
     if (url.pathname.indexOf('/ia/dl/') === 0) return iaStream(url, req, '/ia/dl/', true);
+    if (url.pathname === '/ia/pass') return iaPass(url, req);
+    if (url.pathname === '/sp/score') return spScore(url);
     if (url.pathname === '/reddit') return proxyReddit(url);
     if (url.pathname === '/feed') return proxyFeed(url);
     if (url.pathname === '/refresh') {
