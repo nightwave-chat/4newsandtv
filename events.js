@@ -1,8 +1,10 @@
 /* فعاليات إسكندرية — data file. A daily job can rewrite this file alone. */
 var EVENTS=[
-  {"t": "كورال قلب داود", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-20", "time": "17:00", "link": "https://www.cairoopera.org/الحفلات/داود20-12-1/", "src": "opera"},
+  {"t": "ابو قير للاسمدة × نادى وادى دجلة", "venue": "استاد برج العرب — الاسكندرية", "date": "2026-12-22", "time": "17:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
+  {"t": "نادي سموحة الرياضي الاجتماعي × بيراميدز اف سي", "venue": "استاد برج العرب — الاسكندرية", "date": "2026-12-23", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
   {"t": "Christmas & New Year's Eve onboard MSC Cruise", "venue": "‎‎العنوان بالاسكندرية: 24 شارع الغرفة التجارية، محطة الرمل. Address: 24 Al Ghorfa Al Togaria street, Raml Station ‎‎, Alexandria, Egypt, 21563", "date": "2026-12-24", "time": "08:00", "link": "https://allevents.in/alexandria/christmas-and-new-years-eve-onboard-msc-cruise/200031263321654", "src": "allevents"},
   {"t": "مسرح الاختلاف – دعوة للمشاركة", "venue": "Alexandria, Egypt", "date": "2026-12-24", "time": "10:00", "link": "https://allevents.in/alexandria/مسرح-الاختلاف-دعوة-للمشاركة/200031147188043", "src": "allevents"},
+  {"t": "نادي الاتحاد السكندري × نادى زد", "venue": "استاد الأسكندرية — الاسكندرية", "date": "2026-12-24", "time": "17:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
   {"t": "The Final Bet", "ar": "العرض المسرحي: الرهان الأخير", "venue": "El-Shatby, Alexandria, Egypt, 21526", "date": "2026-12-24", "time": "19:00", "link": "https://allevents.in/alexandria/العرض-المسرحي-الرهان-الأخير/200031269243432", "src": "bibalex", "price": "50 EGP"},
   {"t": "فرقة أوبرا الإسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-24", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/أوبرا-الإسكندرية24-12/", "src": "opera"},
   {"t": "Clayton bazar", "venue": "Alexandria, Alexandria Governorate, Egypt", "date": "2026-12-25", "time": "16:00", "link": "https://allevents.in/alexandria/clayton-bazar/200030742006533", "src": "allevents"},
@@ -15,10 +17,12 @@ var EVENTS=[
   {"t": "🐾🌴 SIWA DOG-FRIENDLY 🐶❤️🎉 NEW YEAR GETAWAY", "venue": "Siwa Oasis", "date": "2026-12-31", "time": "10:00", "link": "https://allevents.in/alexandria/siwa-dog-friendly-new-year-getaway/200031319372927", "src": "allevents"},
   {"t": "حفل مركز تنمية المواهب", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-31", "time": "19:00", "link": "https://www.cairoopera.org/الحفلات/تنمية-المواهب31-12/", "src": "opera"},
   {"t": "حلول سحرية لانتقائية الأطفال", "venue": "Egypt, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-01", "link": "https://allevents.in/alexandria/حلول-سحرية-لانتقائية-الأطفال/200031271915526", "src": "allevents"},
+  {"t": "كاردي تريكو", "venue": "الحضره", "date": "2027-01-01", "link": "https://allevents.in/alexandria/كاردي-تريكو/200030799923910", "src": "allevents"},
   {"t": "أوكسترا الكونسرفتوار السيمفونى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-02", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/أوكسترا-الكونسرفتوار-السيمفونى-2-1-2027/", "src": "opera"},
   {"t": "Mid-year Camp⛺️", "venue": "32 Mahmoud Salama St, Moharam Bek, Alexandria Governorate, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-03", "time": "22:00", "link": "https://allevents.in/alexandria/mid-year-camp/200031315154609", "src": "allevents"},
   {"t": "فرقة أوبرا الإسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-07", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/الإسكندرية7-1/", "src": "opera"},
   {"t": "فرقة وصال للانشاد الصوفى و المولوى قيادة: الدرويش عبدالله", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-08", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/وصال-8-1/", "src": "opera"},
+  {"t": "حفل ايقاع: فرقة دَرَبُوكا", "venue": "El-Shatby, Alexandria, Egypt, 21526", "date": "2027-01-15", "time": "19:00", "link": "https://allevents.in/alexandria/حفل-ايقاع-فرقة-دَرَبُوكا/200031341198850", "src": "allevents"},
   {"t": "EDUGATE Alexandria 2027: International Higher Education Fair", "venue": "Hilton Alexandria Green Plaza, 14th of May Bridge Road, Smouha, Alexandria, Egypt", "date": "2027-02-04", "time": "11:00", "link": "https://allevents.in/alexandria-egypt/edugate-alexandria-2027-international-higher-education-fair-tickets/80003211606955", "src": "allevents"},
   {"t": "الاولمبياد المصري للذكاء الاصطناعي 2027", "venue": "Bibliotheca Alexandrina - مكتبة الاسكندرية", "date": "2027-02-24", "time": "10:00", "link": "https://allevents.in/alexandria/الاولمبياد-المصري-للذكاء-الاصطناعي-2027/200031025124954", "src": "allevents"},
   {"t": "20th ASDVA Annual Conference – DERMA ALEX 2027", "venue": "Hilton Alexandria Green Plaza (Alexandria, Alexandria Governorate, Egypt)", "date": "2027-03-18", "time": "08:00", "link": "https://allevents.in/alexandria/20th-asdva-annual-conference-derma-alex-2027/200031319375839", "src": "allevents"},
@@ -37,7 +41,7 @@ var EVENT_SOURCES=[
  {id:"allevents", n:"allevents.in (مجمّع)", url:"https://allevents.in/alexandria-eg", state:"ok"},
  {id:"opera", n:"دار الأوبرا — مسرح سيد درويش", url:"https://www.cairoopera.org/الحفلات/", state:"ok"},
  {id:"bibalex", n:"مكتبة الإسكندرية", url:"https://www.bibalex.org/en/Events/ShowEvents.aspx", state:"ok"},
- {id:"tazkarti", n:"تذكرتي", url:"https://tazkarti.com/", state:"empty"},
+ {id:"tazkarti", n:"تذكرتي", url:"https://tazkarti.com/", state:"ok"},
  {id:"jesuit", n:"المركز الثقافي اليسوعي", url:"https://jesuitalex.org/ar/events-alex/", state:"empty"},
  {id:"cdf", n:"قصور الثقافة — إسكندرية", url:"https://www.cdf.gov.eg/", state:"unread"}
 ];
