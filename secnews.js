@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-21 22:21 UTC";
+var SECSTAMP="2026-12-21 23:05 UTC";
 var SECNEWS=[
 {"t": "Ivanti Takes Cloud ITSM Offline After Attackers Use Stolen Credentials to Access Microsoft 365", "d": "Ivanti has suspended its cloud-hosted IT Service Management (ITSM) service after attackers accessed a database of credentials that customers shared with the platform, the company said in a customer advisory. Credentials harvested in the attack have been used against a limited number of customer environments, it…", "u": "https://thehackernews.com/2026/12/ivanti-takes-cloud-itsm-offline-after.html", "ts": "2026-12-21T18:53:31Z", "c": ""},
 {"t": "ShinyHunters Suspect Accused of Plotting to Kill Former Google Researcher and Ex-Group Member", "d": "A suspected ShinyHunters hacker tried to have two people killed, Dutch prosecutors said in court today: a researcher who investigated the data theft group at Google, and one of the group's own former members. They named the targets for the first time at the suspect's first public hearing in Rotterdam, identifying…", "u": "https://thehackernews.com/2026/12/shinyhunters-suspect-accused-of.html", "ts": "2026-12-21T18:33:29Z", "c": ""},
