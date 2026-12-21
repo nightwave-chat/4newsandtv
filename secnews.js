@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-21 16:15 UTC";
+var SECSTAMP="2026-12-21 17:14 UTC";
 var SECNEWS=[
 {"t": "⚡ Recap: WeChat 0-Click, Microsoft 365 Spoofing, Redis Hack, AI Passcode Guessing and More", "d": "Somewhere in an old database, a security bug survived for 24 years. That's a long time for something nobody wants to find. And now that it's public, people are already poking at it. The newer stuff isn't much more reassuring. A job interview can end in a company breach. An official software download can come with…", "u": "https://thehackernews.com/2026/12/recap-wechat-0-click-microsoft-365.html", "ts": "2026-12-21T15:10:41Z", "c": ""},
 {"t": "Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer", "d": "Thousands of fake skills for AI coding agents have flooded skills.sh, a skill directory credited to Vercel, software supply chain security company JFrog said today. The campaign is built to install an information stealer on Windows machines, and it pushed the site's rankings up based on install counts that the…", "u": "https://thehackernews.com/2026/12/nearly-5000-fake-ai-agent-skills-flood.html", "ts": "2026-12-21T12:29:54Z", "c": ""},
