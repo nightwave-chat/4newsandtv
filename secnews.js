@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-21 08:53 UTC";
+var SECSTAMP="2026-12-21 09:50 UTC";
 var SECNEWS=[
 {"t": "FBI Exposes North Korea-Linked Fake Blockchain Firm Linked to $6.3 Billion Binance Heist", "d": "The U.S. Federal Bureau of Investigation (FBI) is warning of a malicious social engineering campaign orchestrated by the North Korea-linked TraderTraitor (aka Jade Sleet, Slow Pisces, and UNC4899) actors targeting development operations (DevOps) employees of blockchain and cryptocurrency companies with an aim to…", "u": "https://thehackernews.com/2026/12/fbi-exposes-north-korea-linked-fake.html", "ts": "2026-12-21T07:27:23Z", "c": ""},
 {"t": "Google Finds New Way to Trigger Critical Linux Kernel Flaw Without Multipath TCP", "d": "A critical flaw in the Linux kernel's TCP code has been triggered over a single ordinary TCP connection, in a lab test that Google Project Zero researcher Jann Horn published yesterday. The result shows that a server is not out of the flaw's reach just because Multipath TCP is switched off. A kernel fix has been…", "u": "https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html", "ts": "2026-12-19T07:23:54Z", "c": ""},
