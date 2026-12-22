@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-22 13:10 UTC";
+var SECSTAMP="2026-12-22 14:12 UTC";
 var SECNEWS=[
 {"t": "Anthropic and OpenAI Launch New AI Models With Stronger Offensive Cyber Capabilities", "d": "Anthropic and OpenAI unveiled new artificial intelligence (AI) models with strong cybersecurity capabilities, days after Google released Gemini Titanium, its new frontier cybersecurity model. Anthropic, which unveiled Claude Opus 5.6 and Sonnet 5.6, said both models are major improvements over their predecessors,…", "u": "https://thehackernews.com/2026/12/anthropic-and-openai-launch-new-ai.html", "ts": "2026-12-22T12:01:04Z", "c": ""},
 {"t": "Tophant's MopMonk Security LLM Lifts DeepSeek Score by 58% on ExploitGym", "d": "Shanghai-based cybersecurity and AI security firm Tophant Technology has detailed the technical architecture and dual-use safeguards behind MopMonk-DS-1.0-Preview—a domain-specific large language model developed by its MopMonk AI research unit for offensive security, specifically engineered for authorized…", "u": "https://thehackernews.com/2026/12/tophants-mopmonk-security-llm-lifts.html", "ts": "2026-12-22T12:00:00Z", "c": ""},
