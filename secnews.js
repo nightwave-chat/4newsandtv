@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-22 10:31 UTC";
+var SECSTAMP="2026-12-22 11:23 UTC";
 var SECNEWS=[
 {"t": "OpenWrt Patches 13-Year-Old Router Web Interface Flaw That Can Give Attackers Root Access", "d": "OpenWrt released version 25.12.7 this week to fix a critical flaw that lets anyone able to reach a router's web interface run commands as root without logging in, the project said. The flaw is in uhttpd, the web server enabled by default alongside LuCI, the browser interface for managing OpenWrt routers. The…", "u": "https://thehackernews.com/2026/12/openwrt-patches-13-year-old-router-web.html", "ts": "2026-12-22T08:51:20Z", "c": ""},
 {"t": "U.S. Unseals ShinyHunters Indictment Over Alleged Hacks of More Than 60 Companies", "d": "The U.S. Department of Justice (DoJ) on Monday unsealed an indictment revealing the identities of two members of the notorious ShinyHunters hacking and extortion group. The indictment, originally returned in December 2025, has charged Adel Zohair El Mainy (aka Yuro and YuroSH), 23, of Bolbec, France, and Rafael…", "u": "https://thehackernews.com/2026/12/us-unseals-shinyhunters-indictment-over.html", "ts": "2026-12-22T07:33:08Z", "c": ""},
