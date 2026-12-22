@@ -823,18 +823,30 @@ function txDiag(){
   }).join(" \u00b7 ");
 }
 function race2(f,ks){
+  /* hedged: the second transport only starts if the first has not answered within 2.5s or has
+     already failed, so a healthy worker costs one request per feed and the free public proxies
+     are touched only when the worker is actually unreachable or slow. */
   return new Promise(function(res,rej){
-    var n=0,done=false,last=null;
     if(!ks.length){rej(new Error("none"));return}
-    ks.forEach(function(k){
-      TX[k].fn(f).then(function(v){ if(!done){done=true;TX[k].ok++;TX[k].win++;res(v)} },
+    var done=false,n=0,last=null,started=0,tm=null;
+    function start(k){
+      if(done||!k) return;
+      started++;
+      TX[k].fn(f).then(function(v){
+          if(!done){done=true;if(tm)clearTimeout(tm);TX[k].ok++;TX[k].win++;res(v)}
+        },
         function(e){
+          if(done) return;
           var m=String((e&&e.message)||e||"fail");
           if(/Failed to fetch|NetworkError|Load failed|ERR_/i.test(m)) m="blocked"; else m=m.slice(0,28);
           TX[k].fail++; if(!TX[k].err) TX[k].err=m;
-          last=e; if(++n>=ks.length&&!done) rej(last||new Error("fail"));
+          last=e; n++;
+          if(started<ks.length){ start(ks[started]); return; }
+          if(n>=ks.length){ if(tm)clearTimeout(tm); rej(last||new Error("fail")); }
         });
-    });
+    }
+    start(ks[0]);
+    if(ks.length>1){ tm=setTimeout(function(){ if(!done&&started<ks.length) start(ks[started]); },2500); }
   });
 }
 function loadFeed(f){
