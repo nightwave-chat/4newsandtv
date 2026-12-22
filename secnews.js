@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-22 08:47 UTC";
+var SECSTAMP="2026-12-22 09:44 UTC";
 var SECNEWS=[
 {"t": "U.S. Unseals ShinyHunters Indictment Over Alleged Hacks of More Than 60 Companies", "d": "The U.S. Department of Justice (DoJ) on Monday unsealed an indictment revealing the identities of two members of the notorious ShinyHunters hacking and extortion group. The indictment, originally returned in December 2025, has charged Adel Zohair El Mainy (aka Yuro and YuroSH), 23, of Bolbec, France, and Rafael…", "u": "https://thehackernews.com/2026/12/us-unseals-shinyhunters-indictment-over.html", "ts": "2026-12-22T07:33:08Z", "c": ""},
 {"t": "Apple Patches iPhone Zero-Day Vulnerability Suspected of Exploitation in Targeted Attacks", "d": "Apple on Monday released a new version of iOS and iPadOS to address a security flaw that it said may have been exploited in sophisticated attacks. The vulnerability, tracked as CVE-2026-145459 (CVSS score: 7.0), impacts MobileBackup and could allow arbitrary code execution when processing a maliciously crafted…", "u": "https://thehackernews.com/2026/12/apple-patches-iphone-zero-day.html", "ts": "2026-12-22T02:39:40Z", "c": ""},
