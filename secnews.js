@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-22 16:46 UTC";
+var SECSTAMP="2026-12-22 17:37 UTC";
 var SECNEWS=[
 {"t": "Hackers Abuse PyMilvus Release Pipeline to Target Cloud and AI Developer Credentials", "d": "Cybersecurity researchers have disclosed a software supply chain attack targeting PyMilvus, the official Python SDK for Zilliz's open-source Milvus vector database. According to reports from Aikido, Endor Labs, JFrog, SafeDep, Socket, and StepSecurity, version 3.0.6 of the PyPI package has been found to ship with a…", "u": "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html", "ts": "2026-12-22T14:53:38Z", "c": ""},
 {"t": "Anthropic and OpenAI Launch New AI Models With Stronger Offensive Cyber Capabilities", "d": "Anthropic and OpenAI unveiled new artificial intelligence (AI) models with strong cybersecurity capabilities, days after Google released Gemini Titanium, its new frontier cybersecurity model. Anthropic, which unveiled Claude Opus 5.6 and Sonnet 5.6, said both models are major improvements over their predecessors,…", "u": "https://thehackernews.com/2026/12/anthropic-and-openai-launch-new-ai.html", "ts": "2026-12-22T12:01:04Z", "c": ""},
