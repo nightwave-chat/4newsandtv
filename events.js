@@ -17,7 +17,6 @@ var EVENTS=[
   {"t": "🐾🌴 SIWA DOG-FRIENDLY 🐶❤️🎉 NEW YEAR GETAWAY", "venue": "Siwa Oasis", "date": "2026-12-31", "time": "10:00", "link": "https://allevents.in/alexandria/siwa-dog-friendly-new-year-getaway/200031319372927", "src": "allevents"},
   {"t": "حفل مركز تنمية المواهب", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-31", "time": "19:00", "link": "https://www.cairoopera.org/الحفلات/تنمية-المواهب31-12/", "src": "opera"},
   {"t": "حلول سحرية لانتقائية الأطفال", "venue": "Egypt, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-01", "link": "https://allevents.in/alexandria/حلول-سحرية-لانتقائية-الأطفال/200031271915526", "src": "allevents"},
-  {"t": "كاردي تريكو", "venue": "الحضره", "date": "2027-01-01", "link": "https://allevents.in/alexandria/كاردي-تريكو/200030799923910", "src": "allevents"},
   {"t": "أوكسترا الكونسرفتوار السيمفونى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-02", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/أوكسترا-الكونسرفتوار-السيمفونى-2-1-2027/", "src": "opera"},
   {"t": "Mid-year Camp⛺️", "venue": "32 Mahmoud Salama St, Moharam Bek, Alexandria Governorate, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-03", "time": "22:00", "link": "https://allevents.in/alexandria/mid-year-camp/200031315154609", "src": "allevents"},
   {"t": "فرقة أوبرا الإسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-07", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/الإسكندرية7-1/", "src": "opera"},
