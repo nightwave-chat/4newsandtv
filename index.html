@@ -829,7 +829,8 @@ function race2(f,ks){
     ks.forEach(function(k){
       TX[k].fn(f).then(function(v){ if(!done){done=true;TX[k].ok++;res(v)} },
         function(e){
-          var m=String((e&&e.message)||e||"fail").slice(0,28);
+          var m=String((e&&e.message)||e||"fail");
+          if(/Failed to fetch|NetworkError|Load failed|ERR_/i.test(m)) m="blocked"; else m=m.slice(0,28);
           TX[k].fail++; if(!TX[k].err) TX[k].err=m;
           last=e; if(++n>=ks.length&&!done) rej(last||new Error("fail"));
         });
