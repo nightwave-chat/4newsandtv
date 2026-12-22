@@ -809,12 +809,12 @@ function viaWorker(f){
    the whole page: if the worker host is unreachable the feeds fall through to rss2json and
    allorigins in the same refresh, and the other way round. */
 var TX = {
-  w:{n:"worker",    fn:viaWorker, ok:0, fail:0, err:""},
-  r:{n:"rss2json",  fn:viaR2J,    ok:0, fail:0, err:""},
-  p:{n:"allorigins",fn:viaProxy,  ok:0, fail:0, err:""},
-  d:{n:"direct",    fn:viaDirect, ok:0, fail:0, err:""}
+  w:{n:"worker",    fn:viaWorker, ok:0, win:0, fail:0, err:""},
+  r:{n:"rss2json",  fn:viaR2J,    ok:0, win:0, fail:0, err:""},
+  p:{n:"allorigins",fn:viaProxy,  ok:0, win:0, fail:0, err:""},
+  d:{n:"direct",    fn:viaDirect, ok:0, win:0, fail:0, err:""}
 };
-function txReset(){Object.keys(TX).forEach(function(k){TX[k].ok=0;TX[k].fail=0;TX[k].err=""})}
+function txReset(){Object.keys(TX).forEach(function(k){TX[k].ok=0;TX[k].win=0;TX[k].fail=0;TX[k].err=""})}
 function txDead(k){var t=TX[k];return t.ok===0&&t.fail>=8}
 function txDiag(){
   return Object.keys(TX).map(function(k){
@@ -827,7 +827,7 @@ function race2(f,ks){
     var n=0,done=false,last=null;
     if(!ks.length){rej(new Error("none"));return}
     ks.forEach(function(k){
-      TX[k].fn(f).then(function(v){ if(!done){done=true;TX[k].ok++;res(v)} },
+      TX[k].fn(f).then(function(v){ if(!done){done=true;TX[k].ok++;TX[k].win++;res(v)} },
         function(e){
           var m=String((e&&e.message)||e||"fail");
           if(/Failed to fetch|NetworkError|Load failed|ERR_/i.test(m)) m="blocked"; else m=m.slice(0,28);
@@ -1619,13 +1619,26 @@ var lastUpdate=0;
 function agoWord(s){var n=s<60?[s,T("unit.sec")]:(s<3600?[Math.floor(s/60),T("unit.min")]:[Math.floor(s/3600),T("unit.hr")]);return T("ago.pre")+" "+nwNum(n[0])+" "+n[1]}
 function tickAgo(){var e=document.getElementById("lastup");if(!e)return;if(!lastUpdate){e.textContent="-";return}e.textContent=agoWord(Math.max(0,Math.floor((Date.now()-lastUpdate)/1000)))}
 var retryPending=false;
+/* cadence follows the path that actually delivered the news: a minute while our own worker is
+   carrying the feeds, three minutes when the page has to lean on the free public proxies, so
+   their per-IP limits are not burned through. */
+var NW_FAST=60000, NW_SLOW=180000, refreshTimer=null, lastCadence=NW_FAST;
+function feedCadence(){
+  var w=(TX.w&&TX.w.win)||0, other=((TX.r&&TX.r.win)||0)+((TX.p&&TX.p.win)||0)+((TX.d&&TX.d.win)||0);
+  return (w>0&&w>=other)?NW_FAST:NW_SLOW;
+}
+function scheduleNext(ms){ lastCadence=ms; if(refreshTimer) clearTimeout(refreshTimer); refreshTimer=setTimeout(function(){refreshTimer=null;refresh()},ms); }
+window.nwCadence=function(){return {ms:lastCadence,worker:(TX.w?TX.w.win:0),proxies:((TX.r?TX.r.win:0)+(TX.p?TX.p.win:0)+(TX.d?TX.d.win:0))}};
 function refresh(){
   if(typeof txReset==="function") txReset();
   Promise.all(FEEDS.map(loadFeed)).then(function(){
     var keys=Object.keys(items);
     if(seen){keys.forEach(function(k){if(!seen[k])items[k].isNew=true})}
     seen={};keys.forEach(function(k){seen[k]=1});
-    lastUpdate=Date.now();buildSrcBar();renderAll();tickAgo();
+    var okN=FEEDS.filter(function(f){return statusMap[f.id]==="ok"}).length;
+    if(okN){ lastUpdate=Date.now(); }
+    buildSrcBar();renderAll();tickAgo();
+    scheduleNext(feedCadence());
     try{
       if(FEEDS.some(function(f){return statusMap[f.id]==="ok"})){ if(typeof nwSnapHide==="function") nwSnapHide(); }
       else if(typeof nwSnapRepaint==="function"){ nwSnapRepaint(); }
@@ -1642,7 +1655,7 @@ function refresh(){
         Promise.all(still.map(loadFeed)).then(function(){
           try{
             if(FEEDS.some(function(f){return statusMap[f.id]==="ok"})){ if(typeof nwSnapHide==="function") nwSnapHide(); }
-            buildSrcBar();renderAll();tickAgo();
+            lastUpdate=Date.now();buildSrcBar();renderAll();tickAgo();scheduleNext(feedCadence());
           }catch(e){}
         });
       },25000);
@@ -4264,7 +4277,7 @@ setTimeout(function(){ try{ nwSnapSave(); }catch(e){} }, 12000);
 setInterval(function(){ try{ nwSnapSave(); }catch(e){} }, 30000);
 
 refresh();loadMarkets();loadWeather();loadQuakes();
-setInterval(refresh,60000);
+/* refresh cadence is scheduled by refresh() itself (60s on the worker, 3 min on the free proxies) */
 setInterval(loadMarkets,60000);
 setInterval(loadWeather,600000);
 setInterval(loadQuakes,300000);
