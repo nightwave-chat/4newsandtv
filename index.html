@@ -783,38 +783,85 @@ function parseXML(txt,f){
   return out;
 }
 function viaR2J(f){
-  return fetch("https://api.rss2json.com/v1/api.json?count=40&rss_url="+encodeURIComponent(f.url),{signal:timeout(12000)})
-   .then(function(r){return r.json()}).then(function(j){
-     if(j.status!=="ok"||!j.items||!j.items.length)throw new Error("r2j");
+  return fetch("https://api.rss2json.com/v1/api.json?count=40&rss_url="+encodeURIComponent(f.url),{signal:timeout(9000)})
+   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
+     if(j.status!=="ok"||!j.items||!j.items.length)throw new Error("r2j "+(j.status||"empty"));
      return j.items.map(function(i){return{src:f.id,title:strip(i.title),link:i.link,desc:strip(i.description).slice(0,400),ts:Date.parse((i.pubDate||"").replace(" ","T")+"Z")||Date.parse(i.pubDate)||0}});
    });
 }
 function viaProxy(f){
-  return fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(f.url),{signal:timeout(14000)})
-   .then(function(r){if(!r.ok)throw new Error("ao");return r.text()}).then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
+  return fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(f.url),{signal:timeout(11000)})
+   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
 }
 function viaDirect(f){
-  return fetch(f.url,{signal:timeout(12000)}).then(function(r){if(!r.ok)throw new Error("d");return r.text()}).then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
+  return fetch(f.url,{signal:timeout(9000)}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
 }
 /* our own worker proxies the feed with CORS, so the page does not depend on rss2json or
    allorigins staying up (they both failed on 21 Dec and every source read as down) */
 var RSS_PROXY = "https://nightwave-live.ayman-edu-club.workers.dev/rss?u=";
 function viaWorker(f){
-  return fetch(RSS_PROXY+encodeURIComponent(f.url),{signal:timeout(14000)})
-   .then(function(r){if(!r.ok)throw new Error("w"+r.status);return r.text()})
+  return fetch(RSS_PROXY+encodeURIComponent(f.url),{signal:timeout(9000)})
+   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
    .then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
 }
+/* transports, in the order they are tried. Two are raced at a time and a transport that keeps
+   dying is skipped for the rest of this round, so one blocked domain can never stall or zero
+   the whole page: if the worker host is unreachable the feeds fall through to rss2json and
+   allorigins in the same refresh, and the other way round. */
+var TX = {
+  w:{n:"worker",    fn:viaWorker, ok:0, fail:0, err:""},
+  r:{n:"rss2json",  fn:viaR2J,    ok:0, fail:0, err:""},
+  p:{n:"allorigins",fn:viaProxy,  ok:0, fail:0, err:""},
+  d:{n:"direct",    fn:viaDirect, ok:0, fail:0, err:""}
+};
+function txReset(){Object.keys(TX).forEach(function(k){TX[k].ok=0;TX[k].fail=0;TX[k].err=""})}
+function txDead(k){var t=TX[k];return t.ok===0&&t.fail>=8}
+function txDiag(){
+  return Object.keys(TX).map(function(k){
+    var t=TX[k];
+    return t.n+":"+(t.ok?(t.ok+" ok"):(t.err||"fail"));
+  }).join(" \u00b7 ");
+}
+function race2(f,ks){
+  return new Promise(function(res,rej){
+    var n=0,done=false,last=null;
+    if(!ks.length){rej(new Error("none"));return}
+    ks.forEach(function(k){
+      TX[k].fn(f).then(function(v){ if(!done){done=true;TX[k].ok++;res(v)} },
+        function(e){
+          var m=String((e&&e.message)||e||"fail").slice(0,28);
+          TX[k].fail++; if(!TX[k].err) TX[k].err=m;
+          last=e; if(++n>=ks.length&&!done) rej(last||new Error("fail"));
+        });
+    });
+  });
+}
 function loadFeed(f){
-  var chain=f.direct?[viaDirect,viaWorker,viaR2J,viaProxy]:[viaWorker,viaR2J,viaProxy,viaDirect];
-  return chain.reduce(function(p,fn){return p.catch(function(){return fn(f)})},Promise.reject())
-   .then(function(list){
+  var all=f.direct?["d","w","r","p"]:["w","r","p","d"];
+  var live=all.filter(function(k){return !txDead(k)});
+  if(!live.length) live=all;
+  var i=0;
+  function step(){
+    if(i>=live.length) return Promise.reject(new Error("all transports failed"));
+    var pair=live.slice(i,i+2); i+=2;
+    return race2(f,pair).catch(step);
+  }
+  return step().then(function(list){
      statusMap[f.id]="ok";
-     list.forEach(function(i){
-       var k=i.link||i.title;
-       if(k&&!items[k]){items[k]=i;i.key=k;i.tier=f.tier;i.grp=f.grp;i.lang=f.lang;i.cat=classify(i);i.geo=geoOf(i);i.conf=i.cat==="conflict";i.dis=isDisaster(i)}
+     list.forEach(function(it){
+       var k=it.link||it.title;
+       if(k&&!items[k]){items[k]=it;it.key=k;it.tier=f.tier;it.grp=f.grp;it.lang=f.lang;it.cat=classify(it);it.geo=geoOf(it);it.conf=it.cat==="conflict";it.dis=isDisaster(it)}
      });
+     scheduleRender();
    })
    .catch(function(){statusMap[f.id]="fail"});
+}
+/* repaint as feeds land instead of waiting for the slowest one */
+var pendRender=false;
+function scheduleRender(){
+  if(pendRender) return;
+  pendRender=true;
+  setTimeout(function(){pendRender=false;try{buildSrcBar();renderAll();tickAgo()}catch(e){}},700);
 }
 /* ---------- interface language ---------- */
 var NW_T = {
@@ -1570,7 +1617,9 @@ function buildSrcBar(){
 var lastUpdate=0;
 function agoWord(s){var n=s<60?[s,T("unit.sec")]:(s<3600?[Math.floor(s/60),T("unit.min")]:[Math.floor(s/3600),T("unit.hr")]);return T("ago.pre")+" "+nwNum(n[0])+" "+n[1]}
 function tickAgo(){var e=document.getElementById("lastup");if(!e)return;if(!lastUpdate){e.textContent="-";return}e.textContent=agoWord(Math.max(0,Math.floor((Date.now()-lastUpdate)/1000)))}
+var retryPending=false;
 function refresh(){
+  if(typeof txReset==="function") txReset();
   Promise.all(FEEDS.map(loadFeed)).then(function(){
     var keys=Object.keys(items);
     if(seen){keys.forEach(function(k){if(!seen[k])items[k].isNew=true})}
@@ -1580,6 +1629,23 @@ function refresh(){
       if(FEEDS.some(function(f){return statusMap[f.id]==="ok"})){ if(typeof nwSnapHide==="function") nwSnapHide(); }
       else if(typeof nwSnapRepaint==="function"){ nwSnapRepaint(); }
     }catch(e){}
+    /* second chance for whatever failed, so a slow or briefly blocked source comes back
+       without waiting for the next full round */
+    var bad=FEEDS.filter(function(f){return statusMap[f.id]!=="ok"});
+    if(bad.length&&!retryPending){
+      retryPending=true;
+      setTimeout(function(){
+        retryPending=false;
+        var still=FEEDS.filter(function(f){return statusMap[f.id]!=="ok"});
+        if(!still.length) return;
+        Promise.all(still.map(loadFeed)).then(function(){
+          try{
+            if(FEEDS.some(function(f){return statusMap[f.id]==="ok"})){ if(typeof nwSnapHide==="function") nwSnapHide(); }
+            buildSrcBar();renderAll();tickAgo();
+          }catch(e){}
+        });
+      },25000);
+    }
   });
 }
 
@@ -4168,6 +4234,9 @@ function nwSnapBar(ts){
     var why = okN ? ""
       : " \u00b7 <b>" + (NW_LANG === "en" ? "no news source is answering right now, so this is a saved copy"
                                           : "مفيش مصدر أخبار بيرد دلوقتي، فالمعروض نسخة محفوظة") + "</b>";
+    if (!okN && typeof txDiag === "function") {
+      try { why += "<br><bdi dir=ltr style=\"opacity:.7;font-size:11px;font-family:ui-monospace,monospace\">" + txDiag() + "</bdi>"; } catch (e) {}
+    }
     sb.innerHTML = "<b>" + T("cache.stale") + "</b> \u00b7 " + df.format(t) + " \u00b7 " + tf.format(t) + why;
     sb.hidden = false;
   }catch(e){}
