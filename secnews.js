@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-22 05:31 UTC";
+var SECSTAMP="2026-12-22 06:30 UTC";
 var SECNEWS=[
 {"t": "Apple Patches iPhone Zero-Day Vulnerability Suspected of Exploitation in Targeted Attacks", "d": "Apple on Monday released a new version of iOS and iPadOS to address a security flaw that it said may have been exploited in sophisticated attacks. The vulnerability, tracked as CVE-2026-145459 (CVSS score: 7.0), impacts MobileBackup and could allow arbitrary code execution when processing a maliciously crafted…", "u": "https://thehackernews.com/2026/12/apple-patches-iphone-zero-day.html", "ts": "2026-12-22T02:39:40Z", "c": ""},
 {"t": "Microsoft Links Ivanti Credential Abuse to Suspected AI-Assisted Storm-3429 Campaign", "d": "Microsoft on Monday disclosed details of an artificial intelligence (AI)-assisted campaign that has targeted Ivanti's service principals and application integrations created under Entra ID tenants since December 19, 2026. The campaign is being tracked by the tech giant under the moniker Storm-3429. \"The activity…", "u": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html", "ts": "2026-12-22T02:28:11Z", "c": ""},
