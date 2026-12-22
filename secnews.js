@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-22 20:14 UTC";
+var SECSTAMP="2026-12-22 21:00 UTC";
 var SECNEWS=[
 {"t": "Hacker Breaches W3C via Critical HTML Validator Flaw, Steals Account Password Hashes", "d": "The World Wide Web Consortium (W3C), the web standards organization, has reset every account password after an attacker broke into its network through its public HTML validator and copied its store of hashed account passwords, the organization said yesterday. The attacker got in late last week and moved through…", "u": "https://thehackernews.com/2026/12/hacker-breaches-w3c-via-critical-html.html", "ts": "2026-12-22T17:42:41Z", "c": ""},
 {"t": "New Demon Cookies Phishing Kit Enables Microsoft 365 Account Takeover Despite MFA", "d": "Cybersecurity researchers have disclosed details of a previously unreported adversary-in-the-middle (AitM) phishing kit called Demon Cookies that's used to steal access to Microsoft 365 accounts even with multi-factor authentication (MFA) enabled. The discovery, reported by ZeroBEC, comes after it identified a…", "u": "https://thehackernews.com/2026/12/new-demon-cookies-phishing-kit-enables.html", "ts": "2026-12-22T17:31:20Z", "c": ""},
