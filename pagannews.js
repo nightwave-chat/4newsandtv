@@ -1,5 +1,5 @@
 /* بيجن وويتش كرافت — feed snapshots. Rewritten hourly by tools/refresh_live.py. */
-var PAGANSTAMP="2026-12-21 23:45 UTC";
+var PAGANSTAMP="2026-12-22 00:43 UTC";
 var PAGANNEWS=[
 {"t": "Solstice Blessings from The Wild Hunt!", "d": "Solstice Blessings from the Wild Hunt! Continue reading Solstice Blessings from The Wild Hunt! at The Wild Hunt.", "u": "https://wildhunt.org/2026/12/solstice-blessings-from-the-wild-hunt-5.html?utm_source=rss&utm_medium=rss&utm_campaign=solstice-blessings-from-the-wild-hunt-5", "ts": "2026-12-21T05:05:51Z", "s": "wildhunt", "sn": "The Wild Hunt"},
 {"t": "Review: Around the Wheel of the Year – Celebrations for Every Season", "d": "TWH's Editor-in-Chief Manny Tejeda y Moreno reviews this new book by Danica Boyce and Phoebe Wahl, which introduces Pagan holidays to young readers in accessible, delightful, educational ways. Continue reading Review: Around the Wheel of the Year – Celebrations for Every Season at The Wild Hunt.", "u": "https://wildhunt.org/2026/12/review-around-the-wheel-of-the-year-celebrations-for-every-season.html?utm_source=rss&utm_medium=rss&utm_campaign=review-around-the-wheel-of-the-year-celebrations-for-every-season", "ts": "2026-12-20T22:00:54Z", "s": "wildhunt", "sn": "The Wild Hunt"},
