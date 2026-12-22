@@ -796,8 +796,16 @@ function viaProxy(f){
 function viaDirect(f){
   return fetch(f.url,{signal:timeout(12000)}).then(function(r){if(!r.ok)throw new Error("d");return r.text()}).then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
 }
+/* our own worker proxies the feed with CORS, so the page does not depend on rss2json or
+   allorigins staying up (they both failed on 21 Dec and every source read as down) */
+var RSS_PROXY = "https://nightwave-live.ayman-edu-club.workers.dev/rss?u=";
+function viaWorker(f){
+  return fetch(RSS_PROXY+encodeURIComponent(f.url),{signal:timeout(14000)})
+   .then(function(r){if(!r.ok)throw new Error("w"+r.status);return r.text()})
+   .then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
+}
 function loadFeed(f){
-  var chain=f.direct?[viaDirect,viaR2J,viaProxy]:[viaR2J,viaProxy,viaDirect];
+  var chain=f.direct?[viaDirect,viaWorker,viaR2J,viaProxy]:[viaWorker,viaR2J,viaProxy,viaDirect];
   return chain.reduce(function(p,fn){return p.catch(function(){return fn(f)})},Promise.reject())
    .then(function(list){
      statusMap[f.id]="ok";
@@ -1568,7 +1576,10 @@ function refresh(){
     if(seen){keys.forEach(function(k){if(!seen[k])items[k].isNew=true})}
     seen={};keys.forEach(function(k){seen[k]=1});
     lastUpdate=Date.now();buildSrcBar();renderAll();tickAgo();
-    try{ if(FEEDS.some(function(f){return statusMap[f.id]==="ok"}) && typeof nwSnapHide==="function") nwSnapHide(); }catch(e){}
+    try{
+      if(FEEDS.some(function(f){return statusMap[f.id]==="ok"})){ if(typeof nwSnapHide==="function") nwSnapHide(); }
+      else if(typeof nwSnapRepaint==="function"){ nwSnapRepaint(); }
+    }catch(e){}
   });
 }
 
@@ -2763,9 +2774,13 @@ function liveApply(d){
 function liveFoot(){
   var f = document.getElementById("livefoot");
   if(!f){ f = document.createElement("div"); f.id = "livefoot"; f.style.cssText = "font-size:10px;color:var(--dim2);padding:4px 10px;line-height:1.5"; var ft = document.querySelector("footer"); if(ft) ft.appendChild(f); }
-  f.innerHTML = liveInfo.gen
+  var line = liveInfo.gen
     ? T("live.last") + ': ' + stampHtml(liveInfo.gen, 1)
     : T("live.nofeed");
+  if(liveInfo.src === "baked" && liveInfo.err){
+    line += ' \u00b7 <b style="color:#ffcf7a">' + (NW_LANG === "en" ? "live data unreachable: " : "تعذّر جلب البيانات الحية: ") + esc(liveInfo.err) + '</b>';
+  }
+  f.innerHTML = line;
 }
 function loadLive(){
   liveGet(LIVE_WORKER + "?t=" + Date.now())
@@ -4148,7 +4163,12 @@ function nwSnapBar(ts){
     var t = new Date(ts);
     var df = new Intl.DateTimeFormat(NW_LANG === "en" ? "en-GB" : "ar-EG", { weekday: "short", day: "numeric", month: "short" });
     var tf = new Intl.DateTimeFormat(NW_LANG === "en" ? "en-GB" : "ar-EG", { hour: "2-digit", minute: "2-digit" });
-    sb.innerHTML = "<b>" + T("cache.stale") + "</b> \u00b7 " + df.format(t) + " \u00b7 " + tf.format(t);
+    var okN = 0;
+    try{ okN = FEEDS.filter(function(f){ return statusMap[f.id] === "ok" }).length; }catch(e){}
+    var why = okN ? ""
+      : " \u00b7 <b>" + (NW_LANG === "en" ? "no news source is answering right now, so this is a saved copy"
+                                          : "مفيش مصدر أخبار بيرد دلوقتي، فالمعروض نسخة محفوظة") + "</b>";
+    sb.innerHTML = "<b>" + T("cache.stale") + "</b> \u00b7 " + df.format(t) + " \u00b7 " + tf.format(t) + why;
     sb.hidden = false;
   }catch(e){}
 }

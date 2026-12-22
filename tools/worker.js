@@ -4,6 +4,11 @@
  * two secret bindings). Never push an older copy here: production also carries /sp/score,
  * the archive proxy and the secret-guarded routes that a stale file would silently drop.
 
+ * This file mirrors the script deployed as nightwave-live in production, byte for byte.
+ * Deploy it with tools/deploy_worker.sh (or wrangler deploy --keep-vars, which keeps the
+ * two secret bindings). Never push an older copy here: production also carries /sp/score,
+ * the archive proxy and the secret-guarded routes that a stale file would silently drop.
+
  * One cron trigger, round-robin tasks, one KV write per invocation.
  * Serves the same live.json shape as the GitHub data branch, with CORS:
  *   { gen, files: { "<name>.js": "<text>" }, status: {...}, health: { failed:[], consec:{}, sources:{} } }
@@ -388,6 +393,30 @@ async function proxyReddit(url) {
 /* ---------- music news feed proxy ----------
  * GET /feed?f=<key>  Fixed allowlist, no arbitrary URLs, so this is not an open proxy.
  */
+const RSS_HOSTS = ['en.irna.ir','feeds.bbci.co.uk','feeds.npr.org','feeds.skynews.com','news.un.org','rss.dw.com','www.aa.com.tr','www.aljazeera.com','www.aljazeera.net','www.dostor.org','www.espn.com','www.france24.com','www.madamasr.com','www.middleeasteye.net','www.skynewsarabia.com','www.skysports.com','www.theguardian.com','www.vetogate.com','www.youm7.com'];
+
+/* ---------- RSS proxy for the dashboard's own feed list ----------
+ * GET /rss?u=<feed url>  Fetches one of the dashboard's feeds and returns it with CORS, so the
+ * page does not depend on rss2json or allorigins to show the news. The host allowlist is the
+ * dashboard's own FEEDS list: this is not an open proxy.
+ */
+async function proxyRss(url) {
+  const raw = url.searchParams.get('u') || '';
+  let t;
+  try { t = new URL(raw); } catch (e) { return new Response('bad url', { status: 400, headers: CORS }); }
+  if (t.protocol !== 'https:' || !RSS_HOSTS.includes(t.hostname)) return new Response('host not allowed', { status: 400, headers: CORS });
+  let r;
+  try {
+    r = await fetch(t.toString(), { headers: { 'User-Agent': UA, Accept: 'application/rss+xml, application/xml, text/xml, */*', 'Accept-Language': 'en,ar;q=0.8' }, cf: { cacheTtl: 60 } });
+  } catch (e) { return new Response('upstream failed', { status: 502, headers: CORS }); }
+  const h = new Headers(CORS);
+  h.set('Content-Type', 'application/rss+xml; charset=utf-8');
+  h.set('Cache-Control', 'public, max-age=120');
+  h.set('X-Upstream-Status', String(r.status));
+  if (!r.ok) return new Response('upstream ' + r.status, { status: 502, headers: h });
+  return new Response(await r.text(), { status: 200, headers: h });
+}
+
 const FEEDS = {
   pitchfork: 'https://pitchfork.com/feed/feed-news/rss',
   consequence: 'https://consequence.net/feed/',
@@ -2718,6 +2747,7 @@ export default {
     if (url.pathname === '/sp/score') return spScore(url);
     if (url.pathname === '/reddit') return proxyReddit(url);
     if (url.pathname === '/feed') return proxyFeed(url);
+    if (url.pathname === '/rss') return proxyRss(url);
     if (url.pathname === '/refresh') {
       const r = await refresh(env, 'http');
       return new Response(JSON.stringify(r), { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
