@@ -4263,7 +4263,11 @@ window.addEventListener("popstate", function () {
      nested frame into a 404 */
   var HOST = "portal-era-three" + ".vercel.app";
   var PORTAL = "https://" + HOST;
+  /* the portal does not iframe the pages it proxies: it serves them at the top level under its
+     own host, so "am I inside the portal" is a host check first and a framing check second */
+  var VIA_PORTAL = /(^|\.)portal-era-three\.vercel\.app$/i.test(location.hostname) || /^\/p\//.test(location.pathname);
   var FRAMED = (function(){ try { return window.top !== window.self; } catch(e) { return true; } })();
+  var IN_PORTAL = VIA_PORTAL || FRAMED;
   var sec = document.getElementById("t-portal");
   var wrap = document.getElementById("pgwrap");
   var form = document.getElementById("pgform");
@@ -4306,7 +4310,7 @@ window.addEventListener("popstate", function () {
     if(b) b.onclick = function(){ topGo(PORTAL + "/"); };
   }
   function mount(){
-    if(FRAMED){ note(); openA.href = PORTAL + "/"; openA.target = "_top"; return; }
+    if(IN_PORTAL){ note(); openA.href = PORTAL + "/"; openA.target = "_top"; return; }
     if(fr) return;
     fr = document.createElement("iframe");
     fr.id = "pgframe";
@@ -4324,7 +4328,7 @@ window.addEventListener("popstate", function () {
     e.preventDefault();
     var v = (q.value || "").trim();
     if(!v){ q.focus(); return; }
-    if(FRAMED){ topGo(targetFor(v)); return; }
+    if(IN_PORTAL){ topGo(targetFor(v)); return; }
     mount(); go(targetFor(v));
   });
   /* the tab keeps its own state: leaving it hides the frame instead of tearing it down, so the
@@ -4334,12 +4338,12 @@ window.addEventListener("popstate", function () {
     if(now === on) return;
     on = now;
     if(now){
-      if(FRAMED){ topGo(PORTAL + "/"); return; }
+      if(IN_PORTAL){ topGo(PORTAL + "/"); return; }
       mount();
     }
   }).observe(sec, {attributes:true, attributeFilter:["class"]});
   if(on){
-    if(FRAMED){ topGo(PORTAL + "/"); } else { mount(); }
+    if(IN_PORTAL){ topGo(PORTAL + "/"); } else { mount(); }
   }
 })();
 /* ---------- boot ---------- */
