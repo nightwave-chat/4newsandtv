@@ -556,6 +556,8 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 .pgopen{flex:0 0 auto;display:flex;align-items:center;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:4px;color:var(--dim);text-decoration:none;font:600 11px inherit;white-space:nowrap}
 .pgopen:hover{color:var(--txt);border-color:#2a3a55}
 .pgwrap{flex:1 1 auto;min-height:420px;height:calc(100vh - 210px);position:relative;background:#05080f}
+.pgnote{padding:22px 16px;color:var(--dim);font:12px/1.8 inherit;text-align:center}
+.pgnote button{margin-top:10px;background:#0e2136;border:1px solid #1d3550;color:var(--cy);border-radius:4px;height:32px;padding:0 14px;font:600 11px inherit;cursor:pointer}
 .pgwrap iframe{display:block;width:100%;height:100%;border:0;background:#0b1020}
 </style>
 </head>
@@ -4256,7 +4258,12 @@ window.addEventListener("popstate", function () {
 });
 /* ---------- البوابة: the portal, inside its own tab ---------- */
 (function(){
-  var PORTAL = "https://portal-era-three.vercel.app";
+  /* built from parts on purpose: when this page is served through the portal's own proxy,
+     absolute URLs in the markup get rewritten to portal paths, which is what turned the
+     nested frame into a 404 */
+  var HOST = "portal-era-three" + ".vercel.app";
+  var PORTAL = "https://" + HOST;
+  var FRAMED = (function(){ try { return window.top !== window.self; } catch(e) { return true; } })();
   var sec = document.getElementById("t-portal");
   var wrap = document.getElementById("pgwrap");
   var form = document.getElementById("pgform");
@@ -4274,7 +4281,7 @@ window.addEventListener("popstate", function () {
      anything else becomes a SoundCloud search page inside the portal */
   function asLink(v){
     if(/^https?:\/\//i.test(v)) return v;
-    if(!/\s/.test(v) && /^[a-z0-9\u0600-\u06FF][a-z0-9\u0600-\u06FF.-]*\.[a-z\u0600-\u06FF]{2,}(:\d+)?([/?#].*)?$/i.test(v))
+    if(!/\s/.test(v) && /^[a-z0-9\u0600-\u06FF][a-z0-9\u0600-\u06FF.-]*\.[a-z\u0600-\u06FF]{2,}(:\d+)?([\/?#].*)?$/i.test(v))
       return "https://" + v.replace(/^\/+/, "");
     return "";
   }
@@ -4285,7 +4292,21 @@ window.addEventListener("popstate", function () {
     }
     return PORTAL + "/sc/s?q=" + encodeURIComponent(v);
   }
+  /* the news page can itself be opened inside the portal. The portal sandbox forbids a nested
+     copy of itself, so in that case we hand the URL to the top window instead of framing it;
+     if the sandbox refuses the top navigation, the same URL opens in a tab as a fallback. */
+  function topGo(url){
+    try{ window.top.location.href = url; }catch(e){}
+    setTimeout(function(){ try{ window.open(url, "_blank", "noopener"); }catch(e){} }, 1200);
+  }
+  function note(){
+    wrap.innerHTML = '<div class="pgnote">الصفحة دي مفتوحة جوه البوابة، والبوابة مش بتفتح جوه نفسها.' +
+      ' <button type="button" id="pgtop">افتح البوابة</button></div>';
+    var b = document.getElementById("pgtop");
+    if(b) b.onclick = function(){ topGo(PORTAL + "/"); };
+  }
   function mount(){
+    if(FRAMED){ note(); openA.href = PORTAL + "/"; openA.target = "_top"; return; }
     if(fr) return;
     fr = document.createElement("iframe");
     fr.id = "pgframe";
@@ -4303,6 +4324,7 @@ window.addEventListener("popstate", function () {
     e.preventDefault();
     var v = (q.value || "").trim();
     if(!v){ q.focus(); return; }
+    if(FRAMED){ topGo(targetFor(v)); return; }
     mount(); go(targetFor(v));
   });
   /* the tab keeps its own state: leaving it hides the frame instead of tearing it down, so the
@@ -4311,9 +4333,14 @@ window.addEventListener("popstate", function () {
     var now = sec.classList.contains("on");
     if(now === on) return;
     on = now;
-    if(now) mount();
+    if(now){
+      if(FRAMED){ topGo(PORTAL + "/"); return; }
+      mount();
+    }
   }).observe(sec, {attributes:true, attributeFilter:["class"]});
-  if(on) mount();
+  if(on){
+    if(FRAMED){ topGo(PORTAL + "/"); } else { mount(); }
+  }
 })();
 /* ---------- boot ---------- */
 try{ nwSnapPaint(); }catch(e){}
