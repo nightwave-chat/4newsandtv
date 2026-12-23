@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-23 09:44 UTC";
+var SECSTAMP="2026-12-23 10:32 UTC";
 var SECNEWS=[
 {"t": "WhatsApp Begins Rolling Out Hybrid Post-Quantum Encryption for One-on-One Chats", "d": "WhatsApp has begun rolling out hybrid post-quantum protection for the end-to-end encryption of one-on-one chats on mobile and the web, parent company Meta said on Monday. The upgrade pairs the existing encryption with newer methods designed to withstand future quantum computers. The risk it addresses is that chats…", "u": "https://thehackernews.com/2026/12/whatsapp-begins-rolling-out-hybrid-post.html", "ts": "2026-12-23T08:21:46Z", "c": ""},
 {"t": "Hackers Behind Ivanti Breach Signed In to Microsoft Tenants Using App Secrets They Created", "d": "Attackers who gained access to customers' Microsoft environments using credentials stolen from Ivanti's cloud service desk created their own secrets for other applications there and signed in with them, Microsoft said. That means replacing the stolen credentials alone can leave the attackers a way back in. The…", "u": "https://thehackernews.com/2026/12/hackers-behind-ivanti-breach-signed-in.html", "ts": "2026-12-23T08:06:55Z", "c": ""},
