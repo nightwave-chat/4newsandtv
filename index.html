@@ -4276,6 +4276,9 @@ window.addEventListener("popstate", function () {
   if(!sec || !wrap || !form || !q || !openA) return;
   var last = PORTAL + "/";
   var fr = null, on = sec.classList.contains("on");
+  /* the proxy rewrites absolute URLs in the markup, so inside the portal the link is reset from
+     the unrewritten host before anything can click it */
+  if(IN_PORTAL){ openA.href = PORTAL + "/"; openA.target = "_top"; }
   function b64(str){
     var a = new TextEncoder().encode(str), o = "";
     for(var i = 0; i < a.length; i++) o += String.fromCharCode(a[i]);
