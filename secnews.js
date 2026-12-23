@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-23 15:57 UTC";
+var SECSTAMP="2026-12-23 16:45 UTC";
 var SECNEWS=[
 {"t": "Grafana Patches Critical SQL Expressions Flaw That Could Let Viewers Execute Arbitrary Code", "d": "Grafana Labs has patched a critical vulnerability in Grafana, its monitoring and dashboard software, that could crash a server and \"could be used to execute arbitrary code as the Grafana process,\" the company said in an advisory yesterday. The flaw is reachable by any user with the Viewer role, which lets someone…", "u": "https://thehackernews.com/2026/12/grafana-patches-critical-sql.html", "ts": "2026-12-23T15:43:25Z", "c": ""},
 {"t": "Attacker Uses AI to Hijack Five Gaming and Software Download Sites to Spread Windows Malware", "d": "Cybersecurity researchers have disclosed details of a campaign in which a Russian-language operator used an artificial intelligence (AI)-powered penetration testing tool to compromise five gaming and software download websites and replace legitimate downloads with malware that grants the attacker remote access to…", "u": "https://thehackernews.com/2026/12/attacker-uses-ai-to-hijack-five-gaming.html", "ts": "2026-12-23T15:29:06Z", "c": ""},
