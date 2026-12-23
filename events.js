@@ -1,6 +1,5 @@
 /* فعاليات إسكندرية — data file. A daily job can rewrite this file alone. */
 var EVENTS=[
-  {"t": "ابو قير للاسمدة × نادى وادى دجلة", "venue": "استاد برج العرب — الاسكندرية", "date": "2026-12-22", "time": "17:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
   {"t": "نادي سموحة الرياضي الاجتماعي × بيراميدز اف سي", "venue": "استاد برج العرب — الاسكندرية", "date": "2026-12-23", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
   {"t": "Christmas & New Year's Eve onboard MSC Cruise", "venue": "‎‎العنوان بالاسكندرية: 24 شارع الغرفة التجارية، محطة الرمل. Address: 24 Al Ghorfa Al Togaria street, Raml Station ‎‎, Alexandria, Egypt, 21563", "date": "2026-12-24", "time": "08:00", "link": "https://allevents.in/alexandria/christmas-and-new-years-eve-onboard-msc-cruise/200031263321654", "src": "allevents"},
   {"t": "مسرح الاختلاف – دعوة للمشاركة", "venue": "Alexandria, Egypt", "date": "2026-12-24", "time": "10:00", "link": "https://allevents.in/alexandria/مسرح-الاختلاف-دعوة-للمشاركة/200031147188043", "src": "allevents"},
