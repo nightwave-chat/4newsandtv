@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-23 17:38 UTC";
+var SECSTAMP="2026-12-23 18:24 UTC";
 var SECNEWS=[
 {"t": "New WA Sync Malware Steals WhatsApp Web Sessions, Browser Cookies, and Saved Passwords", "d": "Cybersecurity researchers have disclosed details of a large WhatsApp account-theft operation targeting small and medium businesses in the Asia-Pacific region, particularly in Southeast Asia. \"Via a single corrupted agent, a single or small group of threat actors are taking over corporate WhatsApp accounts, sending…", "u": "https://thehackernews.com/2026/12/new-wa-sync-malware-steals-whatsapp-web.html", "ts": "2026-12-23T16:50:51Z", "c": ""},
 {"t": "Critical MongoDB Ops Manager Flaw Lets Unauthenticated Attackers Reset Admin Passwords", "d": "A critical flaw in MongoDB Ops Manager lets an attacker without a login set the password of another local user account, including the Global Owner, the management console's most privileged account. MongoDB disclosed the flaw, tracked as CVE-2026-155101, yesterday and says it affects installations that let new users…", "u": "https://thehackernews.com/2026/12/critical-mongodb-ops-manager-flaw-lets.html", "ts": "2026-12-23T16:09:00Z", "c": ""},
