@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-23 14:14 UTC";
+var SECSTAMP="2026-12-23 15:08 UTC";
 var SECNEWS=[
 {"t": "DNSSEC Flaw Let Attackers Trick Major DNS Resolvers Into Authenticating Forged Answers", "d": "A flaw in DNSSEC validation allowed three widely used DNS resolvers, BIND, Knot Resolver, and PowerDNS Recursor, to return forged addresses for nonexistent names and mark the answers as authenticated. An attacker needed only a DNSSEC-signed domain of their own to make a vulnerable resolver serve forged answers for…", "u": "https://thehackernews.com/2026/12/dnssec-flaw-let-attackers-trick-major.html", "ts": "2026-12-23T12:56:04Z", "c": ""},
 {"t": "548 Linux Kernel CVEs Land in One Day, Led by 14-Year-Old Local Kernel Memory Read Vulnerability", "d": "The Linux kernel project announced 548 CVEs in a single day yesterday, 71% more than in the previous two weeks combined. Among them is a 14-year-old flaw in the TUN network driver that allows an unprivileged local user to read kernel memory on systems that allow that user to create the namespaces and virtual…", "u": "https://thehackernews.com/2026/12/548-linux-kernel-cves-land-in-one-day.html", "ts": "2026-12-23T12:16:48Z", "c": ""},
