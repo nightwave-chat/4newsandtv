@@ -543,6 +543,20 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 .pvmeta b{color:var(--dim);font-weight:600}
 .pvclr{background:none;border:0;color:var(--dim2);font:inherit;font-size:9px;text-decoration:underline;cursor:pointer;padding:2px}
 #langhub .evh,#langhub .evt,#langhub .evm,#langhub .evl,#calhub .evh,#calhub .evt,#calhub .evm,#calhub .evl,#tarothub .evh,#tarothub .evt,#tarothub .evm,#tarothub .evl,#dailyhub .evh,#dailyhub .evt,#dailyhub .evm,#dailyhub .evl{font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif}
+
+/* ---------- البوابة: the portal in its own tab ---------- */
+#t-portal.on{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.pgbar{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:#080d17}
+#pgform{display:flex;gap:6px;flex:1;min-width:0;margin:0}
+#pgq{flex:1;min-width:0;background:#0b1220;border:1px solid var(--line);border-radius:4px;height:30px;padding:0 10px;color:var(--txt);font:12px inherit;direction:rtl}
+#pgq::placeholder{color:#46536a}
+#pgq:focus{outline:none;border-color:#24506e;box-shadow:0 0 0 2px #3ad7e022}
+#pgbtn{flex:0 0 auto;background:#0e2136;border:1px solid #1d3550;color:var(--cy);border-radius:4px;height:30px;padding:0 12px;font:600 11px inherit;cursor:pointer}
+#pgbtn:active{background:#123a5c}
+.pgopen{flex:0 0 auto;display:flex;align-items:center;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:4px;color:var(--dim);text-decoration:none;font:600 11px inherit;white-space:nowrap}
+.pgopen:hover{color:var(--txt);border-color:#2a3a55}
+.pgwrap{flex:1 1 auto;min-height:420px;height:calc(100vh - 210px);position:relative;background:#05080f}
+.pgwrap iframe{display:block;width:100%;height:100%;border:0;background:#0b1020}
 </style>
 </head>
 <body>
@@ -676,6 +690,16 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
       <div class="cmsecs" id="cmSecs"></div>
       <div class="cmshelf" id="cmShelf"></div>
     </div>
+  </section>
+  <section id="t-portal">
+    <div class="pgbar">
+      <form id="pgform" autocomplete="off">
+        <input id="pgq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="لينك، أو دومين، أو كلمة تفتح نتايجها في ساوند كلاود" aria-label="فتح لينك أو بحث في البوابة">
+        <button type="submit" id="pgbtn">بحث</button>
+      </form>
+      <a id="pgopen" class="pgopen" href="https://portal-era-three.vercel.app/" target="_blank" rel="noopener noreferrer">فتح في تاب ↗</a>
+    </div>
+    <div id="pgwrap" class="pgwrap"></div>
   </section>
 </main>
 <div id="cmReader" class="cmreader hidden" role="dialog" aria-modal="true">
@@ -3521,7 +3545,9 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       ["cal", "التقويم الفرعوني", "Egyptian calendar"],
       ["tarot", "التاروت الفرعوني", "Egyptian tarot"],
       ["daily", "قراءة اليوم", "Daily reading"],
-      ["prv", "آية الكتاب", "Bible verse"]] }
+      ["prv", "آية الكتاب", "Bible verse"]] },
+    { k: "portal", ar: "البوابة", en: "Portal", tabs: [
+      ["portal", "البوابة", "Portal"]] }
   ];
   var DL_URL = "/nightwave-dl/";
   var curTab = "mon", curSec = "news";
@@ -4228,6 +4254,67 @@ window.addEventListener("popstate", function () {
   if (m) { try { window.openIaItem(decodeURIComponent(m[1])); } catch (e) {} }
   else { try { closePreview(); } catch (e) {} }
 });
+/* ---------- البوابة: the portal, inside its own tab ---------- */
+(function(){
+  var PORTAL = "https://portal-era-three.vercel.app";
+  var sec = document.getElementById("t-portal");
+  var wrap = document.getElementById("pgwrap");
+  var form = document.getElementById("pgform");
+  var q = document.getElementById("pgq");
+  var openA = document.getElementById("pgopen");
+  if(!sec || !wrap || !form || !q || !openA) return;
+  var last = PORTAL + "/";
+  var fr = null, on = sec.classList.contains("on");
+  function b64(str){
+    var a = new TextEncoder().encode(str), o = "";
+    for(var i = 0; i < a.length; i++) o += String.fromCharCode(a[i]);
+    return btoa(o).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  /* one box, no mode switch: a real link or a bare domain opens through the portal's proxy,
+     anything else becomes a SoundCloud search page inside the portal */
+  function asLink(v){
+    if(/^https?:\/\//i.test(v)) return v;
+    if(!/\s/.test(v) && /^[a-z0-9\u0600-\u06FF][a-z0-9\u0600-\u06FF.-]*\.[a-z\u0600-\u06FF]{2,}(:\d+)?([/?#].*)?$/i.test(v))
+      return "https://" + v.replace(/^\/+/, "");
+    return "";
+  }
+  function targetFor(v){
+    var link = asLink(v);
+    if(link){
+      try{ var u = new URL(link); return PORTAL + "/p/" + b64(u.origin) + "/" + b64(u.href); }catch(e){}
+    }
+    return PORTAL + "/sc/s?q=" + encodeURIComponent(v);
+  }
+  function mount(){
+    if(fr) return;
+    fr = document.createElement("iframe");
+    fr.id = "pgframe";
+    fr.title = "البوابة";
+    fr.setAttribute("allow","autoplay; encrypted-media; fullscreen; clipboard-write");
+    fr.setAttribute("allowfullscreen","");
+    fr.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-presentation allow-top-navigation-by-user-activation");
+    fr.setAttribute("referrerpolicy","no-referrer");
+    fr.src = last;
+    wrap.appendChild(fr);
+    openA.href = last;
+  }
+  function go(url){ last = url; if(fr) fr.src = url; openA.href = url; }
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = (q.value || "").trim();
+    if(!v){ q.focus(); return; }
+    mount(); go(targetFor(v));
+  });
+  /* the tab keeps its own state: leaving it hides the frame instead of tearing it down, so the
+     same page (and a track that is playing) is still there when he comes back */
+  new MutationObserver(function(){
+    var now = sec.classList.contains("on");
+    if(now === on) return;
+    on = now;
+    if(now) mount();
+  }).observe(sec, {attributes:true, attributeFilter:["class"]});
+  if(on) mount();
+})();
 /* ---------- boot ---------- */
 try{ nwSnapPaint(); }catch(e){}
 renderPapers();renderEvents();renderSec();renderMoon();renderSky();renderPagan();renderHalt();renderTrends();renderAdab();renderSports();loadSports();setInterval(loadSports,60000);
