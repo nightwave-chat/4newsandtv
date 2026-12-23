@@ -544,7 +544,7 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
 .pvclr{background:none;border:0;color:var(--dim2);font:inherit;font-size:9px;text-decoration:underline;cursor:pointer;padding:2px}
 #langhub .evh,#langhub .evt,#langhub .evm,#langhub .evl,#calhub .evh,#calhub .evt,#calhub .evm,#calhub .evl,#tarothub .evh,#tarothub .evt,#tarothub .evm,#tarothub .evl,#dailyhub .evh,#dailyhub .evt,#dailyhub .evm,#dailyhub .evl{font-family:system-ui,-apple-system,"Segoe UI",Arial,"Noto Naskh Arabic",sans-serif}
 
-/* ---------- البوابة: the portal in its own tab ---------- */
+/* ---------- فتح: the portal in its own tab ---------- */
 #t-portal.on{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 .pgbar{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:#080d17}
 #pgform{display:flex;gap:6px;flex:1;min-width:0;margin:0}
@@ -696,7 +696,7 @@ body.ltr #t-top,body.ltr #t-ia,body.ltr #mu,body.ltr #t-ia .iafpanel,body.ltr #t
   <section id="t-portal">
     <div class="pgbar">
       <form id="pgform" autocomplete="off">
-        <input id="pgq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="لينك، أو دومين، أو كلمة تفتح نتايجها في ساوند كلاود" aria-label="فتح لينك أو بحث في البوابة">
+        <input id="pgq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="لينك، أو دومين، أو كلمة تفتح نتايجها في ساوند كلاود" aria-label="فتح لينك أو بحث">
         <button type="submit" id="pgbtn">بحث</button>
       </form>
       <a id="pgopen" class="pgopen" href="https://portal-era-three.vercel.app/" target="_blank" rel="noopener noreferrer">فتح في تاب ↗</a>
@@ -3548,8 +3548,8 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
       ["tarot", "التاروت الفرعوني", "Egyptian tarot"],
       ["daily", "قراءة اليوم", "Daily reading"],
       ["prv", "آية الكتاب", "Bible verse"]] },
-    { k: "portal", ar: "البوابة", en: "Portal", tabs: [
-      ["portal", "البوابة", "Portal"]] }
+    { k: "portal", ar: "فتح", en: "Open", tabs: [
+      ["portal", "فتح", "Open"]] }
   ];
   var DL_URL = "/nightwave-dl/";
   var curTab = "mon", curSec = "news";
@@ -4256,7 +4256,7 @@ window.addEventListener("popstate", function () {
   if (m) { try { window.openIaItem(decodeURIComponent(m[1])); } catch (e) {} }
   else { try { closePreview(); } catch (e) {} }
 });
-/* ---------- البوابة: the portal, inside its own tab ---------- */
+/* ---------- فتح: the portal, inside its own tab ---------- */
 (function(){
   /* built from parts on purpose: when this page is served through the portal's own proxy,
      absolute URLs in the markup get rewritten to portal paths, which is what turned the
@@ -4307,8 +4307,8 @@ window.addEventListener("popstate", function () {
     setTimeout(function(){ try{ window.open(url, "_blank", "noopener"); }catch(e){} }, 1200);
   }
   function note(){
-    wrap.innerHTML = '<div class="pgnote">الصفحة دي مفتوحة جوه البوابة، والبوابة مش بتفتح جوه نفسها.' +
-      ' <button type="button" id="pgtop">افتح البوابة</button></div>';
+    wrap.innerHTML = '<div class="pgnote">الصفحة دي مفتوحة من نفس الموقع، والموقع مش بيفتح جوه نفسه.' +
+      ' <button type="button" id="pgtop">افتح</button></div>';
     var b = document.getElementById("pgtop");
     if(b) b.onclick = function(){ topGo(PORTAL + "/"); };
   }
@@ -4317,7 +4317,7 @@ window.addEventListener("popstate", function () {
     if(fr) return;
     fr = document.createElement("iframe");
     fr.id = "pgframe";
-    fr.title = "البوابة";
+    fr.title = "فتح";
     fr.setAttribute("allow","autoplay; encrypted-media; fullscreen; clipboard-write");
     fr.setAttribute("allowfullscreen","");
     fr.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-presentation allow-top-navigation-by-user-activation");
