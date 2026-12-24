@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-24 07:41 UTC";
+var SECSTAMP="2026-12-24 08:38 UTC";
 var SECNEWS=[
 {"t": "Microsoft Warns of Unpatched SMB Flaw That Defeats Signing in Windows 11 and Windows Server", "d": "Windows 11 and Windows Server carry an unpatched flaw in SMB signing, the protection meant to stop file-sharing traffic from being tampered with in transit, Microsoft warned yesterday. An attacker who can intercept a session signed with the AES-GMAC algorithm could forge session traffic and read, change, or delete…", "u": "https://thehackernews.com/2026/12/microsoft-warns-of-unpatched-smb-flaw.html", "ts": "2026-12-24T06:32:03Z", "c": ""},
 {"t": "Hackers Exploit Two Quantum CatDV Zero-Days to Create Admin Accounts and Write Files", "d": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Wednesday added four vulnerabilities impacting Six Apart Movable Type and Quantum CatDV Server to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The vulnerabilities are listed below - CVE-2026-156441…", "u": "https://thehackernews.com/2026/12/hackers-exploit-two-quantum-catdv-zero.html", "ts": "2026-12-24T05:48:28Z", "c": ""},
