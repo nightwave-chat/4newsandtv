@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-24 15:17 UTC";
+var SECSTAMP="2026-12-24 16:16 UTC";
 var SECNEWS=[
 {"t": "Hackers Plant Card-Skimming Loaders on 300+ Payment Pages, Including Tax and Social Security Portals", "d": "The card stealer that was discovered last month on dozens of U.S. newspaper checkout pages has been identified as a single deployment that's part of a much broader operation that spans more than 300 payment pages in eight countries. Guardio Labs, which shared its findings with The Hacker News ahead of publication,…", "u": "https://thehackernews.com/2026/12/hackers-plant-card-skimming-loaders-on.html", "ts": "2026-12-24T14:09:37Z", "c": ""},
 {"t": "ThreatsDay: Signal Tip Line Hijack, Malicious AI Model Repo, 83-Country Botnet and 17 More Stories", "d": "A few government websites in Australia are getting Christmas off. Some even have a date and time to be back at work. The people suspected of hijacking a newsroom's confidential tip line seem to have kept regular office hours, too. For several weeks, researchers were able to get a pretty good idea of which time zone…", "u": "https://thehackernews.com/2026/12/threatsday-signal-tip-line-hijack.html", "ts": "2026-12-24T14:06:20Z", "c": ""},
