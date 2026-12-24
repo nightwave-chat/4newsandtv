@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-23 23:29 UTC";
+var SECSTAMP="2026-12-24 00:06 UTC";
 var SECNEWS=[
 {"t": "Anthropic Says Open-Source Maintainers Patched 21,337 Flaws Found by Its AI Scanner", "d": "Anthropic on Tuesday released an updated version of its OSS Scanner tool, stating open-source maintainers fixed 21,337 vulnerabilities reported using the opt-in vulnerability scanner since it was launched in October 2026. In total, OSS Scanner is estimated to have sent 85,077 vulnerability reports as of December…", "u": "https://thehackernews.com/2026/12/anthropic-says-open-source-maintainers.html", "ts": "2026-12-23T19:36:16Z", "c": ""},
 {"t": "New WA Sync Malware Steals WhatsApp Web Sessions, Browser Cookies, and Saved Passwords", "d": "Cybersecurity researchers have disclosed details of a large WhatsApp account-theft operation targeting small and medium businesses in the Asia-Pacific region, particularly in Southeast Asia. \"Via a single corrupted agent, a single or small group of threat actors are taking over corporate WhatsApp accounts, sending…", "u": "https://thehackernews.com/2026/12/new-wa-sync-malware-steals-whatsapp-web.html", "ts": "2026-12-23T16:50:51Z", "c": ""},
