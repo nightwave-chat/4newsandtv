@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-24 17:55 UTC";
+var SECSTAMP="2026-12-24 18:36 UTC";
 var SECNEWS=[
 {"t": "PaperCut Warns of AI-Generated Attacks Targeting Internet-Facing NG/MF Servers", "d": "PaperCut has issued an advance warning that threat actors are using artificial intelligence (AI) tools to devise sophisticated attacks against internet-exposed PaperCut NG/MF servers. The software company said it has been made aware of \"complex AI-generated multi-step attacks\" that are being developed and used…", "u": "https://thehackernews.com/2026/12/papercut-warns-of-ai-generated-attacks.html", "ts": "2026-12-24T16:02:30Z", "c": ""},
 {"t": "Hackers Plant Card-Skimming Loaders on 300+ Payment Pages, Including Tax and Social Security Portals", "d": "The card stealer that was discovered last month on dozens of U.S. newspaper checkout pages has been identified as a single deployment that's part of a much broader operation that spans more than 300 payment pages in eight countries. Guardio Labs, which shared its findings with The Hacker News ahead of publication,…", "u": "https://thehackernews.com/2026/12/hackers-plant-card-skimming-loaders-on.html", "ts": "2026-12-24T14:09:37Z", "c": ""},
