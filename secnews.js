@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-24 11:28 UTC";
+var SECSTAMP="2026-12-24 12:14 UTC";
 var SECNEWS=[
 {"t": "Researchers Uncover 40+ Hugging Face Repositories Used to Test Attacks on AI Infrastructure", "d": "Cybersecurity researchers have disclosed details of a coordinated campaign that's abusing Hugging Face repositories to devise various ways to target artificial intelligence (AI) model infrastructure. According to JFrog, the campaign involves more than 40 systematically named repositories featuring malicious pickle…", "u": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html", "ts": "2026-12-24T09:24:19Z", "c": ""},
 {"t": "Attackers Exploit 3 Critical Trellix HX Flaws, Including a CVSS 10.0 Command Execution Flaw", "d": "Multiple security vulnerabilities impacting Trellix HX appliances have come under active exploitation, European cybersecurity agencies have warned. The three critical-severity security flaws are listed below - CVE-2026-107101 (CVSS score: 9.2) - An authentication bypass via host header injection vulnerability that…", "u": "https://thehackernews.com/2026/12/attackers-exploit-3-critical-trellix-hx.html", "ts": "2026-12-24T09:24:16Z", "c": ""},
