@@ -1,6 +1,5 @@
 /* فعاليات إسكندرية — data file. A daily job can rewrite this file alone. */
 var EVENTS=[
-  {"t": "نادي سموحة الرياضي الاجتماعي × بيراميدز اف سي", "venue": "استاد برج العرب — الاسكندرية", "date": "2026-12-23", "time": "20:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
   {"t": "Christmas & New Year's Eve onboard MSC Cruise", "venue": "‎‎العنوان بالاسكندرية: 24 شارع الغرفة التجارية، محطة الرمل. Address: 24 Al Ghorfa Al Togaria street, Raml Station ‎‎, Alexandria, Egypt, 21563", "date": "2026-12-24", "time": "08:00", "link": "https://allevents.in/alexandria/christmas-and-new-years-eve-onboard-msc-cruise/200031263321654", "src": "allevents"},
   {"t": "مسرح الاختلاف – دعوة للمشاركة", "venue": "Alexandria, Egypt", "date": "2026-12-24", "time": "10:00", "link": "https://allevents.in/alexandria/مسرح-الاختلاف-دعوة-للمشاركة/200031147188043", "src": "allevents"},
   {"t": "نادي الاتحاد السكندري × نادى زد", "venue": "استاد الأسكندرية — الاسكندرية", "date": "2026-12-24", "time": "17:00", "link": "https://tazkarti.com/#/matches", "src": "tazkarti"},
@@ -10,12 +9,14 @@ var EVENTS=[
   {"t": "Shadi Nagi", "venue": "مكتبة الإسكندرية — BACC Small Theater", "date": "2026-12-25", "time": "19:00", "link": "https://www.bibalex.org/en/events/eventdetails.aspx?id=86496", "src": "bibalex"},
   {"t": "Current Horizons in diagnostic Pathology and academic publishing", "venue": "Faculty of Medicine . Alexandria University", "date": "2026-12-26", "time": "09:30", "link": "https://allevents.in/alexandria/current-horizons-in-diagnostic-pathology-and-academic-publishing/200031177553029", "src": "allevents"},
   {"t": "الإسكندرية تحكي / Alexandria Speaks", "venue": "جمعية الكشافة البحرية الاسكندرية، رأس التين، الجمرك، مصر", "date": "2026-12-26", "time": "10:00", "link": "https://allevents.in/alexandria/الإسكندرية-تحكي-alexandria-speaks-tickets/80001688239602", "src": "allevents"},
+  {"t": "OSHA", "venue": "1 Syria Street Roushdy, Alexandria, Egypt, 21523", "date": "2026-12-26", "time": "10:00", "link": "https://allevents.in/alexandria/osha/200031363704024", "src": "allevents"},
   {"t": "Beethoven Works", "venue": "مكتبة الإسكندرية — BACC Great Hall", "date": "2026-12-26", "time": "19:00", "link": "https://www.bibalex.org/en/events/eventdetails.aspx?id=86527", "src": "bibalex"},
   {"t": "اوركسترا وتريات أوبرا الإسكندرية", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-27", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/وتريات-27-12/", "src": "opera"},
   {"t": "نادى السينما", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-28", "time": "19:00", "link": "https://www.cairoopera.org/الحفلات/نادى-السينما28-12/", "src": "opera"},
   {"t": "🐾🌴 SIWA DOG-FRIENDLY 🐶❤️🎉 NEW YEAR GETAWAY", "venue": "Siwa Oasis", "date": "2026-12-31", "time": "10:00", "link": "https://allevents.in/alexandria/siwa-dog-friendly-new-year-getaway/200031319372927", "src": "allevents"},
   {"t": "حفل مركز تنمية المواهب", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-31", "time": "19:00", "link": "https://www.cairoopera.org/الحفلات/تنمية-المواهب31-12/", "src": "opera"},
   {"t": "حلول سحرية لانتقائية الأطفال", "venue": "Egypt, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-01", "link": "https://allevents.in/alexandria/حلول-سحرية-لانتقائية-الأطفال/200031271915526", "src": "allevents"},
+  {"t": "كاردي تريكو", "venue": "الحضره", "date": "2027-01-01", "link": "https://allevents.in/alexandria/كاردي-تريكو/200030799923910", "src": "allevents"},
   {"t": "أوكسترا الكونسرفتوار السيمفونى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-02", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/أوكسترا-الكونسرفتوار-السيمفونى-2-1-2027/", "src": "opera"},
   {"t": "Mid-year Camp⛺️", "venue": "32 Mahmoud Salama St, Moharam Bek, Alexandria Governorate, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-03", "time": "22:00", "link": "https://allevents.in/alexandria/mid-year-camp/200031315154609", "src": "allevents"},
   {"t": "فرقة أوبرا الإسكندرية للموسيقى والغناء العربى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-07", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/الإسكندرية7-1/", "src": "opera"},
