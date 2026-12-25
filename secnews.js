@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-25 14:29 UTC";
+var SECSTAMP="2026-12-25 15:16 UTC";
 var SECNEWS=[
 {"t": "Lazarus Deploys Rewritten BLINDINGCAN With Tools to Decrypt Chrome and Edge Passwords", "d": "Cybersecurity researchers have identified a new generation of a backdoor called BLINDINGCAN that has been put to use by the North Korea-linked Lazarus Group (aka Hidden Cobra), targeting a machine in Japan in November 2026. \"It keeps the command set and response formats of earlier builds, but its code is rewritten…", "u": "https://thehackernews.com/2026/12/lazarus-deploys-rewritten-blindingcan.html", "ts": "2026-12-25T10:01:01Z", "c": ""},
 {"t": "Researcher Finds 3 wolfSSL Client Certificate Bypasses, All Patched With No CVEs to Track", "d": "An nginx server that rejected a client's certificate accepted the same client's next request, because the failed first attempt had changed which certificate authorities the server trusted. The result, disclosed this week by security researcher Abhinav Agarwal, is one of three ways he found to get past client…", "u": "https://thehackernews.com/2026/12/researcher-finds-3-wolfssl-client.html", "ts": "2026-12-25T09:15:38Z", "c": ""},
