@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-25 21:29 UTC";
+var SECSTAMP="2026-12-25 22:08 UTC";
 var SECNEWS=[
 {"t": "Attacker Abuses University’s Firewall in WordPress Campaign That Scanned Over 351,000 Sites", "d": "Cybersecurity researchers have disclosed details of a large-scale campaign in which a threat actor used a firewall belonging to an Indonesian university's network as attack infrastructure to target WordPress websites. \"The addresses 103.69.197[.]43 and 103.69.197[.]44 belong to an Indonesian university network and…", "u": "https://thehackernews.com/2026/12/attacker-abuses-universitys-firewall-in.html", "ts": "2026-12-25T18:28:52Z", "c": ""},
 {"t": "Hackers Exploit Coinbase Deposit Processing Bug to Steal Corporate Funds", "d": "Attackers exploited a bug in Coinbase's deposit processing today to steal the cryptocurrency exchange's own money, the company said. It called the loss \"a small amount\" of corporate cash and said the bug has been patched, that there was no access to its systems or accounts, and that customer funds were not…", "u": "https://thehackernews.com/2026/12/hackers-exploit-coinbase-deposit.html", "ts": "2026-12-25T17:19:21Z", "c": ""},
