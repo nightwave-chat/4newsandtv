@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-25 16:52 UTC";
+var SECSTAMP="2026-12-25 17:30 UTC";
 var SECNEWS=[
 {"t": "Adminer Fixes Critical Pre-Auth RCE Flaw, But Official Docker Image Still Ships Vulnerable Version", "d": "Adminer has released version 6.3.4 to close a critical flaw that allowed a visitor without an account to run code on the web server via the login page. The attack goes through the database management tool's PostgreSQL connection code. Its maintainer rates the flaw 9.8 out of 10 in a security advisory published…", "u": "https://thehackernews.com/2026/12/adminer-fixes-critical-pre-auth-rce.html", "ts": "2026-12-25T15:53:47Z", "c": ""},
 {"t": "Lazarus Deploys Rewritten BLINDINGCAN With Tools to Decrypt Chrome and Edge Passwords", "d": "Cybersecurity researchers have identified a new generation of a backdoor called BLINDINGCAN that has been put to use by the North Korea-linked Lazarus Group (aka Hidden Cobra), targeting a machine in Japan in November 2026. \"It keeps the command set and response formats of earlier builds, but its code is rewritten…", "u": "https://thehackernews.com/2026/12/lazarus-deploys-rewritten-blindingcan.html", "ts": "2026-12-25T10:01:01Z", "c": ""},
