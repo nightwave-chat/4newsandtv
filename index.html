@@ -785,9 +785,9 @@ var FEEDS=[
  {id:"skyar",name:"سكاي نيوز عربية",lang:"ar",tier:"broadcaster",grp:"news",url:"https://www.skynewsarabia.com/rss"},
  {id:"bbcsport",name:"BBC Sport",lang:"en",tier:"broadcaster",grp:"sport",url:"https://feeds.bbci.co.uk/sport/rss.xml"},
  {id:"skysport",name:"Sky Sports",lang:"en",tier:"broadcaster",grp:"sport",url:"https://www.skysports.com/rss/12040"},
- {id:"espn",name:"ESPN",lang:"en",tier:"specialist",grp:"sport",url:"https://www.espn.com/espn/rss/news"},
- {id:"youm7",name:"اليوم السابع",lang:"ar",tier:"specialist",grp:"egy",url:"https://www.youm7.com/rss/SectionRss?SectionID=65"},
- {id:"dostor",name:"الدستور",lang:"ar",tier:"specialist",grp:"egy",url:"https://www.dostor.org/rss"},
+ {id:"espn",name:"ESPN",lang:"en",tier:"specialist",grp:"sport",url:"https://www.espn.com/espn/rss/news",proxyOnly:true},
+ {id:"youm7",name:"اليوم السابع",lang:"ar",tier:"specialist",grp:"egy",url:"https://www.youm7.com/rss/SectionRss?SectionID=65",proxyOnly:true},
+ {id:"dostor",name:"الدستور",lang:"ar",tier:"specialist",grp:"egy",url:"https://www.dostor.org/rss",proxyOnly:true},
  {id:"veto",name:"فيتو",lang:"ar",tier:"specialist",grp:"egy",url:"https://www.vetogate.com/rss"},
  {id:"mada",name:"مدى مصر",lang:"ar",tier:"specialist",grp:"egy",url:"https://www.madamasr.com/feed"},
  {id:"dwcul",name:"DW ثقافة",lang:"ar",tier:"broadcaster",grp:"cul",url:"https://rss.dw.com/rdf/rss-ar-cul"}
@@ -809,25 +809,22 @@ function parseXML(txt,f){
   return out;
 }
 function viaR2J(f){
-  return fetch("https://api.rss2json.com/v1/api.json?count=40&rss_url="+encodeURIComponent(f.url),{signal:timeout(9000)})
-   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
-     if(j.status!=="ok"||!j.items||!j.items.length)throw new Error("r2j "+(j.status||"empty"));
+  return fetch("https://api.rss2json.com/v1/api.json?count=40&rss_url="+encodeURIComponent(f.url),{signal:timeout(15000)})
+   .then(function(r){if(!r.ok){var e=new Error("HTTP "+r.status);e.code=r.status;throw e}return r.json()}).then(function(j){
+     if(j.status!=="ok")throw new Error("r2j "+j.status+" "+(j.message||""));
+     if(!j.items||!j.items.length)throw new Error("empty");
      return j.items.map(function(i){return{src:f.id,title:strip(i.title),link:i.link,desc:strip(i.description).slice(0,400),ts:Date.parse((i.pubDate||"").replace(" ","T")+"Z")||Date.parse(i.pubDate)||0}});
    });
 }
-function viaProxy(f){
-  return fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(f.url),{signal:timeout(11000)})
-   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
-}
 function viaDirect(f){
-  return fetch(f.url,{signal:timeout(9000)}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
+  return fetch(f.url,{signal:timeout(10000)}).then(function(r){if(!r.ok){var e=new Error("HTTP "+r.status);e.code=r.status;throw e}return r.text()}).then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
 }
-/* our own worker proxies the feed with CORS, so the page does not depend on rss2json or
-   allorigins staying up (they both failed on 21 Dec and every source read as down) */
+/* our own worker proxies the feed with CORS, so the page does not depend on rss2json
+   staying up (allorigins answered 522 at the edge on 25 Dec and is no longer used) */
 var RSS_PROXY = "https://nightwave-live.ayman-edu-club.workers.dev/rss?u=";
 function viaWorker(f){
-  return fetch(RSS_PROXY+encodeURIComponent(f.url),{signal:timeout(9000)})
-   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
+  return fetch(RSS_PROXY+encodeURIComponent(f.url),{signal:timeout(12000)})
+   .then(function(r){if(!r.ok){var e=new Error("HTTP "+r.status);e.code=r.status;throw e}return r.text()})
    .then(function(t){var a=parseXML(t,f);if(!a.length)throw new Error("empty");return a});
 }
 /* transports, in the order they are tried. Two are raced at a time and a transport that keeps
@@ -837,7 +834,6 @@ function viaWorker(f){
 var TX = {
   w:{n:"worker",    fn:viaWorker, ok:0, win:0, fail:0, err:""},
   r:{n:"rss2json",  fn:viaR2J,    ok:0, win:0, fail:0, err:""},
-  p:{n:"allorigins",fn:viaProxy,  ok:0, win:0, fail:0, err:""},
   d:{n:"direct",    fn:viaDirect, ok:0, win:0, fail:0, err:""}
 };
 function txReset(){Object.keys(TX).forEach(function(k){TX[k].ok=0;TX[k].win=0;TX[k].fail=0;TX[k].err=""})}
@@ -875,15 +871,31 @@ function race2(f,ks){
     if(ks.length>1){ tm=setTimeout(function(){ if(!done&&started<ks.length) start(ks[started]); },2500); }
   });
 }
+/* which transports a source is worth asking: the worker first, rss2json second, a plain
+   CORS read last. A host the worker cannot serve (it answers HTML or 502 upstream) is marked
+   proxyOnly in FEEDS so it goes straight to rss2json instead of burning worker attempts. */
+function txOrder(f){
+  if(f.direct) return ["d","w","r"];
+  if(f.proxyOnly) return ["r","d"];
+  return ["w","r","d"];
+}
+/* a 5xx, a 408/429, an abort or a network-level block is the network talking, not the source:
+   it is retried on the next pass instead of being counted as a dead source. */
+function txTransient(e){
+  var c=e&&e.code;
+  if(c&&(c===408||c===425||c===429||c>=500)) return true;
+  var m=String((e&&e.message)||e||"");
+  return /timed? ?out|abort|blocked|network|failed to fetch|rate|quota|limit|50[234]|40[89]|429/i.test(m);
+}
 function loadFeed(f){
-  var all=f.direct?["d","w","r","p"]:["w","r","p","d"];
+  var all=txOrder(f);
   var live=all.filter(function(k){return !txDead(k)});
   if(!live.length) live=all;
-  var i=0;
+  var i=0,lastErr=null;
   function step(){
-    if(i>=live.length) return Promise.reject(new Error("all transports failed"));
+    if(i>=live.length) return Promise.reject(lastErr||new Error("none"));
     var pair=live.slice(i,i+2); i+=2;
-    return race2(f,pair).catch(step);
+    return race2(f,pair).catch(function(e){lastErr=e;return step()});
   }
   return step().then(function(list){
      statusMap[f.id]="ok";
@@ -893,7 +905,13 @@ function loadFeed(f){
      });
      scheduleRender();
    })
-   .catch(function(){statusMap[f.id]="fail"});
+   .catch(function(e){
+     var m=String((e&&e.message)||e||"");
+     if(/\bempty\b/i.test(m)) statusMap[f.id]="empty";        /* answered, no stories in the feed */
+     else if(txTransient(e)) statusMap[f.id]="defer";          /* network or upstream hiccup: retry soon */
+     else statusMap[f.id]="fail";
+     scheduleRender();
+   });
 }
 /* repaint as feeds land instead of waiting for the slowest one */
 var pendRender=false;
@@ -971,6 +989,9 @@ var NW_T = {
   "unit.source":     { ar: "مصدر", en: "source" },
   "fst.feeds":       { ar: "فيد شغال", en: "feeds live" },
   "fst.saved":       { ar: "خبر محفوظ", en: "stories cached" },
+  "fst.defer":       { ar: "مؤجل", en: "deferred" },
+  "fst.empty":       { ar: "من غير أخبار", en: "no stories" },
+  "fst.fail":        { ar: "فشل", en: "failed" },
   "ago.now":         { ar: "الآن", en: "now" },
   "ago.pre":         { ar: "من", en: "" },
   "unit.sec":        { ar: "ثانية", en: "sec ago" },
@@ -1505,8 +1526,18 @@ function renderStatus(list){
   var pubs={};list.forEach(function(i){pubs[i.src]=1});
   var ok=FEEDS.filter(function(f){return statusMap[f.id]==="ok"}).length;
   var ar=FEEDS.filter(function(f){return statusMap[f.id]==="ok"&&f.lang==="ar"}).length;
-  $("#statusstrip").innerHTML='<span>'+T("st.pubs")+' <b>'+nwNum(Object.keys(pubs).length)+'</b></span><span>'+T("st.feeds")+' <b>'+ok+'/'+FEEDS.length+'</b> ('+nwNum(ar)+' '+T("st.arabic")+')</span><span>'+T("st.stories")+' <b>'+nwNum(list.length)+'</b></span><span>'+T("st.window")+' <b>'+$("#winlabel").textContent+'</b></span><span>'+T("st.updated")+' <b id=lastup>–</b></span>';
-  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" "+T("fst.feeds")+' · '+nwNum(Object.keys(items).length)+' '+T("fst.saved");
+  var def=FEEDS.filter(function(f){return statusMap[f.id]==="defer"}).length;
+  var emp=FEEDS.filter(function(f){return statusMap[f.id]==="empty"}).length;
+  var bad=FEEDS.filter(function(f){return statusMap[f.id]==="fail"}).length;
+  $("#statusstrip").innerHTML='<span>'+T("st.pubs")+' <b>'+nwNum(Object.keys(pubs).length)+'</b></span><span>'+T("st.feeds")+' <b>'+ok+'/'+FEEDS.length+'</b> ('+nwNum(ar)+' '+T("st.arabic")+')</span>'
+    +(def?'<span>'+T("fst.defer")+' <b>'+nwNum(def)+'</b></span>':'')
+    +(bad?'<span>'+T("fst.fail")+' <b>'+nwNum(bad)+'</b></span>':'')
+    +'<span>'+T("st.stories")+' <b>'+nwNum(list.length)+'</b></span><span>'+T("st.window")+' <b>'+$("#winlabel").textContent+'</b></span><span>'+T("st.updated")+' <b id=lastup>-</b></span>';
+  $("#fstatus").innerHTML=ok+"/"+FEEDS.length+" "+T("fst.feeds")
+    +(def?' · '+nwNum(def)+' '+T("fst.defer"):'')
+    +(emp?' · '+nwNum(emp)+' '+T("fst.empty"):'')
+    +(bad?' · '+nwNum(bad)+' '+T("fst.fail"):'')
+    +' · '+nwNum(Object.keys(items).length)+' '+T("fst.saved");
 }
 function renderAll(){
   var list=winList();
@@ -1662,14 +1693,35 @@ var retryPending=false;
    their per-IP limits are not burned through. */
 var NW_FAST=60000, NW_SLOW=180000, refreshTimer=null, lastCadence=NW_FAST;
 function feedCadence(){
-  var w=(TX.w&&TX.w.win)||0, other=((TX.r&&TX.r.win)||0)+((TX.p&&TX.p.win)||0)+((TX.d&&TX.d.win)||0);
+  var w=(TX.w&&TX.w.win)||0, other=((TX.r&&TX.r.win)||0)+((TX.d&&TX.d.win)||0);
   return (w>0&&w>=other)?NW_FAST:NW_SLOW;
 }
-function scheduleNext(ms){ lastCadence=ms; if(refreshTimer) clearTimeout(refreshTimer); refreshTimer=setTimeout(function(){refreshTimer=null;refresh()},ms); }
-window.nwCadence=function(){return {ms:lastCadence,worker:(TX.w?TX.w.win:0),proxies:((TX.r?TX.r.win:0)+(TX.p?TX.p.win:0)+(TX.d?TX.d.win:0))}};
+function scheduleNext(ms){
+  lastCadence=ms;
+  if(refreshTimer) clearTimeout(refreshTimer);
+  /* a hidden tab does not poll: 24 feeds a minute per open tab is what burns a free tier out */
+  if(typeof document!=="undefined" && document.hidden){ refreshTimer=null; return; }
+  refreshTimer=setTimeout(function(){refreshTimer=null;refresh()},ms);
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){ if(refreshTimer){clearTimeout(refreshTimer);refreshTimer=null;} }
+  else if(!refreshTimer){ refresh(); }
+});
+window.nwCadence=function(){return {ms:lastCadence,worker:(TX.w?TX.w.win:0),proxies:((TX.r?TX.r.win:0)+(TX.d?TX.d.win:0))}};
+var FEED_CONCURRENCY=6;
 function refresh(){
   if(typeof txReset==="function") txReset();
-  Promise.all(FEEDS.map(loadFeed)).then(function(){
+  /* six at a time: a browser opens about six connections per host, so firing all 24 at once
+     just queues them behind each other until their abort timers fire. */
+  var q=0;
+  function lane(){
+    if(q>=FEEDS.length) return Promise.resolve();
+    var f=FEEDS[q++];
+    return loadFeed(f).then(lane,lane);
+  }
+  var lanes=[];
+  for(var li=0;li<Math.min(FEED_CONCURRENCY,FEEDS.length);li++) lanes.push(lane());
+  return Promise.all(lanes).then(function(){
     var keys=Object.keys(items);
     if(seen){keys.forEach(function(k){if(!seen[k])items[k].isNew=true})}
     seen={};keys.forEach(function(k){seen[k]=1});
@@ -1683,12 +1735,12 @@ function refresh(){
     }catch(e){}
     /* second chance for whatever failed, so a slow or briefly blocked source comes back
        without waiting for the next full round */
-    var bad=FEEDS.filter(function(f){return statusMap[f.id]!=="ok"});
+    var bad=FEEDS.filter(function(f){return statusMap[f.id]==="defer"||statusMap[f.id]==="fail"});
     if(bad.length&&!retryPending){
       retryPending=true;
       setTimeout(function(){
         retryPending=false;
-        var still=FEEDS.filter(function(f){return statusMap[f.id]!=="ok"});
+        var still=FEEDS.filter(function(f){return statusMap[f.id]==="defer"||statusMap[f.id]==="fail"});
         if(!still.length) return;
         Promise.all(still.map(loadFeed)).then(function(){
           try{
@@ -1696,7 +1748,7 @@ function refresh(){
             lastUpdate=Date.now();buildSrcBar();renderAll();tickAgo();scheduleNext(feedCadence());
           }catch(e){}
         });
-      },25000);
+      },60000);
     }
   });
 }
@@ -2686,7 +2738,7 @@ function rfGroups(){
   G.push({g:"أخبار (RSS)",rows:FEEDS.map(function(f){
     return {n:f.name||f.id,run:function(){
       return loadFeed(f).then(function(){
-        if(statusMap[f.id]!=="ok")throw new Error("failed");
+        if(statusMap[f.id]!=="ok")throw new Error(statusMap[f.id]||"failed");
         var c=0;for(var k in items)if(items[k].src===f.id)c++;return c;
       });
     },unit:"خبر"};
@@ -4378,9 +4430,14 @@ function nwSnapBar(ts){
     var tf = new Intl.DateTimeFormat(NW_LANG === "en" ? "en-GB" : "ar-EG", { hour: "2-digit", minute: "2-digit" });
     var okN = 0;
     try{ okN = FEEDS.filter(function(f){ return statusMap[f.id] === "ok" }).length; }catch(e){}
+    var defN = 0;
+    try{ defN = FEEDS.filter(function(f){ return statusMap[f.id] === "defer" }).length; }catch(e){}
     var why = okN ? ""
-      : " \u00b7 <b>" + (NW_LANG === "en" ? "no news source is answering right now, so this is a saved copy"
-                                          : "مفيش مصدر أخبار بيرد دلوقتي، فالمعروض نسخة محفوظة") + "</b>";
+      : (defN
+          ? " \u00b7 <b>" + (NW_LANG === "en" ? "sources are not answering yet, retrying in a minute, so this is a saved copy"
+                                               : "المصادر مش بترد لسه، بنعيد المحاولة بعد دقيقة، فالمعروض نسخة محفوظة") + "</b>"
+          : " \u00b7 <b>" + (NW_LANG === "en" ? "no news source is answering right now, so this is a saved copy"
+                                               : "مفيش مصدر أخبار بيرد دلوقتي، فالمعروض نسخة محفوظة") + "</b>");
     if (!okN && typeof txDiag === "function") {
       try { why += "<br><bdi dir=ltr style=\"opacity:.7;font-size:11px;font-family:ui-monospace,monospace\">" + txDiag() + "</bdi>"; } catch (e) {}
     }
