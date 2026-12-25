@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-25 09:29 UTC";
+var SECSTAMP="2026-12-25 10:18 UTC";
 var SECNEWS=[
 {"t": "iOS Certificate Flaw Could Let Nearby Attackers Force iPhones to Open AirDrop PDFs Without a Tap", "d": "A certificate flaw in iOS let a nearby attacker pose as an iPhone's owner via AirDrop and push a file that opened without a tap, even on phones set to receive only from contacts, security firm Calif reported yesterday. Apple fixed the flaw, tracked as CVE-2026-114015, on Monday in iOS 27.3.1. The advisory that…", "u": "https://thehackernews.com/2026/12/researchers-exploit-ios-certificate.html", "ts": "2026-12-25T06:53:34Z", "c": ""},
 {"t": "Leaked Adoptium Key Used to Sign Temurin 17 Marketplace Listing with Altered Download URL", "d": "A bot account belonging to Eclipse Adoptium pointed the marketplace download link for a Linux build of Eclipse Temurin 17, the project's widely used free Java development kit, at an outside web host for just over four minutes yesterday.The altered listing carried fresh signatures that verify against the project's…", "u": "https://thehackernews.com/2026/12/leaked-adoptium-key-used-to-sign.html", "ts": "2026-12-25T06:09:38Z", "c": ""},
