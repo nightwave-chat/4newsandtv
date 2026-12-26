@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-26 17:13 UTC";
+var SECSTAMP="2026-12-26 17:46 UTC";
 var SECNEWS=[
 {"t": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs", "d": "Italian payments group Nexi has disclosed that it detected unauthorized access to its systems, allowing the attackers to harvest sensitive payment transaction data from a \"limited number\" of customers. The incident, which it detected on December 10, 2026, allowed unknown attackers to steal certain payment…", "u": "https://thehackernews.com/2026/12/nexi-breach-exposes-card-data-from.html", "ts": "2026-12-26T08:47:44Z", "c": ""},
 {"t": "WebRTC Skimmer May Have Stolen 32,000+ Supré Customers’ Credit Card Data", "d": "Australian fashion retailer Supré has disclosed that more than 32,000 customers may have had their credit card information stolen by threat actors as part of a skimming attack that recently came to light. According to ABC News, the skimmer was present on the retailer's checkout page from November 10 until December…", "u": "https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html", "ts": "2026-12-26T06:46:11Z", "c": ""},
