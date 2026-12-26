@@ -1,5 +1,5 @@
 /* بيجن وويتش كرافت — feed snapshots. Rewritten hourly by tools/refresh_live.py. */
-var PAGANSTAMP="2026-12-26 06:46 UTC";
+var PAGANSTAMP="2026-12-26 07:47 UTC";
 var PAGANNEWS=[
 {"t": "The Mothman Theologies", "d": "Consider the Mothman - the cryptozoological curiosity some believe haunts the corridor between Chicago and Milwaukee. But Karl E.H. Seigfried invites TWH's readers to think of the Mothman as a window on questions of faith in general, whether in urban legends or the gods of Pagan myth. Continue…", "u": "https://wildhunt.org/2026/12/the-mothman-theologies.html?utm_source=rss&utm_medium=rss&utm_campaign=the-mothman-theologies", "ts": "2026-12-26T02:58:59Z", "s": "wildhunt", "sn": "The Wild Hunt"},
 {"t": "Pagan Community Notes: Week of December 24, 2026", "d": "In this week's Pagan Community Notes: Cherry Hill Seminary celebrates its graduates, Latvia honors its mythology with a collector coin, Pew examines Christmas in public life, and we remember Elder Ann Finnin. Plus, Star’s tarot of the week and some highly questionable seasonal “news” from the…", "u": "https://wildhunt.org/2026/12/pagan-community-notes-week-of-december-24-2026.html?utm_source=rss&utm_medium=rss&utm_campaign=pagan-community-notes-week-of-december-24-2026", "ts": "2026-12-24T23:19:41Z", "s": "wildhunt", "sn": "The Wild Hunt"},
