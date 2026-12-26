@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-26 03:38 UTC";
+var SECSTAMP="2026-12-26 04:27 UTC";
 var SECNEWS=[
 {"t": "INTERPOL-Led Cyber Fraud Operation Seizes $142 Million, Identifies 5,760 Suspects", "d": "A global law enforcement operation has led to the identification of 5,760 suspects and the seizure of about $142 million in assets as part of ongoing efforts to tackle cyber-enabled financial crime. The five-month-long effort, dubbed Operation HAECHI-VII, took place between July and November 2026 and targeted…", "u": "https://thehackernews.com/2026/12/interpol-led-cyber-fraud-operation.html", "ts": "2026-12-25T22:10:54Z", "c": ""},
 {"t": "Attacker Abuses University’s Firewall in WordPress Campaign That Scanned Over 351,000 Sites", "d": "Cybersecurity researchers have disclosed details of a large-scale campaign in which a threat actor used a firewall belonging to an Indonesian university's network as attack infrastructure to target WordPress websites. \"The addresses 103.69.197[.]43 and 103.69.197[.]44 belong to an Indonesian university network and…", "u": "https://thehackernews.com/2026/12/attacker-abuses-universitys-firewall-in.html", "ts": "2026-12-25T18:28:52Z", "c": ""},
