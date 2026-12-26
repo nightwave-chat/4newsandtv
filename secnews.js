@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-26 08:36 UTC";
+var SECSTAMP="2026-12-26 09:17 UTC";
 var SECNEWS=[
 {"t": "WebRTC Skimmer May Have Stolen 32,000+ Supré Customers’ Credit Card Data", "d": "Australian fashion retailer Supré has disclosed that more than 32,000 customers may have had their credit card information stolen by threat actors as part of a skimming attack that recently came to light. According to ABC News, the skimmer was present on the retailer's checkout page from November 10 until December…", "u": "https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html", "ts": "2026-12-26T06:46:11Z", "c": ""},
 {"t": "INTERPOL-Led Cyber Fraud Operation Seizes $142 Million, Identifies 5,760 Suspects", "d": "A global law enforcement operation has led to the identification of 5,760 suspects and the seizure of about $142 million in assets as part of ongoing efforts to tackle cyber-enabled financial crime. The five-month-long effort, dubbed Operation HAECHI-VII, took place between July and November 2026 and targeted…", "u": "https://thehackernews.com/2026/12/interpol-led-cyber-fraud-operation.html", "ts": "2026-12-25T22:10:54Z", "c": ""},
