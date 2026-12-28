@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-28 03:35 UTC";
+var SECSTAMP="2026-12-28 04:49 UTC";
 var SECNEWS=[
 {"t": "Vim Flaw Can Run Commands When Users Open a Text File Despite Strict Modeline Checks", "d": "Opening a specially crafted text file in a vulnerable version of terminal Vim can run operating system commands with the privileges of the person who opened it, the Vim project warned yesterday. The editor's strict modeline setting, which limits what a file is allowed to change, does not prevent it. Patch 9.2.1608…", "u": "https://thehackernews.com/2026/12/vim-flaw-can-run-commands-when-users.html", "ts": "2026-12-28T03:04:29Z", "c": ""},
 {"t": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs", "d": "Italian payments group Nexi has disclosed that it detected unauthorized access to its systems, allowing the attackers to harvest sensitive payment transaction data from a \"limited number\" of customers. The incident, which it detected on December 10, 2026, allowed unknown attackers to steal certain payment…", "u": "https://thehackernews.com/2026/12/nexi-breach-exposes-card-data-from.html", "ts": "2026-12-26T08:47:44Z", "c": ""},
