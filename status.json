@@ -8,8 +8,8 @@
   "since": "2026-12-05 17:33 UTC"
  },
  "https://getdaytrends.com/egypt/": {
-  "state": "ok",
-  "since": "2026-12-05 17:33 UTC"
+  "state": "HTTP 502",
+  "since": "2026-12-28 16:22 UTC"
  },
  "https://haltaalam.info/feed/": {
   "state": "ok",
@@ -84,8 +84,8 @@
   "since": "2026-12-05 19:00 UTC"
  },
  "https://trends.google.com/trending/rss?geo=IL": {
-  "state": "HTTP 429",
-  "since": "2026-12-28 15:29 UTC"
+  "state": "ok",
+  "since": "2026-12-28 16:22 UTC"
  },
  "https://trends.google.com/trending/rss?geo=US": {
   "state": "ok",
@@ -96,8 +96,8 @@
   "since": "2026-12-05 19:00 UTC"
  },
  "https://trends.google.com/trending/rss?geo=IN": {
-  "state": "HTTP 429",
-  "since": "2026-12-28 15:29 UTC"
+  "state": "ok",
+  "since": "2026-12-28 16:22 UTC"
  },
  "https://trends.google.com/trending/rss?geo=DE": {
   "state": "ok",
