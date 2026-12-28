@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-28 08:33 UTC";
+var SECSTAMP="2026-12-28 09:41 UTC";
 var SECNEWS=[
 {"t": "Critical Cacti Flaw Lets Attackers Create Admin Accounts Without Logging In on Some Nginx Setups", "d": "A critical flaw in the Cacti network monitoring tool lets someone with no login create a permanent administrator account, a researcher has found. The bypass works only where nginx hands requests to PHP-FPM without first checking that the requested file exists. The advisory, published yesterday on the Cacti…", "u": "https://thehackernews.com/2026/12/critical-cacti-flaw-lets-attackers.html", "ts": "2026-12-28T05:46:55Z", "c": ""},
 {"t": "Intruder Breached Mistral AI's Vibe Sandboxes, Exposure of Customer Code and Secrets Unresolved", "d": "An unidentified intruder accessed a limited number of Vibe sandboxes in early November, the French company Mistral AI told affected customers in an email last week. The sandboxes are temporary cloud workspaces where its Vibe assistant runs coding and office tasks. Depending on the task, an affected sandbox may have…", "u": "https://thehackernews.com/2026/12/intruder-breached-mistral-ais-vibe.html", "ts": "2026-12-28T04:34:56Z", "c": ""},
