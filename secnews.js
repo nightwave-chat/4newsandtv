@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-28 18:07 UTC";
+var SECSTAMP="2026-12-28 19:01 UTC";
 var SECNEWS=[
 {"t": "⚡ Recap: iPhone 0-Day, Halo2Shell, Uncensored AI Models, W3C Breach, Coinbase Hack and More", "d": "Cover up the first half of a few stories this week and try to guess how the attackers got in. Someone's been digging through the board's emails for bank details. Would you have guessed a bug in the tool that checks the code on web pages? Or that a break-in that reached customers' databases started with a tool…", "u": "https://thehackernews.com/2026/12/recap-iphone-0-day-halo2shell.html", "ts": "2026-12-28T17:00:39Z", "c": ""},
 {"t": "React2Shell Attacker Steals LiteLLM Master Key, Creates Virtual Key With $1 Million Budget", "d": "Cybersecurity researchers have disclosed details of a cybersecurity campaign in which an unknown threat actor has been observed attempting to target artificial intelligence (AI) infrastructure with an aim to steal credentials and compromise cloud accounts. The activity, detailed by Broadcom's cybersecurity…", "u": "https://thehackernews.com/2026/12/react2shell-attacker-steals-litellm.html", "ts": "2026-12-28T16:27:40Z", "c": ""},
