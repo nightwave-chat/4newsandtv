@@ -35,7 +35,7 @@ jobs:
         run: |
           git config --global user.name "nightwave-chat"
           git config --global user.email "emanoera2@proton.me"
-          git add secnews.js trends.js haltaalam.js pagannews.js keywords.js sites.js status.json
+          git add secnews.js trends.js haltaalam.js pagannews.js keywords.js sites.js adab.js status.json
           git diff --cached --quiet || (git commit -qm "refresh" && git pull --rebase -q && git push -q) || true
           if [ -s /tmp/live.json ]; then
             rm -rf /tmp/pub && mkdir /tmp/pub && cp /tmp/live.json /tmp/pub/live.json

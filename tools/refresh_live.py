@@ -2,7 +2,7 @@
 """Hourly refresh of the baked data files (stdlib only, runs in GitHub Actions).
 Each section is independent: if a source fails, the old file is kept untouched,
 so its stamp stays old and the page says it is stale."""
-import re, json, html, datetime, os, sys, urllib.request, urllib.parse, urllib.error
+import re, json, html, datetime, os, sys, email.utils, urllib.request, urllib.parse, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'
@@ -133,6 +133,75 @@ def job_halt():
     out.sort(key=lambda i: i['ts'], reverse=True)
     write('haltaalam.js', '/* هل تعلم — haltaalam.info feed snapshot. Rewritten hourly by tools/refresh_live.py. */',
           ['var HALTSTAMP="%s";\n' % stamp(), 'var HALTAALAM=%s;\n' % rows(out)])
+    return len(out)
+
+# --- أدب وثقافة -------------------------------------------------------------
+# akhbarelyom.com/adab (the old source) started answering every server-side fetch with
+# 403 + a Cloudflare "Just a moment" challenge on 2026-12-04, so the feed is built from
+# almodon.com's culture section instead. Same file contract as before:
+#   var ADABSTAMP="YYYY-MM-DD HH:MM UTC"; var ADAB=[{t,d,hm,ex,img,u}];
+ADAB_SRC = 'https://www.almodon.com/rss/culture'
+ADAB_HOST = 'almodon.com'
+try:
+    from zoneinfo import ZoneInfo
+    ADAB_TZ = ZoneInfo('Africa/Cairo')
+except Exception:
+    ADAB_TZ = datetime.timezone(datetime.timedelta(hours=2))
+
+def adab_body(u):
+    """The article's opening paragraphs, so a card gets a real excerpt, not a one-line blurb."""
+    try:
+        page = fetch(u, tries=1)
+    except Exception:
+        return ''
+    i = page.rfind('details-body')          # the first hit is the class rule inside <style>
+    seg = page[i:i + 30000] if i > 0 else page
+    paras = [strip(p) for p in re.findall(r'<p[^>]*>([\s\S]*?)</p>', seg)]
+    keep = [p for p in paras if len(p) >= 60 and 'اشترك' not in p and 'نشرة المدن' not in p]
+    return ' '.join(keep[:3])
+
+def job_adab():
+    x = fetch(ADAB_SRC)
+    fresh = []
+    for b in re.findall(r'<item>(.*?)</item>', x, re.S):
+        t, u = strip(g(b, 'title')), strip(g(b, 'link'))
+        if not t or not u or not re.search(r'[\u0600-\u06ff]', t): continue
+        try:
+            dt = email.utils.parsedate_to_datetime(strip(g(b, 'pubDate')))
+        except Exception:
+            continue
+        if dt.tzinfo is None: dt = dt.replace(tzinfo=datetime.timezone.utc)
+        loc = dt.astimezone(ADAB_TZ)
+        fresh.append({'t': t, 'd': loc.strftime('%Y-%m-%d'),
+                      'hm': loc.strftime('%I:%M ') + ('ص' if loc.hour < 12 else 'م'),
+                      'ex': strip(g(b, 'description')), 'img': img(b), 'u': u})
+    if len(fresh) < 4: raise Exception('too few items')
+    # keep the items the file already holds, so the feed stays a rolling archive of the same source
+    old = []
+    path = os.path.join(ROOT, 'adab.js')
+    if os.path.exists(path):
+        try:
+            m = re.search(r'var ADAB=(\[.*?\]);', open(path, encoding='utf-8').read(), re.S)
+            if m: old = [i for i in json.loads(m.group(1)) if ADAB_HOST in (i.get('u') or '')]
+        except Exception:
+            old = []
+    seen, out = set(), []
+    for i in fresh + old:
+        if i['u'] in seen: continue
+        seen.add(i['u']); out.append(i)
+    out.sort(key=lambda i: i['d'], reverse=True)
+    out = out[:60]
+    # a longer excerpt only for items new since the last run (at most 6 page fetches per run)
+    have, n = set(i['u'] for i in old), 0
+    for i in out:
+        if i['u'] in have or len(i['ex']) >= 400: continue
+        if n >= 6: break
+        n += 1
+        more = adab_body(i['u'])
+        if more: i['ex'] = clip(more, 600)
+    out.sort(key=lambda i: i['d'], reverse=True)
+    write('adab.js', '/* أدب وثقافة — almodon.com/culture feed snapshot. Rewritten hourly by tools/refresh_live.py. */',
+          ['var ADABSTAMP="%s";\n' % stamp(), 'var ADAB=%s;\n' % rows(out)])
     return len(out)
 
 def old_var(src, name):
@@ -373,13 +442,13 @@ if __name__ == '__main__':
     if os.environ.get('GITHUB_WORKFLOW') == 'refresh-loop':
         print('refresh-loop is retired; nothing to do.')
         sys.exit(0)
-    FILES = {'cyber': 'secnews.js', 'trends': 'trends.js', 'halt': 'haltaalam.js', 'pagan': 'pagannews.js', 'kw': 'keywords.js'}
+    FILES = {'cyber': 'secnews.js', 'trends': 'trends.js', 'halt': 'haltaalam.js', 'pagan': 'pagannews.js', 'kw': 'keywords.js', 'adab': 'adab.js'}
     prev = {}
     try: prev = json.load(open(os.environ.get('LIVE_PREV', '/tmp/last_live.json'), encoding='utf-8'))
     except Exception: pass
     pfiles, phealth = prev.get('files', {}), prev.get('health', {}).get('consec', {})
     failed, consec = [], {}
-    for name, fn in (('cyber', job_sec), ('trends', job_trends), ('halt', job_halt), ('pagan', job_pagan), ('kw', job_kw)):
+    for name, fn in (('cyber', job_sec), ('trends', job_trends), ('halt', job_halt), ('pagan', job_pagan), ('kw', job_kw), ('adab', job_adab)):
         f = FILES[name]
         try:
             print(name, 'ok', fn())

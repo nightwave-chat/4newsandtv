@@ -932,7 +932,7 @@ var NW_T = {
   "tab.mon":         { ar: "الرئيسية", en: "Home" },
   "tab.feed":        { ar: "أخبار عالمية", en: "World news" },
   "tab.pap":         { ar: "صحف اليوم", en: "Today's papers" },
-  "tab.adab":        { ar: "أخبار الأدب", en: "Literature" },
+  "tab.adab":        { ar: "أدب وثقافة", en: "Literature" },
   "tab.tr":          { ar: "تريند", en: "Trending" },
   "tab.top":         { ar: "بالبلد", en: "By country" },
   "tab.tv":          { ar: "تلفزيون", en: "TV" },
@@ -1035,7 +1035,7 @@ var NW_T = {
   "ev.matches": { ar: "مباريات اليوم", en: "Today's matches" },
   "ev.trend":   { ar: "تريند مصر", en: "Egypt trends" },
   "ev.snapshot":{ ar: "لقطة محفوظة", en: "saved snapshot" },
-  "ev.adab":    { ar: "أخبار الأدب", en: "Literature" },
+  "ev.adab":    { ar: "أدب وثقافة", en: "Literature" },
   "ev.alex":    { ar: "فعاليات إسكندرية", en: "Alexandria events" },
   "ev.cairo":   { ar: "بتوقيت القاهرة", en: "Cairo time" },
   "ev.lit":     { ar: "مضيء", en: "lit" },
@@ -2670,7 +2670,7 @@ function refreshTrends() {
     .then(function (t) { (0, eval)(t); renderTrends(); chipDone('[onclick*="refreshTrends"]'); })
     .catch(function () { chipFail('[onclick*="refreshTrends"]'); });
 }
-/* ---------- أخبار الأدب : akhbarelyom.com/adab ---------- */
+/* ---------- أدب وثقافة : almodon.com/culture ---------- */
 function adabDate(i) {
   if (!i.d) return "";
   var p = i.d.split("-");
@@ -2681,7 +2681,7 @@ function openAdab(idx) {
   var i = (window.ADAB || [])[idx];
   if (!i) return;
   $("#pv").classList.add("on");
-  $("#pv").innerHTML = '<div class="pvh"><span>أخبار الأدب</span>' +
+  $("#pv").innerHTML = '<div class="pvh"><span>أدب وثقافة</span>' +
     '<span style="color:var(--dim2)">' + esc(adabDate(i)) + '</span>' +
     '<button id="pvx" aria-label="close">✕</button></div>' +
     '<div class="pvb">' +
@@ -2695,7 +2695,7 @@ function renderAdab() {
   var box = $("#adab");
   if (!box) return;
   var list = (window.ADAB || []).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
-  var head = '<div class="evh">' + T("ev.adab") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.article") + " · akhbarelyom.com" : T("unit.none.articles")) + '</span></div>';
+  var head = '<div class="evh">' + T("ev.adab") + ' <span>' + (list.length ? nwNum(list.length) + " " + T("unit.article") + " · almodon.com" : T("unit.none.articles")) + '</span></div>';
   var bar = '<div class="evch"><button class="evchip" onclick="refreshAdab()">' + T("ui.refresh") + ' ↻</button></div>';
   var note = '<div class="secn">' + T("st.updated") + ' ' + stampHtml(window.ADABSTAMP,36) + '</div>';
   var body = list.map(function (i, idx) {
@@ -2759,7 +2759,7 @@ function rfGroups(){
     {n:"بيجن",run:function(){return rfFile("pagannews.js",renderPagan,["PAGANNEWS"])},unit:"خبر"},
     {n:"هل تعلم",run:function(){return rfFile("haltaalam.js",renderHalt,["HALTAALAM"])},unit:"مقال"},
     {n:"تريند (X + جوجل)",run:function(){return rfFile("trends.js",renderTrends,["XTRENDS","GTRENDS"])},unit:"تريند"},
-    {n:"أخبار الأدب",run:function(){return rfFile("adab.js",renderAdab,["ADAB"])},unit:"مقال"}
+    {n:"أدب وثقافة",run:function(){return rfFile("adab.js",renderAdab,["ADAB"])},unit:"مقال"}
   ]});
   var tv=TV.filter(function(c){return c.direct}).map(function(c){return {n:c.n,run:function(){return rfProbe(c.direct)},unit:"بث"}});
   var jer=JER.map(function(c){
@@ -3587,7 +3587,7 @@ window.nwMusicEnsure = function () { if (!muState.loaded && !muState.busy) muLoa
   var SECTIONS = [
     { k: "news", ar: "أخبار", en: "News", tabs: [
       ["mon", "الرئيسية", "Home"], ["feed", "أخبار عالمية", "World news"], ["pap", "صحف اليوم", "Today's papers"],
-      ["adab", "أخبار الأدب", "Literature"], ["tr", "تريند", "Trending"], ["top", "بالبلد", "By country"]] },
+      ["adab", "أدب وثقافة", "Literature"], ["tr", "تريند", "Trending"], ["top", "بالبلد", "By country"]] },
     { k: "watch", ar: "مشاهدة", en: "Watch", tabs: [
       ["tv", "تلفزيون", "TV"], ["moon", "القمر", "Moon"], ["jer", "كاميرات القدس", "Jerusalem cams"], ["sp", "مباريات", "Matches"]] },
     { k: "world", ar: "العالم", en: "World", tabs: [
