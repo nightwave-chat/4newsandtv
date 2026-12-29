@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-29 14:28 UTC";
+var SECSTAMP="2026-12-29 15:22 UTC";
 var SECNEWS=[
 {"t": "New \"BunkerBuster\" Linux Kernel Flaw Lets Attackers Reach Services Blocked by IPv6 Firewall Rules", "d": "A flaw in the Linux kernel can let traffic from the public IPv6 internet reach an SSH service that the server's own firewall blocks, researchers at Ikotas Labs, a security research firm, demonstrated yesterday. The flaw, called BunkerBuster and tracked as CVE-2026-157642, needs its own fix, separate from an earlier…", "u": "https://thehackernews.com/2026/12/new-bunkerbuster-linux-kernel-flaw-lets.html", "ts": "2026-12-29T12:46:39Z", "c": ""},
 {"t": "Laravel Livewire Patches Critical Flaw That Could Let Unauthenticated Attackers Execute PHP Code", "d": "Livewire, a full-stack framework for Laravel, has released patches for a critical security flaw that, if successfully exploited, could result in remote code execution. The vulnerability, which does not have a CVE identifier, is tracked by the GitHub Security Advisories (GHSA) identifier GHSA-cj62-77f8-5j8p. It has…", "u": "https://thehackernews.com/2026/12/laravel-livewire-patches-critical-flaw.html", "ts": "2026-12-29T12:31:15Z", "c": ""},
