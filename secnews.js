@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-29 11:31 UTC";
+var SECSTAMP="2026-12-29 12:27 UTC";
 var SECNEWS=[
 {"t": "Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages", "d": "A maximum-severity security flaw impacting ByteDance UI-TARS, an open-source artificial intelligence (AI) agent, has come under active exploitation in the wild. The vulnerability, tracked as CVE-2026-81735 (CVSS score: 10.0), is a case of missing authentication for a critical function that could allow arbitrary…", "u": "https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html", "ts": "2026-12-29T07:50:25Z", "c": ""},
 {"t": "Halo Confirms Hackers Are Exploiting Halo2Shell on Unpatched Self-Hosted HaloPSA Servers", "d": "Halo has disclosed that it's seeing limited exploitation associated with a newly disclosed critical security flaw in the HaloPSA Professional Services Automation (PSA) platform. \"Exploitation of the zero-day vulnerability published yesterday has now been observed in some unpatched self-hosted instances,\" the…", "u": "https://thehackernews.com/2026/12/halo-confirms-hackers-are-exploiting.html", "ts": "2026-12-29T04:18:04Z", "c": ""},
