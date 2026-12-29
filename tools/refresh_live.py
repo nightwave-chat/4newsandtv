@@ -185,17 +185,25 @@ def job_adab():
             if m: old = [i for i in json.loads(m.group(1)) if ADAB_HOST in (i.get('u') or '')]
         except Exception:
             old = []
+    # the feed only carries a one-line blurb, so keep the longer excerpt an earlier run already
+    # pulled from the article page instead of letting every run overwrite it with the blurb
+    oldmap = dict((i['u'], i) for i in old)
+    for i in fresh:
+        o = oldmap.get(i['u'])
+        if not o: continue
+        if len(o.get('ex') or '') > len(i['ex']): i['ex'] = o['ex']
+        if not i.get('img') and o.get('img'): i['img'] = o['img']
     seen, out = set(), []
     for i in fresh + old:
         if i['u'] in seen: continue
         seen.add(i['u']); out.append(i)
     out.sort(key=lambda i: i['d'], reverse=True)
     out = out[:60]
-    # a longer excerpt only for items new since the last run (at most 6 page fetches per run)
+    # a longer excerpt only for items new since the last run (at most 12 page fetches per run)
     have, n = set(i['u'] for i in old), 0
     for i in out:
         if i['u'] in have or len(i['ex']) >= 400: continue
-        if n >= 6: break
+        if n >= 12: break
         n += 1
         more = adab_body(i['u'])
         if more: i['ex'] = clip(more, 600)
