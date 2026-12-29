@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-29 19:58 UTC";
+var SECSTAMP="2026-12-29 20:42 UTC";
 var SECNEWS=[
 {"t": "Google Confirms Hackers Stole Gemini 4 AI Model Code in Christmas Cyberattack", "d": "Google on Tuesday disclosed that an unknown attacker exploited a flaw involving an employee credential to breach a testing environment and steal copies of Gemini 4 Hydrogen and Carbon code. The cyber intrusion, which took place on December 24 and 25, 2026, targeted a standalone cloud testing environment hosting…", "u": "https://thehackernews.com/2026/12/google-confirms-hackers-stole-gemini-4.html", "ts": "2026-12-29T16:11:48Z", "c": ""},
 {"t": "Anthropic Removes Hidden Claude Desktop Fingerprinting Module, Disables Similar Android and iOS Code", "d": "Anthropic on Tuesday said it has removed an \"intrusive module\" that was quietly slipped into the Claude Desktop app, and that it plans to remove similar code from its Android and iOS apps. In a statement posted today, the artificial intelligence (AI) company said it discontinued what it described as a \"fraud…", "u": "https://thehackernews.com/2026/12/anthropic-removes-hidden-claude-desktop.html", "ts": "2026-12-29T16:11:45Z", "c": ""},
