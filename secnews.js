@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-29 04:50 UTC";
+var SECSTAMP="2026-12-29 06:20 UTC";
 var SECNEWS=[
 {"t": "Halo Confirms Hackers Are Exploiting Halo2Shell on Unpatched Self-Hosted HaloPSA Servers", "d": "Halo has disclosed that it's seeing limited exploitation associated with a newly disclosed critical security flaw in the HaloPSA Professional Services Automation (PSA) platform. \"Exploitation of the zero-day vulnerability published yesterday has now been observed in some unpatched self-hosted instances,\" the…", "u": "https://thehackernews.com/2026/12/halo-confirms-hackers-are-exploiting.html", "ts": "2026-12-29T04:18:04Z", "c": ""},
 {"t": "Lantern VPN Breach Exposed Android and Linux Signing Keys, Direct APK Downloads Still Use One", "d": "Lantern, a nonprofit VPN built to get around internet censorship, kept signing the Android app on its own download channel with a key exposed in its December breach. A test build released on Sunday still carries that signature, a check by The Hacker News confirmed today. There is no public evidence that anyone has…", "u": "https://thehackernews.com/2026/12/lantern-vpn-breach-exposed-android-and.html", "ts": "2026-12-29T04:07:44Z", "c": ""},
