@@ -1,10 +1,9 @@
 /* فعاليات إسكندرية — data file. A daily job can rewrite this file alone. */
 var EVENTS=[
-  {"t": "عرض مسرحي: التابع", "venue": "Bibliotheca Alexandrina - مكتبة الاسكندرية", "date": "2026-12-29", "time": "19:00", "link": "https://allevents.in/alexandria/عرض-مسرحي-التابع/200031377489116", "src": "allevents"},
   {"t": "🐾🌴 SIWA DOG-FRIENDLY 🐶❤️🎉 NEW YEAR GETAWAY", "venue": "Siwa Oasis", "date": "2026-12-31", "time": "10:00", "link": "https://allevents.in/alexandria/siwa-dog-friendly-new-year-getaway/200031319372927", "src": "allevents"},
   {"t": "حفل مركز تنمية المواهب", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-31", "time": "18:00", "link": "https://www.cairoopera.org/الحفلات/تنمية-المواهب31-12/", "src": "opera"},
+  {"t": "NEW YEAR RUN 2027 — ALEX RUNNERS", "venue": "Hilton Alexandria Corniche (Alexandria, Alexandria Governorate, Egypt)", "date": "2027-01-01", "time": "08:00", "link": "https://allevents.in/alexandria/new-year-run-2027-alex-runners/200031392991527", "src": "allevents"},
   {"t": "حفله راس السنه ٢٠٢٧", "venue": "Bab Sharki And Wabour El Meiah, Qesm Bab Sharki", "date": "2027-01-01", "time": "10:00", "link": "https://allevents.in/alexandria/حفله-راس-السنه-٢٠٢٧/200031371090328", "src": "allevents"},
-  {"t": "سنة جديدة.. شكل جديد.. ومحتوى أقوى 🔥 من ١ يناير ٢٠٢٧ #عام_جديد_2027 #معلومة_في_دقيقة.", "venue": "Alexandria, Egypt", "date": "2027-01-01", "time": "19:00", "link": "https://allevents.in/alexandria/سنة-جديدة-شكل-جديد-ومحتوى-أقوى-من-١-يناير-٢٠٢٧-عام_جديد_2027-معلومة_في_دقيقة/200031371092140", "src": "allevents"},
   {"t": "حلول سحرية لانتقائية الأطفال", "venue": "Egypt, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-01", "link": "https://allevents.in/alexandria/حلول-سحرية-لانتقائية-الأطفال/200031271915526", "src": "allevents"},
   {"t": "أوكسترا الكونسرفتوار السيمفونى", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2027-01-02", "time": "20:00", "link": "https://www.cairoopera.org/الحفلات/أوكسترا-الكونسرفتوار-السيمفونى-2-1-2027/", "src": "opera"},
   {"t": "Arts Center Program January 2027", "venue": "El-Shatby, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-03", "time": "19:00", "link": "https://allevents.in/alexandria/arts-center-program-january-2027/200031371090428", "src": "allevents"},
