@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-30 06:00 UTC";
+var SECSTAMP="2026-12-30 07:01 UTC";
 var SECNEWS=[
 {"t": "CISA Flags 4 Actively Exploited Flaws in GLPI, CAREL and Nu.Validator Behind W3C Breach", "d": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Tuesday placed four vulnerabilities affecting Teclib GLPI, pluginsGLPI, CAREL boss supervisors, and Nu.Validator to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. Details of the flaws are below -…", "u": "https://thehackernews.com/2026/12/cisa-flags-4-actively-exploited-flaws.html", "ts": "2026-12-30T05:18:45Z", "c": ""},
 {"t": "Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials", "d": "An intruder gained access to some of the Apache Software Foundation's internal systems, backups, and the credentials stored there, the foundation said in a security notice posted last week. The way in was a public demo of Apache Syncope, the foundation's own identity management software, and the intrusion was…", "u": "https://thehackernews.com/2026/12/apache-software-foundation-breached-via.html", "ts": "2026-12-30T02:38:42Z", "c": ""},
