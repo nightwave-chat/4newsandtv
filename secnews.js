@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-30 12:44 UTC";
+var SECSTAMP="2026-12-30 13:44 UTC";
 var SECNEWS=[
 {"t": "New macOS RPG Stealer Poses as Chrome Update to Steal Passwords and Hijack Browser Sessions", "d": "Cybersecurity researchers have disclosed a new macOS information stealer named RPG Stealer that masquerades as a Google Chrome updater and can harvest a wide range of data from compromised Macs. According to Jamf Threat Labs, the malware can steal browser passwords, cryptocurrency wallet data, and credentials for…", "u": "https://thehackernews.com/2026/12/new-macos-rpg-stealer-poses-as-chrome.html", "ts": "2026-12-30T11:42:48Z", "c": ""},
 {"t": "Thousands of iPhones Infected With Malware That Reads C2 Addresses Hidden in Brand Logos", "d": "An active campaign has been observed using stolen images of well-known logos to conceal the command-and-control (C2) servers of a data stealer that has infected thousands of iPhones across more than 90 countries and territories in late December 2026. The stealer, dubbed P7, is equipped to steal passwords,…", "u": "https://thehackernews.com/2026/12/thousands-of-iphones-infected-with.html", "ts": "2026-12-30T07:57:59Z", "c": ""},
