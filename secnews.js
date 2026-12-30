@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-30 22:50 UTC";
+var SECSTAMP="2026-12-30 23:29 UTC";
 var SECNEWS=[
 {"t": "Hacker Exploits Critical Citrix NetScaler Flaw to Obtain 94 Unauthorized Sessions in 8 Seconds", "d": "A mass exploitation campaign has targeted thousands of Citrix NetScaler endpoints using a now-patched authentication bypass vulnerability, according to new findings from SOCRadar. The activity, which took place on December 24, 2026, scanned 9,337 Citrix NetScaler endpoints located in 69 countries for CVE-2026-19490…", "u": "https://thehackernews.com/2026/12/hacker-exploits-critical-citrix.html", "ts": "2026-12-30T15:18:58Z", "c": ""},
 {"t": "Ubiquiti Patches Critical Authentication Bypass Flaw in UniFi Routers, Gateways, and Firewalls", "d": "UniFi has released security updates to address 10 security flaws in UniFi OS, including critical bugs that could be exploited to expose sensitive information and bypass authentication. The list of critical- and high-severity flaws is below - CVE-2026-162355 (CVSS score: 9.6) - An external control of file name or…", "u": "https://thehackernews.com/2026/12/ubiquiti-patches-critical.html", "ts": "2026-12-30T15:07:26Z", "c": ""},
