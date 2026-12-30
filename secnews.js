@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-30 04:02 UTC";
+var SECSTAMP="2026-12-30 05:06 UTC";
 var SECNEWS=[
 {"t": "Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials", "d": "An intruder gained access to some of the Apache Software Foundation's internal systems, backups, and the credentials stored there, the foundation said in a security notice posted last week. The way in was a public demo of Apache Syncope, the foundation's own identity management software, and the intrusion was…", "u": "https://thehackernews.com/2026/12/apache-software-foundation-breached-via.html", "ts": "2026-12-30T02:38:42Z", "c": ""},
 {"t": "Google Confirms Hackers Stole Gemini 4 AI Model Code in Christmas Cyberattack", "d": "Google on Tuesday disclosed that an unknown attacker exploited a flaw involving an employee credential to breach a testing environment and steal copies of Gemini 4 Hydrogen and Carbon code. The cyber intrusion, which took place on December 24 and 25, 2026, targeted a standalone cloud testing environment hosting…", "u": "https://thehackernews.com/2026/12/google-confirms-hackers-stole-gemini-4.html", "ts": "2026-12-29T16:11:48Z", "c": ""},
