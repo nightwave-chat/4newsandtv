@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-31 14:25 UTC";
+var SECSTAMP="2026-12-31 15:16 UTC";
 var SECNEWS=[
 {"t": "GitHub Rushes to Fix Flaw That Could Compromise CI/CD Workflows, Temporarily Disrupting Actions", "d": "GitHub on Wednesday disclosed that it took immediate action to address a potential security issue that could have allowed a threat actor to compromise some Actions workflows. \"Last night we became aware of a potential security issue that could allow a threat actor to compromise certain Actions workflows,\" Vladimir…", "u": "https://thehackernews.com/2026/12/github-rushes-to-fix-flaw-that-could.html", "ts": "2026-12-31T11:54:01Z", "c": ""},
 {"t": "Anthropic Also Faced Cyberattack Similar to One That Led to Google’s Gemini 4 Code Theft", "d": "Artificial intelligence (AI) company Anthropic was unsuccessfully targeted by a cyber attack similar to a recent incident disclosed by Google this week. The AI behemoth detected and successfully blocked attempts to breach its systems, Reuters reported, citing a person familiar with the matter. There is no evidence…", "u": "https://thehackernews.com/2026/12/anthropic-also-faced-cyberattack.html", "ts": "2026-12-31T08:51:31Z", "c": ""},
