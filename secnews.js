@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-31 09:49 UTC";
+var SECSTAMP="2026-12-31 10:43 UTC";
 var SECNEWS=[
 {"t": "Anthropic Also Faced Cyberattack Similar to One That Led to Google’s Gemini 4 Code Theft", "d": "Artificial intelligence (AI) company Anthropic was unsuccessfully targeted by a cyber attack similar to a recent incident disclosed by Google this week. The AI behemoth detected and successfully blocked attempts to breach its systems, Reuters reported, citing a person familiar with the matter. There is no evidence…", "u": "https://thehackernews.com/2026/12/anthropic-also-faced-cyberattack.html", "ts": "2026-12-31T08:51:31Z", "c": ""},
 {"t": "CISA Flags 8 Actively Exploited Flaws in Trellix HX, VMware vCenter, and PaperCut", "d": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Wednesday added eight security flaws impacting Trellix HX Console, Broadcom VMware vCenter, and PaperCut NG and MF to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The Trellix HX Console flaws added to…", "u": "https://thehackernews.com/2026/12/cisa-flags-8-actively-exploited-flaws.html", "ts": "2026-12-31T08:48:35Z", "c": ""},
