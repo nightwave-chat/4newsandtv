@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-31 19:40 UTC";
+var SECSTAMP="2026-12-31 20:20 UTC";
 var SECNEWS=[
 {"t": "ZeroTier Discloses Breach Linked to Suspected Zero-Day, Urges Users to Recreate Networks", "d": "ZeroTier has disclosed details of a breach that involved unauthorized access to its systems by leveraging a suspected zero-day vulnerability in its Legacy Central platform. According to the virtual networking solutions provider, the incident occurred between December 18 and 22, 2026, and targeted its internal…", "u": "https://thehackernews.com/2026/12/zerotier-discloses-breach-linked-to.html", "ts": "2026-12-31T15:17:26Z", "c": ""},
 {"t": "GitHub Rushes to Fix Flaw That Could Compromise CI/CD Workflows, Temporarily Disrupting Actions", "d": "GitHub on Wednesday disclosed that it took immediate action to address a potential security issue that could have allowed a threat actor to compromise some Actions workflows. \"Last night we became aware of a potential security issue that could allow a threat actor to compromise certain Actions workflows,\" Vladimir…", "u": "https://thehackernews.com/2026/12/github-rushes-to-fix-flaw-that-could.html", "ts": "2026-12-31T11:54:01Z", "c": ""},
