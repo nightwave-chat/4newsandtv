@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2026-12-31 03:52 UTC";
+var SECSTAMP="2026-12-31 04:49 UTC";
 var SECNEWS=[
 {"t": "NSA, CISA Urge Immediate Action on 3 Cryptographic Systems After AI Discoveries", "d": "The U.S. National Institute of Standards and Technology has deprecated P-256 and Ed25519, two widely used signature and key-exchange algorithms, and will disallow their use for new digital signatures and new key establishment after December 31, 2027. The cutoff comes eight years earlier than the plan the agency set…", "u": "https://thehackernews.com/2026/12/nsa-cisa-urge-immediate-action-on-3.html", "ts": "2026-12-31T02:17:50Z", "c": ""},
 {"t": "Zoho Confirms Hackers Stole Customer Data After Compromising Two Employee Accounts", "d": "Attackers took over the work accounts of two Zoho employees through social engineering and used one of the accounts to \"copy information from the system where we keep our customer records,\" the business software maker said this week. No login credentials, including passwords and tokens, no payment card or bank…", "u": "https://thehackernews.com/2026/12/zoho-confirms-hackers-stole-customer.html", "ts": "2026-12-31T01:18:44Z", "c": ""},
