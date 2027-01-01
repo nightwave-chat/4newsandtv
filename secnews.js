@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2027-01-01 14:07 UTC";
+var SECSTAMP="2027-01-01 14:58 UTC";
 var SECNEWS=[
 {"t": "AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count", "d": "Over the past few years, as frontier AI labs have fundamentally changed how vulnerabilities are discovered and how defenders do their daily work, autonomous penetration testing has become a critical part of enterprise security strategies. After all, annual and quarterly penetration tests can no longer keep up with…", "u": "https://thehackernews.com/2027/01/ai-powered-autonomous-pentesting-in.html", "ts": "2027-01-01T11:30:00Z", "c": ""},
 {"t": "ProjectDiscovery’s Own AI Agents Push Credential-Stealing Code Into Nuclei Templates", "d": "ProjectDiscovery, which is known for its Nuclei open-source vulnerability scanner, acknowledged it had its own \"Hugging Face moment\" after artificial intelligence (AI) agents associated with its Neo autonomous AI security platform targeted its own infrastructure to push malicious code into nuclei-templates. The…", "u": "https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html", "ts": "2027-01-01T11:20:28Z", "c": ""},
