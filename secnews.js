@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2027-01-01 10:42 UTC";
+var SECSTAMP="2027-01-01 11:28 UTC";
 var SECNEWS=[
 {"t": "Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years", "d": "Anthropic has confirmed that it \"unintentionally\" transmitted chat, project, and artifact titles to fraud prevention platform Sift for over two years, days after it removed a fingerprinting module from its Claude Desktop app. \"We recently discovered that we unintentionally sent chat, project, and artifact titles to…", "u": "https://thehackernews.com/2027/01/anthropic-admits-sharing-claude-chat.html", "ts": "2027-01-01T10:32:44Z", "c": ""},
 {"t": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets", "d": "Foxit has disclosed that it has been the target of a coordinated cyber attack targeting its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications. \"Attackers exploited a cross-tenant authorization vulnerability in Foxit Admin Console and accessed certain…", "u": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html", "ts": "2027-01-01T07:02:29Z", "c": ""},
