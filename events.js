@@ -1,7 +1,5 @@
 /* فعاليات إسكندرية — data file. A daily job can rewrite this file alone. */
 var EVENTS=[
-  {"t": "🐾🌴 SIWA DOG-FRIENDLY 🐶❤️🎉 NEW YEAR GETAWAY", "venue": "Siwa Oasis", "date": "2026-12-31", "time": "10:00", "link": "https://allevents.in/alexandria/siwa-dog-friendly-new-year-getaway/200031319372927", "src": "allevents"},
-  {"t": "حفل مركز تنمية المواهب", "venue": "دار أوبرا الإسكندرية — مسرح سيد درويش", "date": "2026-12-31", "time": "18:00", "link": "https://www.cairoopera.org/الحفلات/تنمية-المواهب31-12/", "src": "opera"},
   {"t": "NEW YEAR RUN 2027 — ALEX RUNNERS", "venue": "Hilton Alexandria Corniche (Alexandria, Alexandria Governorate, Egypt)", "date": "2027-01-01", "time": "08:00", "link": "https://allevents.in/alexandria/new-year-run-2027-alex-runners/200031392991527", "src": "allevents"},
   {"t": "حفله راس السنه ٢٠٢٧", "venue": "Bab Sharki And Wabour El Meiah, Qesm Bab Sharki", "date": "2027-01-01", "time": "10:00", "link": "https://allevents.in/alexandria/حفله-راس-السنه-٢٠٢٧/200031371090328", "src": "allevents"},
   {"t": "حلول سحرية لانتقائية الأطفال", "venue": "Egypt, Alexandria, Alexandria Governorate, Egypt", "date": "2027-01-01", "link": "https://allevents.in/alexandria/حلول-سحرية-لانتقائية-الأطفال/200031271915526", "src": "allevents"},
