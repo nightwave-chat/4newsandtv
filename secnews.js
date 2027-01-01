@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2027-01-01 03:53 UTC";
+var SECSTAMP="2027-01-01 04:52 UTC";
 var SECNEWS=[
 {"t": "ThreatsDay: FBI Data Breach, Record OpenSSH Fixes, AI-Run Ransomware and 17 More Stories", "d": "Some of the software showing up in this week's crime reports is stuff you'd happily pay for. Remote support tools, for one. The people using them to break into networks have little reason to build their own. Even an upgrade meant to make digital wallets safer has ended up costing users millions. AI is making things…", "u": "https://thehackernews.com/2027/01/threatsday-fbi-data-breach-record.html", "ts": "2027-01-01T02:03:26Z", "c": ""},
 {"t": "ZeroTier Discloses Breach Linked to Suspected Zero-Day, Urges Users to Recreate Networks", "d": "ZeroTier has disclosed details of a breach that involved unauthorized access to its systems by leveraging a suspected zero-day vulnerability in its Legacy Central platform. According to the virtual networking solutions provider, the incident occurred between December 18 and 22, 2026, and targeted its internal…", "u": "https://thehackernews.com/2026/12/zerotier-discloses-breach-linked-to.html", "ts": "2026-12-31T15:17:26Z", "c": ""},
