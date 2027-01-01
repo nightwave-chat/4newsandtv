@@ -1,5 +1,5 @@
 /* أمن سيبراني — The Hacker News feed snapshot. Rewritten hourly by tools/refresh_live.py. */
-var SECSTAMP="2027-01-01 08:59 UTC";
+var SECSTAMP="2027-01-01 09:48 UTC";
 var SECNEWS=[
 {"t": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets", "d": "Foxit has disclosed that it has been the target of a coordinated cyber attack targeting its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications. \"Attackers exploited a cross-tenant authorization vulnerability in Foxit Admin Console and accessed certain…", "u": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html", "ts": "2027-01-01T07:02:29Z", "c": ""},
 {"t": "Zapier Breach Exposes Customer Records and May Have Compromised API Keys and Access Tokens", "d": "Business process automation platform Zapier has disclosed a security incident involving customer records and configuration data. The company said an unauthorized third-party used a Zapier team member's account to gain access to Looker, its analytics tool, and abused its existing permissions to query customer…", "u": "https://thehackernews.com/2027/01/zapier-breach-exposes-customer-records.html", "ts": "2027-01-01T06:54:38Z", "c": ""},
