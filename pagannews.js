@@ -1,5 +1,5 @@
 /* بيجن وويتش كرافت — feed snapshots. Rewritten hourly by tools/refresh_live.py. */
-var PAGANSTAMP="2027-01-02 00:19 UTC";
+var PAGANSTAMP="2027-01-02 01:32 UTC";
 var PAGANNEWS=[
 {"t": "Pantheism, Pluralism, and Plants", "d": "Meagan Fischer welcomes the new year with thoughts about how spiritual traditions propagate themselves much in the manner of plants. Continue reading Pantheism, Pluralism, and Plants at The Wild Hunt.", "u": "https://wildhunt.org/2027/01/pantheism-pluralism-and-plants.html?utm_source=rss&utm_medium=rss&utm_campaign=pantheism-pluralism-and-plants", "ts": "2027-01-01T22:49:25Z", "s": "wildhunt", "sn": "The Wild Hunt"},
 {"t": "Pagan Community Notes: Week of December 31, 2026", "d": "In this week’s Pagan Community Notes: Hanover settles part of its fortune-telling lawsuit, new research examines America’s growing “occulture,” and Celtic and Norse traditions illuminate Edinburgh’s Hogmanay. Plus, Star’s tarot of the week, New Year blessings and a thank-you from The Wild Hunt,…", "u": "https://wildhunt.org/2026/12/pagan-community-notes-week-of-december-31-2026.html?utm_source=rss&utm_medium=rss&utm_campaign=pagan-community-notes-week-of-december-31-2026", "ts": "2026-12-31T06:00:44Z", "s": "wildhunt", "sn": "The Wild Hunt"},
